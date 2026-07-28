@@ -1,1 +1,92 @@
 # PlayFiliSphere
+
+A cross-platform, retro-arcade-inspired **multi-console emulator frontend prototype** built with [Avalonia UI 12](https://avaloniaui.net/). Browse, organise, download and launch games from a fictional universe of consoles — arcade cabinets to disc-based machines — in one unified interface.
+
+> **Prototype notice:** this is an interactive UI prototype. Emulation, downloading, accounts and cloud sync are all simulated behind clean service interfaces so real implementations can be plugged in later. All games, consoles and artwork are original and fictional.
+
+## Features
+
+- **Responsive shell** — sidebar on wide displays, icon rail on medium, bottom navigation with a "More" sheet on phones; adapts live to any window size (including browser resizing)
+- **11 screens** — Home dashboard, Library (grid/list, search, filters, sorting), global Search, Game details, Console browser & details, Collections & collection details, Downloads, Saves, Achievements & per-game achievements, Settings
+- **Simulated download manager** — live progress, speeds, ETAs, queue promotion, pause/resume/cancel/retry, Wi-Fi-only placeholder
+- **Collections** — built-in and user-created, with create/rename/delete, cover mosaics and an add-games picker
+- **Saves** — manual/auto/save-state entries, cloud-sync placeholders, conflict and syncing states, details dialog
+- **Achievements** — overall completion, rarity, hidden achievements, progress achievements, per-console/per-game breakdowns
+- **Theming** — arcade dark and high-contrast palettes swappable at runtime; reduced-motion preference detaches all animations
+- **Input** — mouse, touch, keyboard and controller-style directional (XY) focus navigation; `Ctrl+K` opens search, `Esc` closes overlays / navigates back
+- **State handling** — loading skeletons, empty, no-results, error and offline states, previewable from **Settings → Developer**
+
+## Getting started
+
+Prerequisites: [.NET SDK](https://dotnet.microsoft.com/download) 8+ (net10 SDK required for the browser/mobile heads), plus the `wasm-tools` / `android` / `ios` workloads for those targets.
+
+```powershell
+# Build everything
+dotnet build PlayFiliSphere.sln
+
+# Desktop (Windows, macOS, Linux) — the usual dev loop
+dotnet run --project PlayFiliSphere.Desktop
+
+# Browser (WebAssembly) — serves on https://localhost:7169
+dotnet run --project PlayFiliSphere.Browser
+
+# Android (requires the API 36 platform; see note below)
+dotnet build PlayFiliSphere.Android
+
+# iOS (compiles anywhere; deploying requires a Mac)
+dotnet build PlayFiliSphere.iOS
+```
+
+**Android SDK note:** .NET 10 Android targets API 36. If your Android SDK lacks it, install it with:
+
+```powershell
+dotnet build PlayFiliSphere.Android -t:InstallAndroidDependencies -f net10.0-android `
+  "-p:AndroidSdkDirectory=$env:LOCALAPPDATA\Android\Sdk" -p:AcceptAndroidSDKLicenses=true
+```
+
+The Android project automatically prefers `%LOCALAPPDATA%\Android\Sdk` when the API 36 platform is present there.
+
+**TFM note:** the shared UI project and Desktop head target `net8.0`; the Browser/Android/iOS heads target `net10.0-*` because the Avalonia 12 platform packages only ship net10 assemblies.
+
+## Project structure
+
+```
+PlayFiliSphere/            Shared UI project — all features live here
+  Models/                  Observable domain models + generated placeholder art
+  Services/                Interfaces + mocks, composition root, navigation,
+                           dialogs, theming, static app-wide commands
+  ViewModels/              One PageViewModel per screen + dialog view models
+  Views/                   AXAML views (matched to view models by name)
+  Controls/                Reusable controls (cover art, section header,
+                           empty state, stat tile, loading skeletons)
+  Styles/                  Palettes, tokens, icons, control styles, motion,
+                           shared card templates
+PlayFiliSphere.Desktop/    Windows / macOS / Linux bootstrap
+PlayFiliSphere.Browser/    WebAssembly bootstrap
+PlayFiliSphere.Android/    Android bootstrap
+PlayFiliSphere.iOS/        iOS bootstrap
+```
+
+## Architecture in brief
+
+- **MVVM** with [CommunityToolkit.Mvvm](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/) source generators and compiled bindings (`x:DataType` everywhere)
+- **Manual composition root** (`AppServices`) — no DI container by design; view models receive it by constructor
+- **Navigation** — `NavigationService` keeps a back stack; top-level sections are cached singletons so filters and state survive switching, detail pages are pushed per visit
+- **Dialogs** — overlay-based (`DialogService`), so they behave identically on desktop, mobile and browser
+- **Item commands** — static `AppCommands` (`OpenGame`, `ToggleFavourite`, …) bound in shared DataTemplates via `{x:Static}` instead of fragile ancestor lookups
+- **Theming** — palette ResourceDictionaries with identical keys swapped at runtime; consume themed brushes with `DynamicResource`. Animations live in a single detachable style set for the reduced-motion preference
+- **Icons & artwork** — hand-drawn `StreamGeometry` icons and generated gradient/initials cover art; no icon packages, no external images
+
+## Accessibility
+
+- Visible focus rings and directional (d-pad/arrow) focus navigation throughout
+- Touch targets ≥ 40 px, `AutomationProperties.Name` on all icon-only actions
+- State is never conveyed by colour alone (badges pair colour with text/shape)
+- High-contrast theme and reduced-motion preference in **Settings → Appearance / Accessibility**
+
+## Known limitations
+
+- "Play", "Export" and similar actions show explanatory dialogs — no real emulation or I/O
+- Settings and collections are in-memory only; nothing persists across restarts
+- Scroll position isn't preserved across navigation (section state is)
+- Gamepad support relies on OS-level mapping to keyboard/XY focus events
