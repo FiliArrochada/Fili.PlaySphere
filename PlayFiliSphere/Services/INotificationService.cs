@@ -12,9 +12,10 @@ public interface INotificationService
 
 public class NotificationService : INotificationService
 {
-    public NotificationService()
+    public NotificationService(System.Collections.Generic.IEnumerable<AppNotification>? seed = null)
     {
-        Notifications = new ObservableCollection<AppNotification>(MockData.CreateNotifications());
+        Notifications = new ObservableCollection<AppNotification>(
+            seed ?? System.Linq.Enumerable.Empty<AppNotification>());
     }
 
     public ObservableCollection<AppNotification> Notifications { get; }

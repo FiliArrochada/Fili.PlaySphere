@@ -33,13 +33,22 @@ public partial class SettingsViewModel : PageViewModel
         _autoSyncSaves = services.Settings.AutoSyncSaves;
         _wifiOnly = services.Downloads.WifiOnly;
         _selectedDevState = services.Library.DevState.ToString();
+        _loadDemoContent = services.Config.LoadDemoContent;
 
-        Cores = new ObservableCollection<CoreInfo>(services.Library.Consoles.Select(c => new CoreInfo
-        {
-            ConsoleName = c.Name,
-            CoreName = c.EmulatorCore,
-            Version = c.CoreVersion
-        }));
+        // Real emulator cores first, then the demo universe's fictional cores.
+        Cores = new ObservableCollection<CoreInfo>(
+            services.Emulation.Cores.Select(meta => new CoreInfo
+            {
+                ConsoleName = string.Join(" / ", meta.Systems),
+                CoreName = meta.Name,
+                Version = meta.Version
+            })
+            .Concat(services.Library.Consoles.Select(c => new CoreInfo
+            {
+                ConsoleName = c.Name,
+                CoreName = c.EmulatorCore,
+                Version = c.CoreVersion
+            })));
 
         ControllerProfiles = new ObservableCollection<string>(
             services.Library.Consoles.Select(c => c.ControllerProfile).Distinct());
@@ -120,6 +129,15 @@ public partial class SettingsViewModel : PageViewModel
 
     partial void OnShowHiddenAchievementHintsChanged(bool value) =>
         _services.Settings.ShowHiddenAchievementHints = value;
+
+    // ---- Content packs ----
+    [ObservableProperty] private bool _loadDemoContent;
+
+    partial void OnLoadDemoContentChanged(bool value)
+    {
+        _services.Config.LoadDemoContent = value;
+        _services.Config.Save();
+    }
 
     // ---- Developer: preview screen states ----
     public string[] DevStateOptions { get; } =

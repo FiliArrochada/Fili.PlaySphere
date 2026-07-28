@@ -27,6 +27,13 @@ public partial class MainView : UserControl
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
 
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        // File pickers need the TopLevel; it exists once we're in the tree.
+        ViewModel?.AttachTopLevel(TopLevel.GetTopLevel(this));
+    }
+
     private void OnShellSizeChanged(object? sender, SizeChangedEventArgs e)
     {
         var width = e.NewSize.Width;

@@ -48,6 +48,19 @@ The Android project automatically prefers `%LOCALAPPDATA%\Android\Sdk` when the 
 
 **TFM note:** the shared UI project and Desktop head target `net8.0`; the Browser/Android/iOS heads target `net10.0-*` because the Avalonia 12 platform packages only ship net10 assemblies.
 
+## Emulation cores
+
+Real emulation is arriving core by core, starting with the Game Boy family:
+
+- **PlayFiliSphere.Emulation** — core abstractions every console core implements (`IEmulatorCore`: frame stepping, 0xAARRGGBB framebuffer, buttons, battery-RAM persistence)
+- **PlayFiliSphere.Emulation.GameBoy** — Game Boy / Game Boy Color (DMG + CGB) core: full SM83 interpreter, MBC1/2/3/5 mappers, scanline PPU with CGB palettes/VRAM banks, timer, joypad, OAM DMA + CGB HDMA and double-speed mode. Audio is register-stubbed (no synthesis yet), and the core has not yet been validated against hardware test ROMs. Game Boy Advance is different (ARM) hardware and will be a separate core.
+
+**Playing:** hit **Play a ROM…** on Home (or in the Consoles empty state) and pick a `.gb`/`.gbc` file. The player screen runs the core at ~59.7 fps with pixel-perfect scaling, keyboard controls (arrows, `Z` = B, `X` = A, `Enter` = Start, `Space` = Select, `P` = pause, `R` = reset) and an on-screen touch pad for mobile. Battery-backed cartridge saves persist to the app-data folder automatically.
+
+## Demo content
+
+The fictional sample universe (22 games, 6 consoles, collections, achievements…) lives in its own content pack, **PlayFiliSphere.DemoContent**, behind the `ILibraryContentSource` interface. Whether it loads is controlled by `config.json` in the per-user app-data folder (`LoadDemoContent`, default `true`) and can be toggled in **Settings → Developer → Demo content** (takes effect on restart). With it off, the app starts with an empty library and only real content — ROMs you open — remains.
+
 ## Project structure
 
 ```
@@ -61,6 +74,10 @@ PlayFiliSphere/            Shared UI project — all features live here
                            empty state, stat tile, loading skeletons)
   Styles/                  Palettes, tokens, icons, control styles, motion,
                            shared card templates
+PlayFiliSphere.Domain/             Domain models shared by frontend and content packs
+PlayFiliSphere.DemoContent/        Fictional demo universe (loaded via config.json)
+PlayFiliSphere.Emulation/          Emulator-core abstractions (IEmulatorCore)
+PlayFiliSphere.Emulation.GameBoy/  Game Boy / Game Boy Color core
 PlayFiliSphere.Desktop/    Windows / macOS / Linux bootstrap
 PlayFiliSphere.Browser/    WebAssembly bootstrap
 PlayFiliSphere.Android/    Android bootstrap

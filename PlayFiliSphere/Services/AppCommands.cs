@@ -27,6 +27,9 @@ public static class AppCommands
     public static IAsyncRelayCommand<DownloadTask> CancelDownload { get; private set; } = null!;
     public static IRelayCommand<DownloadTask> RetryDownload { get; private set; } = null!;
 
+    /// <summary>Pick a ROM file and start a real emulation session.</summary>
+    public static IAsyncRelayCommand OpenRom { get; private set; } = null!;
+
     /// <summary>Jump to the global search section.</summary>
     public static IRelayCommand OpenSearch { get; private set; } = null!;
 
@@ -104,6 +107,36 @@ public static class AppCommands
                 new DownloadOptionsDialogViewModel(game, services.Downloads.WifiOnly));
             if (options != null)
                 services.Downloads.Enqueue(game);
+        });
+
+        OpenRom = new AsyncRelayCommand(async () =>
+        {
+            try
+            {
+                var picked = await services.FilePicker.PickRomAsync(services.Emulation.SupportedExtensions);
+                if (picked == null)
+                    return;
+
+                var core = services.Emulation.CreateCoreForFile(picked.FileName);
+                core.LoadRom(picked.Data);
+
+                var battery = BatterySaveStore.Load(picked.FileName);
+                if (battery != null)
+                    core.SetBatteryRam(battery);
+
+                services.Navigation.Push(new PlayerViewModel(services, core, picked.FileName));
+            }
+            catch (Emulation.RomLoadException ex)
+            {
+                await services.Dialogs.ShowMessageAsync("Can't load ROM", ex.Message, "IconWarning");
+            }
+            catch (System.Exception ex)
+            {
+                await services.Dialogs.ShowMessageAsync(
+                    "Something went wrong",
+                    $"The ROM could not be started: {ex.Message}",
+                    "IconWarning");
+            }
         });
 
         PauseDownload = new RelayCommand<DownloadTask>(t => { if (t != null) services.Downloads.Pause(t); });

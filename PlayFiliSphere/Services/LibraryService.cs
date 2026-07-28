@@ -3,23 +3,47 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using PlayFiliSphere.Content;
 using PlayFiliSphere.Models;
 
 namespace PlayFiliSphere.Services;
 
-public class MockLibraryService : ILibraryService
+/// <summary>
+/// In-memory game library. Starts empty unless an <see cref="ILibraryContentSource"/>
+/// (e.g. the demo content pack) is supplied at construction.
+/// </summary>
+public class LibraryService : ILibraryService
 {
     private readonly List<Game> _games;
     private readonly List<ConsolePlatform> _consoles;
     private readonly List<Achievement> _achievements;
 
-    public MockLibraryService()
+    public LibraryService(ILibraryContentSource? content)
     {
-        _consoles = MockData.CreateConsoles();
-        _games = MockData.CreateGames();
-        _achievements = MockData.CreateAchievements();
-        Collections = new ObservableCollection<GameCollection>(MockData.CreateCollections(_games));
-        Saves = new ObservableCollection<SaveFile>(MockData.CreateSaves());
+        if (content != null)
+        {
+            _consoles = content.CreateConsoles();
+            _games = content.CreateGames();
+            _achievements = content.CreateAchievements();
+            Collections = new ObservableCollection<GameCollection>(content.CreateCollections(_games));
+            Saves = new ObservableCollection<SaveFile>(content.CreateSaves());
+        }
+        else
+        {
+            _consoles = new List<ConsolePlatform>();
+            _games = new List<Game>();
+            _achievements = new List<Achievement>();
+            Saves = new ObservableCollection<SaveFile>();
+            // The two automatic collections always exist so favourite/recent
+            // tracking keeps working with an empty library.
+            Collections = new ObservableCollection<GameCollection>
+            {
+                new() { Id = "c-fav", IsBuiltIn = true, Name = "Favourites",
+                        Description = "Everything you have marked with a heart." },
+                new() { Id = "c-recent", IsBuiltIn = true, Name = "Recently Played",
+                        Description = "Automatically tracks your latest sessions." },
+            };
+        }
 
         Games = _games.AsReadOnly();
         Consoles = _consoles.AsReadOnly();

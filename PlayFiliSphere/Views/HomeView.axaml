@@ -32,16 +32,28 @@
                                    TextWrapping="Wrap" />
                         <TextBlock Classes="muted" TextWrapping="Wrap"
                                    Text="Your whole gaming universe — every console, every save, one sphere." />
-                        <Button Classes="ghost" HorizontalAlignment="Left" MinWidth="280"
-                                HorizontalContentAlignment="Stretch"
-                                Command="{x:Static s:AppCommands.OpenSearch}"
-                                AutomationProperties.Name="Search your library">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <PathIcon Classes="sm" Data="{StaticResource IconSearch}"
-                                          Foreground="{DynamicResource AccentBrush}" />
-                                <TextBlock Classes="muted" Text="Search games, consoles, collections…" />
-                            </StackPanel>
-                        </Button>
+                        <WrapPanel>
+                            <Button Classes="primary" Margin="0,0,10,8"
+                                    Command="{x:Static s:AppCommands.OpenRom}"
+                                    AutomationProperties.Name="Play a ROM file">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <PathIcon Classes="sm" Data="{StaticResource IconPlay}"
+                                              Foreground="{DynamicResource OnAccentBrush}" />
+                                    <TextBlock Text="Play a ROM…" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="ghost" HorizontalAlignment="Left" MinWidth="280"
+                                    Margin="0,0,0,8"
+                                    HorizontalContentAlignment="Stretch"
+                                    Command="{x:Static s:AppCommands.OpenSearch}"
+                                    AutomationProperties.Name="Search your library">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <PathIcon Classes="sm" Data="{StaticResource IconSearch}"
+                                              Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Classes="muted" Text="Search games, consoles, collections…" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
 

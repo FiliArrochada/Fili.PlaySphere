@@ -11,6 +11,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PlayFiliSphere.Domain\PlayFiliSphere.Domain.csproj" />
+    <ProjectReference Include="..\PlayFiliSphere.DemoContent\PlayFiliSphere.DemoContent.csproj" />
+    <ProjectReference Include="..\PlayFiliSphere.Emulation\PlayFiliSphere.Emulation.csproj" />
+    <ProjectReference Include="..\PlayFiliSphere.Emulation.GameBoy\PlayFiliSphere.Emulation.GameBoy.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Fonts.Inter" />

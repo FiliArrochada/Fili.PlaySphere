@@ -3,15 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using PlayFiliSphere.Models;
 
-namespace PlayFiliSphere.Services;
+namespace PlayFiliSphere.DemoContent;
 
 /// <summary>
 /// Builds the in-memory sample universe: fictional consoles, games, collections,
 /// achievements, saves and downloads with realistic relationships.
 /// </summary>
-public static class MockData
+public sealed class DemoContentSource : PlayFiliSphere.Content.ILibraryContentSource
 {
-    public static List<ConsolePlatform> CreateConsoles() => new()
+    public string Name => "PlayFiliSphere demo universe";
+
+    public List<ConsolePlatform> CreateConsoles() => new()
     {
         new ConsolePlatform
         {
@@ -65,7 +67,7 @@ public static class MockData
         },
     };
 
-    public static List<Game> CreateGames()
+    public List<Game> CreateGames()
     {
         var now = DateTime.Now;
         var games = new List<Game>
@@ -225,7 +227,7 @@ public static class MockData
         return game;
     }
 
-    public static List<GameCollection> CreateCollections(List<Game> games)
+    public List<GameCollection> CreateCollections(List<Game> games)
     {
         GameCollection C(string id, string name, string desc, bool builtIn, double updatedDaysAgo, params string[] ids)
         {
@@ -255,7 +257,7 @@ public static class MockData
         };
     }
 
-    public static List<Achievement> CreateAchievements()
+    public List<Achievement> CreateAchievements()
     {
         Achievement A(string id, string gameId, string title, string desc, double rarity,
             bool unlocked, double unlockedDaysAgo = 0, bool hidden = false,
@@ -316,7 +318,7 @@ public static class MockData
         };
     }
 
-    public static List<SaveFile> CreateSaves()
+    public List<SaveFile> CreateSaves()
     {
         SaveFile S(string id, string gameId, string label, SaveKind kind, double sizeKb,
             double modifiedDaysAgo, SaveSyncState sync, int slot = 0)
@@ -345,7 +347,7 @@ public static class MockData
     }
 
     /// <summary>Downloads in mixed states; the active one is animated by the download service.</summary>
-    public static List<DownloadTask> CreateDownloads(List<Game> games)
+    public List<DownloadTask> CreateDownloads(IReadOnlyList<Game> games)
     {
         Game Find(string id) => games.First(g => g.Id == id);
 
@@ -371,7 +373,7 @@ public static class MockData
         return new List<DownloadTask> { active, queued, paused, done, failed };
     }
 
-    public static List<AppNotification> CreateNotifications() => new()
+    public List<AppNotification> CreateNotifications() => new()
     {
         new AppNotification
         {

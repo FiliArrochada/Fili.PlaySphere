@@ -33,6 +33,7 @@ public partial class NavigationService : ObservableObject, INavigationService
     {
         if (ReferenceEquals(Current, section))
             return;
+        Current?.OnDeactivated();
         _backStack.Clear();
         Current = section;
         section.OnActivated();
@@ -42,7 +43,10 @@ public partial class NavigationService : ObservableObject, INavigationService
     public void Push(PageViewModel page)
     {
         if (Current != null)
+        {
+            Current.OnDeactivated();
             _backStack.Add(Current);
+        }
         Current = page;
         page.OnActivated();
         OnPropertyChanged(nameof(CanGoBack));
@@ -52,6 +56,7 @@ public partial class NavigationService : ObservableObject, INavigationService
     {
         if (_backStack.Count == 0)
             return;
+        Current?.OnDeactivated();
         var previous = _backStack[^1];
         _backStack.RemoveAt(_backStack.Count - 1);
         Current = previous;

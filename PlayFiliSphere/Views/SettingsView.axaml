@@ -226,6 +226,16 @@
                                         Subtitle="Preview screen states on the Library screen" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Demo content" />
+                            <TextBlock Classes="caption"
+                                       Text="Loads the fictional sample universe from PlayFiliSphere.DemoContent. Restart to apply." />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding LoadDemoContent}"
+                                      OnContent="" OffContent=""
+                                      AutomationProperties.Name="Load demo content" />
+                    </Grid>
+                    <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Library screen state" />
                             <TextBlock Classes="caption"
                                        Text="Switch to Loading, Empty, Error or Offline, then open Library." />

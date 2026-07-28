@@ -9,4 +9,9 @@ public abstract class PageViewModel : ViewModelBase
     public virtual void OnActivated()
     {
     }
+
+    /// <summary>Called by the navigation service when the page stops being visible.</summary>
+    public virtual void OnDeactivated()
+    {
+    }
 }

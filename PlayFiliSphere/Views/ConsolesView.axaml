@@ -3,6 +3,9 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:PlayFiliSphere.ViewModels"
+             xmlns:s="using:PlayFiliSphere.Services"
+             xmlns:conv="using:PlayFiliSphere.Converters"
+             xmlns:ctrl="using:PlayFiliSphere.Controls"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="800"
              x:Class="PlayFiliSphere.Views.ConsolesView"
              x:DataType="vm:ConsolesViewModel">
@@ -23,6 +26,13 @@
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
             </ItemsControl>
+
+            <ctrl:EmptyStateView IsVisible="{Binding Consoles.Count, Converter={x:Static conv:Conv.IsZero}}"
+                                 IconKey="IconGamepad"
+                                 Title="No consoles yet"
+                                 Message="Demo content is turned off. Play a Game Boy ROM directly, or enable the demo universe in Settings → Developer."
+                                 ActionText="Play a ROM…"
+                                 ActionCommand="{x:Static s:AppCommands.OpenRom}" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

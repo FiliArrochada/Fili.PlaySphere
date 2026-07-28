@@ -8,7 +8,11 @@ using PlayFiliSphere.Models;
 
 namespace PlayFiliSphere.Services;
 
-public partial class MockDownloadService : ObservableObject, IDownloadService
+/// <summary>
+/// Simulated download queue (no network access). Optionally seeded with demo
+/// downloads by a content source.
+/// </summary>
+public partial class DownloadService : ObservableObject, IDownloadService
 {
     private const int MaxConcurrent = 2;
 
@@ -17,11 +21,14 @@ public partial class MockDownloadService : ObservableObject, IDownloadService
     private readonly DispatcherTimer _timer;
     private readonly Random _random = new();
 
-    public MockDownloadService(ILibraryService library, INotificationService notifications)
+    public DownloadService(
+        ILibraryService library,
+        INotificationService notifications,
+        System.Collections.Generic.IEnumerable<DownloadTask>? seed = null)
     {
         _library = library;
         _notifications = notifications;
-        Downloads = new ObservableCollection<DownloadTask>(MockData.CreateDownloads(library.Games.ToList()));
+        Downloads = new ObservableCollection<DownloadTask>(seed ?? Enumerable.Empty<DownloadTask>());
         foreach (var task in Downloads)
             task.PropertyChanged += OnTaskChanged;
 
