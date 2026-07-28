@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PlayFiliSphere.Controls.SectionHeader"
+             x:Name="Root">
+    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Rectangle Width="4" Height="18" RadiusX="2" RadiusY="2"
+                       Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+            <TextBlock Classes="h2" Text="{Binding #Root.Title}" VerticalAlignment="Center" />
+            <TextBlock Classes="faint" Text="{Binding #Root.Subtitle}" VerticalAlignment="Center"
+                       IsVisible="{Binding #Root.Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="ghost"
+                Command="{Binding #Root.ActionCommand}"
+                CommandParameter="{Binding #Root.ActionCommandParameter}"
+                IsVisible="{Binding #Root.ActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                MinHeight="34" Padding="12,6">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="{Binding #Root.ActionText}" FontSize="{DynamicResource FontSizeCaption}" />
+                <PathIcon Classes="sm" Data="{StaticResource IconChevronRight}" />
+            </StackPanel>
+        </Button>
+    </Grid>
+</UserControl>

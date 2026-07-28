@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PlayFiliSphere.ViewModels.Dialogs"
+             x:Class="PlayFiliSphere.Views.Dialogs.CollectionEditDialogView"
+             x:DataType="vm:CollectionEditDialogViewModel">
+    <Border Classes="dialog" Width="440" MaxWidth="440">
+        <StackPanel Spacing="14">
+            <TextBlock Classes="h2" Text="{Binding Title}" />
+            <StackPanel Spacing="6">
+                <TextBlock Classes="caption" Text="Name" />
+                <TextBox Name="NameBox" Text="{Binding Name}" PlaceholderText="e.g. Rainy Sunday RPGs"
+                         AutomationProperties.Name="Collection name" />
+            </StackPanel>
+            <StackPanel Spacing="6">
+                <TextBlock Classes="caption" Text="Description (optional)" />
+                <TextBox Text="{Binding Description}" PlaceholderText="What belongs on this shelf?"
+                         AcceptsReturn="True" MinHeight="70" TextWrapping="Wrap"
+                         AutomationProperties.Name="Collection description" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Classes="ghost" Command="{Binding CancelCommand}" IsCancel="True"
+                        Content="Cancel" />
+                <Button Classes="primary" Command="{Binding ConfirmCommand}" IsDefault="True"
+                        Content="{Binding ConfirmLabel}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

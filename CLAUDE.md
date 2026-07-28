@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+PlayFiliSphere is a cross-platform Avalonia 12 multi-console emulator **frontend prototype** (MVVM with CommunityToolkit.Mvvm). All emulation, downloading, accounts and cloud sync are mocked behind service interfaces. There is no test project.
+
+## Commands
+
+```powershell
+# Build the whole solution (desktop, browser, Android, iOS heads)
+dotnet build PlayFiliSphere.sln
+
+# Run on desktop (the usual dev loop on Windows)
+dotnet run --project PlayFiliSphere.Desktop
+
+# Run in the browser (WebAssembly; serves on https://localhost:7169 / http://localhost:5235)
+dotnet run --project PlayFiliSphere.Browser
+
+# Android (API 36 platform required; a user-local SDK fallback is wired in the csproj)
+dotnet build PlayFiliSphere.Android
+# iOS compiles on Windows; deploying requires a Mac
+dotnet build PlayFiliSphere.iOS
+```
+
+TFM note: the shared project and Desktop head target net8.0; the Browser/Android/iOS heads target **net10.0-**\* because Avalonia 12 platform packages (Avalonia.Browser/.Android/.iOS 12.x) only ship net10 assemblies.
+
+## Architecture
+
+One shared UI project plus thin bootstrap heads. All features live in **PlayFiliSphere/**:
+
+- `Models/` — plain observable models (Game, ConsolePlatform, GameCollection, Achievement, DownloadTask, SaveFile). Placeholder cover art is generated (`CoverArt.Gradient` + initials) — never add external/copyrighted imagery.
+- `Services/` — interfaces + mocks. `AppServices` is the **manual composition root** (no DI container by design); view models take it by constructor. `MockDownloadService` simulates progress with a `DispatcherTimer`. `MockData` holds the entire fictional sample universe.
+- `Services/AppCommands.cs` — static app-wide commands (`OpenGame`, `ToggleFavourite`, `PauseDownload`, …) bound in item DataTemplates via `{x:Static s:AppCommands.X}` to avoid ancestor-lookup bindings. Initialized in `App.OnFrameworkInitializationCompleted`; `AttachShell` wires section jumps after `MainViewModel` exists.
+- Navigation: `NavigationService` holds a back stack of `PageViewModel`s. Top-level sections are cached singletons (state/filters survive switching); detail pages (`GameDetailsViewModel`, etc.) are pushed per navigation. `MainView`'s `ContentControl` + the reflection `ViewLocator` map VM → View by name, so every `FooViewModel` needs a `FooView` in the parallel `Views/` namespace.
+- Dialogs: overlay-based (works on mobile/browser, no native windows). `DialogService.ShowAsync` pushes a `DialogViewModel<TResult>`; the shell renders `TopDialog` over a scrim. Escape/scrim-tap dismissal handled in `MainView` code-behind.
+- Theming: palettes are ResourceDictionaries with identical keys (`Styles/Palette.Dark.axaml`, `Palette.HighContrast.axaml`) swapped at runtime by `ThemeManager`; **always consume themed brushes with DynamicResource**. All animations live in `Styles/Motion.axaml`, detached wholesale when reduced-motion is on. Icons are hand-drawn `StreamGeometry` resources in `Styles/Icons.axaml` (even-odd fill; no icon package).
+- Responsive shell: `MainView.axaml.cs` sets `compact` (<720), `medium` (<1160), `wide` classes from width; XAML styles switch sidebar/rail/bottom-nav. Screens use `WrapPanel` grids and horizontal scroll rows rather than fixed layouts.
+- Shared item templates (game card/row, console card, achievement card) live in `Styles/CardTemplates.axaml`, merged app-wide; screen-specific templates stay in their view's resources.
+
+## Conventions
+
+- Package versions are centrally managed in `Directory.Packages.props` — keep all Avalonia packages on the same version.
+- Compiled bindings are on by default: every view and DataTemplate needs `x:DataType`. `TextBox.Watermark` is obsolete in Avalonia 12 — use `PlaceholderText`.
+- Dev-state previews: Settings → Developer switches `ILibraryService.DevState` (Loading/Empty/Error/Offline), rendered by the Library screen.
+- Keep interactive elements ≥40px, give icon-only buttons `AutomationProperties.Name`, and never communicate state by colour alone (pair badges/text/shape).

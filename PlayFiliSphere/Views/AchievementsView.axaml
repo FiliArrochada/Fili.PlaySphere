@@ -1,0 +1,126 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:PlayFiliSphere.ViewModels"
+             xmlns:s="using:PlayFiliSphere.Services"
+             xmlns:ctrl="using:PlayFiliSphere.Controls"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="900"
+             x:Class="PlayFiliSphere.Views.AchievementsView"
+             x:DataType="vm:AchievementsViewModel">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="CompletionRowTemplate" x:DataType="vm:CompletionRow">
+            <Button Theme="{StaticResource CardButtonTheme}" HorizontalAlignment="Stretch"
+                    Margin="0,0,0,6" Padding="12,10"
+                    Command="{x:Static s:AppCommands.OpenGameAchievements}"
+                    CommandParameter="{Binding Target}"
+                    AutomationProperties.Name="{Binding Label}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" Margin="0,0,8,4" />
+                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding SummaryText}" />
+                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100"
+                                 Value="{Binding Percent}" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,20" Spacing="22" MaxWidth="1200">
+            <TextBlock Classes="h1" Text="Achievements" />
+
+            <!-- ===== Overview ===== -->
+            <Border Classes="panel" Padding="20">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                    <StackPanel Grid.RowSpan="2" Margin="0,0,24,0" Spacing="4"
+                                VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Classes="display" Text="{Binding OverallText}"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock Classes="caption" Text="overall completion"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
+                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding OverallPercent}"
+                                     MinHeight="10" />
+                        <WrapPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,0">
+                                <PathIcon Classes="sm" Data="{StaticResource IconTrophy}"
+                                          Foreground="{DynamicResource WarningBrush}" />
+                                <TextBlock Classes="muted">
+                                    <Run Text="{Binding UnlockedText}" /><Run Text=" unlocked" />
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon Classes="sm" Data="{StaticResource IconSparkle}"
+                                          Foreground="{DynamicResource Accent2Brush}" />
+                                <TextBlock Classes="muted">
+                                    <Run Text="{Binding RareText}" /><Run Text=" rare unlocks" />
+                                </TextBlock>
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ===== Recent + rare ===== -->
+            <Grid ColumnDefinitions="*,24,*" RowDefinitions="Auto">
+                <StackPanel Grid.Column="0">
+                    <ctrl:SectionHeader Title="Recently unlocked" />
+                    <ItemsControl ItemsSource="{Binding RecentUnlocks}"
+                                  ItemTemplate="{StaticResource AchievementCardTemplate}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <ctrl:SectionHeader Title="Rare achievements" />
+                    <ItemsControl ItemsSource="{Binding RareUnlocks}"
+                                  ItemTemplate="{StaticResource AchievementCardTemplate}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- ===== Completion by console / game ===== -->
+            <Grid ColumnDefinitions="*,24,*">
+                <StackPanel Grid.Column="0">
+                    <ctrl:SectionHeader Title="By console" />
+                    <ItemsControl ItemsSource="{Binding ByConsole}"
+                                  ItemTemplate="{StaticResource CompletionRowTemplate}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <ctrl:SectionHeader Title="By game" />
+                    <ItemsControl ItemsSource="{Binding ByGame}"
+                                  ItemTemplate="{StaticResource CompletionRowTemplate}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- ===== All achievements: search + filter ===== -->
+            <StackPanel Spacing="10">
+                <ctrl:SectionHeader Title="All achievements" />
+                <TextBox PlaceholderText="Search achievements or games…" Text="{Binding SearchText}"
+                         AutomationProperties.Name="Search achievements">
+                    <TextBox.InnerLeftContent>
+                        <PathIcon Classes="sm" Data="{StaticResource IconSearch}" Margin="10,0,4,0"
+                                  Foreground="{DynamicResource TextFaintBrush}" />
+                    </TextBox.InnerLeftContent>
+                </TextBox>
+                <WrapPanel>
+                    <ToggleButton Classes="chip" Margin="0,0,8,8" Content="All"
+                                  IsChecked="{Binding IsAllFilter, Mode=OneWay}"
+                                  Command="{Binding SetFilterCommand}" CommandParameter="All" />
+                    <ToggleButton Classes="chip" Margin="0,0,8,8" Content="Unlocked"
+                                  IsChecked="{Binding IsUnlockedFilter, Mode=OneWay}"
+                                  Command="{Binding SetFilterCommand}" CommandParameter="Unlocked" />
+                    <ToggleButton Classes="chip" Margin="0,0,8,8" Content="Locked"
+                                  IsChecked="{Binding IsLockedFilter, Mode=OneWay}"
+                                  Command="{Binding SetFilterCommand}" CommandParameter="Locked" />
+                </WrapPanel>
+                <ItemsControl ItemsSource="{Binding FilteredAchievements}"
+                              ItemTemplate="{StaticResource AchievementCardTemplate}" />
+                <ctrl:EmptyStateView IsVisible="{Binding HasNoFilterResults}"
+                                     IconKey="IconTrophy"
+                                     Title="No achievements match"
+                                     Message="Try a different search or filter." />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

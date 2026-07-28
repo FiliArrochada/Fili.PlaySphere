@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PlayFiliSphere.Controls.CoverArtView"
+             x:Name="Root">
+    <!-- Original placeholder artwork: gradient, initials, and pixel-corner
+         decoration. Never uses external imagery. -->
+    <Border CornerRadius="{Binding #Root.CoverCornerRadius}"
+            Background="{Binding #Root.CoverBrush}"
+            ClipToBounds="True">
+        <Panel>
+            <!-- diagonal sheen -->
+            <Border IsHitTestVisible="False">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#33FFFFFF" Offset="0" />
+                        <GradientStop Color="#00FFFFFF" Offset="0.45" />
+                        <GradientStop Color="#1A000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <!-- pixel decoration -->
+            <StackPanel Orientation="Horizontal" Spacing="3"
+                        HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                        Margin="8,0,0,8" IsHitTestVisible="False">
+                <Rectangle Width="5" Height="5" Fill="#59FFFFFF" />
+                <Rectangle Width="5" Height="5" Fill="#8CFFFFFF" />
+                <Rectangle Width="5" Height="5" Fill="#33FFFFFF" />
+            </StackPanel>
+
+            <TextBlock Text="{Binding #Root.Initials}"
+                       FontSize="{Binding #Root.InitialsFontSize}"
+                       FontWeight="Black"
+                       Foreground="#D9FFFFFF"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Panel>
+    </Border>
+</UserControl>

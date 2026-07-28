@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:PlayFiliSphere.Converters"
+             x:Class="PlayFiliSphere.Controls.StatTile"
+             x:Name="Root">
+    <Border Classes="card" Padding="14" MinWidth="130">
+        <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Classes="sm" Foreground="{DynamicResource AccentBrush}"
+                          Data="{Binding #Root.IconKey, Converter={x:Static conv:Conv.Icon}}" />
+                <TextBlock Classes="caption" Text="{Binding #Root.Label}" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock FontSize="22" FontWeight="Bold"
+                       Foreground="{DynamicResource TextBrush}"
+                       Text="{Binding #Root.Value}" />
+        </StackPanel>
+    </Border>
+</UserControl>

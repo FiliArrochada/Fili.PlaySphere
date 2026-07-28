@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PlayFiliSphere.ViewModels.Dialogs"
+             x:Class="PlayFiliSphere.Views.Dialogs.SaveDetailsDialogView"
+             x:DataType="vm:SaveDetailsDialogViewModel">
+    <Border Classes="dialog" Width="460" MaxWidth="460">
+        <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="h2" Text="Save details" />
+                <Button Grid.Column="1" Classes="icon" Command="{Binding CloseDialogCommand}"
+                        AutomationProperties.Name="Close dialog">
+                    <PathIcon Classes="sm" Data="{StaticResource IconClose}" />
+                </Button>
+            </Grid>
+
+            <Border Classes="card" Padding="14">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Save.Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Classes="badge accent">
+                            <TextBlock Text="{Binding Save.KindText}" />
+                        </Border>
+                        <Border Classes="badge">
+                            <TextBlock Text="{Binding Save.SyncText}" />
+                        </Border>
+                        <Border Classes="badge danger" IsVisible="{Binding Save.HasConflict}">
+                            <TextBlock Text="Conflict" />
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="150,*" Margin="0,2">
+                    <TextBlock Classes="muted" Text="Game" />
+                    <TextBlock Grid.Column="1" Text="{Binding GameTitle}" />
+                </Grid>
+                <Grid ColumnDefinitions="150,*" Margin="0,2">
+                    <TextBlock Classes="muted" Text="Last modified" />
+                    <TextBlock Grid.Column="1" Text="{Binding Save.ModifiedText}" />
+                </Grid>
+                <Grid ColumnDefinitions="150,*" Margin="0,2">
+                    <TextBlock Classes="muted" Text="Size" />
+                    <TextBlock Grid.Column="1" Text="{Binding Save.SizeText}" />
+                </Grid>
+                <Grid ColumnDefinitions="150,*" Margin="0,2">
+                    <TextBlock Classes="muted" Text="Emulator core" />
+                    <TextBlock Grid.Column="1" Text="{Binding EmulatorCore}" />
+                </Grid>
+            </StackPanel>
+
+            <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="10" Padding="12"
+                    IsVisible="{Binding Save.HasConflict}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <PathIcon Classes="sm" Data="{StaticResource IconWarning}"
+                              Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Top" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="330"
+                               Text="This save differs between this device and the cloud. Restoring keeps the local copy." />
+                </StackPanel>
+            </Border>
+
+            <WrapPanel HorizontalAlignment="Right">
+                <Button Classes="ghost" Margin="0,0,8,8" Command="{Binding OpenGameCommand}"
+                        Content="Open game" />
+                <Button Classes="ghost" Margin="0,0,8,8" Command="{Binding ExportCommand}"
+                        Content="Export…" />
+                <Button Classes="danger" Margin="0,0,8,8" Command="{Binding DeleteCommand}"
+                        Content="Delete" />
+                <Button Classes="primary" Margin="0,0,0,8" Command="{Binding RestoreCommand}"
+                        IsDefault="True" Content="Restore" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</UserControl>
