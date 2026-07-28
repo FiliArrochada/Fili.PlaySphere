@@ -166,6 +166,30 @@
                 </StackPanel>
             </Border>
 
+            <!-- ===== Stores ===== -->
+            <Border Classes="panel">
+                <StackPanel Spacing="6">
+                    <ctrl:SectionHeader Title="Stores"
+                                        ActionText="Manage accounts"
+                                        ActionCommand="{Binding ManageStoresCommand}" />
+                    <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Auto-sync libraries on launch" />
+                            <TextBlock Classes="caption" Text="Refresh entitlements from connected stores at startup (placeholder)." />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoSyncStores}"
+                                      OnContent="" OffContent=""
+                                      AutomationProperties.Name="Auto-sync store libraries" />
+                    </Grid>
+                    <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Install location" />
+                            <TextBlock Classes="caption" Text="{Binding StoreInstallPath}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
             <!-- ===== Saves & sync ===== -->
             <Border Classes="panel">
                 <StackPanel Spacing="6">

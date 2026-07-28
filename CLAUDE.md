@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-PlayFiliSphere is a cross-platform Avalonia 12 multi-console emulator **frontend prototype** (MVVM with CommunityToolkit.Mvvm). All emulation, downloading, accounts and cloud sync are mocked behind service interfaces. There is no test project.
+PlayFiliSphere is a cross-platform Avalonia 12 multi-console emulator **frontend prototype** (MVVM with CommunityToolkit.Mvvm) that also manages external game stores (Heroic-style: Steam/Epic/GOG/Amazon). Except for the Game Boy core, emulation, downloading, store auth and cloud sync are mocked behind service interfaces. There is no test project.
+
+**MANDATORY: `FUNCTIONALITY.md` at the repo root is the functionality registry. Whenever you add, remove or change any functionality, update that file in the same change — no exceptions.**
 
 ## Commands
 
@@ -37,7 +39,7 @@ One shared UI project plus thin bootstrap heads, and UI-free class libraries:
 
 All frontend features live in **PlayFiliSphere/**:
 
-- `Services/` — interfaces + implementations. `AppServices` is the **manual composition root** (no DI container by design); view models take it by constructor. `LibraryService` starts empty unless given a content source; `DownloadService` simulates progress with a `DispatcherTimer`. `EmulationService` is the core registry (extension → core factory); `FilePickerService` wraps StorageProvider (the shell hands it its TopLevel in `MainView.OnLoaded`); `BatterySaveStore` persists .sav files next to `config.json`.
+- `Services/` — interfaces + implementations. `AppServices` is the **manual composition root** (no DI container by design); view models take it by constructor. `LibraryService` starts empty unless given a content source; `DownloadService` simulates progress with a `DispatcherTimer`. `EmulationService` is the core registry (extension → core factory); `FilePickerService` wraps StorageProvider (the shell hands it its TopLevel in `MainView.OnLoaded`); `BatterySaveStore` persists .sav files next to `config.json`. `StoreService` owns the four canonical store integrations (steam/epic/gog/amazon with backends steam-client/legendary/gogdl/nile) — connect/sync/install are simulated; entitlements only appear while a store is connected.
 - Player: `AppCommands.OpenRom` → file picker → `PlayerViewModel`/`PlayerView` — DispatcherTimer frame loop, blits `VideoBuffer` into a Bgra8888 `WriteableBitmap` (row-by-row `Marshal.Copy`, no unsafe), keyboard map + on-screen pad in code-behind, `XYFocus` disabled inside the player so arrow keys reach the game. Pages get `OnDeactivated()` (used to pause + save battery on navigate-away).
 - `Services/AppCommands.cs` — static app-wide commands (`OpenGame`, `ToggleFavourite`, `PauseDownload`, …) bound in item DataTemplates via `{x:Static s:AppCommands.X}` to avoid ancestor-lookup bindings. Initialized in `App.OnFrameworkInitializationCompleted`; `AttachShell` wires section jumps after `MainViewModel` exists.
 - Navigation: `NavigationService` holds a back stack of `PageViewModel`s. Top-level sections are cached singletons (state/filters survive switching); detail pages (`GameDetailsViewModel`, etc.) are pushed per navigation. `MainView`'s `ContentControl` + the reflection `ViewLocator` map VM → View by name, so every `FooViewModel` needs a `FooView` in the parallel `Views/` namespace.

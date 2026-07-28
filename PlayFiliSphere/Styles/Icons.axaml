@@ -48,5 +48,6 @@
     <StreamGeometry x:Key="IconEye">M12 5 C6.5 5 2.6 9.3 1.5 12 C2.6 14.7 6.5 19 12 19 C17.5 19 21.4 14.7 22.5 12 C21.4 9.3 17.5 5 12 5 Z M12 8 A4 4 0 1 0 12 16 A4 4 0 1 0 12 8 Z M12 10 A2 2 0 1 1 12 14 A2 2 0 1 1 12 10 Z</StreamGeometry>
     <StreamGeometry x:Key="IconSparkle">M12 2 L14.1 8.9 L21 11 L14.1 13.1 L12 20 L9.9 13.1 L3 11 L9.9 8.9 Z M19 16 L20 19 L23 20 L20 21 L19 24 L18 21 L15 20 L18 19 Z</StreamGeometry>
     <StreamGeometry x:Key="IconGlobe">M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M12 4.2 A7.8 7.8 0 1 1 12 19.8 A7.8 7.8 0 1 1 12 4.2 Z M11 4.5 H13 V19.5 H11 Z M4.5 11 H19.5 V13 H4.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconStore">M3 3 H21 V5 H3 Z M3 6.5 H21 L22 11 C22 12.4 21 13.5 19.6 13.5 C18.4 13.5 17.5 12.7 17.2 11.6 C16.9 12.7 16 13.5 14.8 13.5 C13.7 13.5 12.8 12.8 12.5 11.7 C12.2 12.8 11.3 13.5 10.2 13.5 C9 13.5 8.1 12.7 7.8 11.6 C7.5 12.7 6.6 13.5 5.4 13.5 C4 13.5 3 12.4 3 11 Z M4.5 15 H19.5 V21 H14 V17.5 H10 V21 H4.5 Z</StreamGeometry>
     <StreamGeometry x:Key="IconAccessibility">M12 2.2 A2.1 2.1 0 1 0 12 6.4 A2.1 2.1 0 1 0 12 2.2 Z M4 7.5 H20 V9.6 L14.6 10.6 V13.8 L16.8 21.3 H14.6 L12 14.9 L9.4 21.3 H7.2 L9.4 13.8 V10.6 L4 9.6 Z</StreamGeometry>
 </ResourceDictionary>

@@ -208,6 +208,81 @@
         </Button>
     </DataTemplate>
 
+    <!-- ============ Store card ============ -->
+    <DataTemplate x:Key="StoreCardTemplate" x:DataType="vm:StoreListItem">
+        <Button Theme="{StaticResource CardButtonTheme}" Width="270" Margin="0,0,14,14"
+                VerticalAlignment="Top"
+                Command="{x:Static s:AppCommands.OpenStore}" CommandParameter="{Binding Store}"
+                AutomationProperties.Name="{Binding Store.Name}">
+            <StackPanel>
+                <Panel Height="86" ClipToBounds="True">
+                    <Border Background="{Binding Store.CoverBrush}" />
+                    <Border>
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                <GradientStop Color="#14000000" Offset="0" />
+                                <GradientStop Color="#66000000" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Border Width="46" Height="46" CornerRadius="12" Background="#5907070F"
+                            HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0">
+                        <TextBlock Text="{Binding Store.Initials}" FontWeight="Black" FontSize="16"
+                                   Foreground="#F0FFFFFF"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Margin="0,8,8,0" Orientation="Horizontal" Spacing="6">
+                        <Border Classes="badge success" IsVisible="{Binding Store.IsConnected}">
+                            <TextBlock Text="Connected" />
+                        </Border>
+                        <Border Classes="badge accent" IsVisible="{Binding Store.IsBusy}">
+                            <TextBlock Text="{Binding Store.StatusText}" />
+                        </Border>
+                        <Border Classes="badge" IsVisible="{Binding Store.IsDisconnected}">
+                            <TextBlock Text="Not connected" />
+                        </Border>
+                    </StackPanel>
+                </Panel>
+                <StackPanel Margin="14,10,14,12" Spacing="5">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Store.Name}" FontWeight="Bold"
+                                   FontSize="{DynamicResource FontSizeH3}" VerticalAlignment="Center" />
+                        <Border Classes="badge" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Store.Backend}" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Classes="caption" Text="{Binding CountsText}" />
+                    <TextBlock Classes="faint" FontSize="11"
+                               Text="{Binding Store.AccountName, StringFormat='Signed in as {0}'}"
+                               IsVisible="{Binding Store.IsConnected}" />
+                    <TextBlock Classes="faint" FontSize="11" Text="{Binding Store.LastSyncedText}"
+                               IsVisible="{Binding Store.IsConnected}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                        <Button Classes="primary" MinHeight="34" Padding="14,6"
+                                IsVisible="{Binding Store.IsDisconnected}"
+                                Command="{x:Static s:AppCommands.ConnectStore}"
+                                CommandParameter="{Binding Store}"
+                                AutomationProperties.Name="Connect store">
+                            <TextBlock Text="Connect" />
+                        </Button>
+                        <Button Classes="ghost" MinHeight="34" Padding="14,6"
+                                IsVisible="{Binding Store.IsConnected}"
+                                IsEnabled="{Binding !Store.IsBusy}"
+                                Command="{x:Static s:AppCommands.SyncStore}"
+                                CommandParameter="{Binding Store}"
+                                AutomationProperties.Name="Sync store library">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon Classes="sm" Data="{StaticResource IconRetry}" />
+                                <TextBlock Text="Sync" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Button>
+    </DataTemplate>
+
     <!-- ============ Achievement card ============ -->
     <DataTemplate x:Key="AchievementCardTemplate" x:DataType="vm:AchievementListItem">
         <Button Theme="{StaticResource CardButtonTheme}" HorizontalAlignment="Stretch"

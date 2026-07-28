@@ -30,6 +30,18 @@ public static class AppCommands
     /// <summary>Pick a ROM file and start a real emulation session.</summary>
     public static IAsyncRelayCommand OpenRom { get; private set; } = null!;
 
+    // ---- stores ----
+    public static IRelayCommand<GameStore> OpenStore { get; private set; } = null!;
+    public static IAsyncRelayCommand<GameStore> ConnectStore { get; private set; } = null!;
+    public static IAsyncRelayCommand<GameStore> DisconnectStore { get; private set; } = null!;
+    public static IAsyncRelayCommand<GameStore> SyncStore { get; private set; } = null!;
+    public static IRelayCommand<StoreGame> OpenStoreGame { get; private set; } = null!;
+    public static IRelayCommand<StoreGame> InstallStoreGame { get; private set; } = null!;
+    public static IRelayCommand<StoreGame> CancelStoreInstall { get; private set; } = null!;
+    public static IAsyncRelayCommand<StoreGame> UninstallStoreGame { get; private set; } = null!;
+    public static IAsyncRelayCommand<StoreGame> LaunchStoreGame { get; private set; } = null!;
+    public static IRelayCommand<StoreGame> ToggleFavouriteStoreGame { get; private set; } = null!;
+
     /// <summary>Jump to the global search section.</summary>
     public static IRelayCommand OpenSearch { get; private set; } = null!;
 
@@ -107,6 +119,84 @@ public static class AppCommands
                 new DownloadOptionsDialogViewModel(game, services.Downloads.WifiOnly));
             if (options != null)
                 services.Downloads.Enqueue(game);
+        });
+
+        OpenStore = new RelayCommand<GameStore>(store =>
+        {
+            if (store != null)
+                services.Navigation.Push(new StoreDetailsViewModel(services, store));
+        });
+
+        ConnectStore = new AsyncRelayCommand<GameStore>(async store =>
+        {
+            if (store != null)
+                await services.Stores.ConnectAsync(store);
+        });
+
+        DisconnectStore = new AsyncRelayCommand<GameStore>(async store =>
+        {
+            if (store == null || store.IsDisconnected)
+                return;
+            var confirmed = await services.Dialogs.ConfirmAsync(
+                $"Disconnect {store.Name}?",
+                "Its games disappear from your library until you reconnect. Installed files are kept.",
+                "Disconnect");
+            if (confirmed)
+                await services.Stores.DisconnectAsync(store);
+        });
+
+        SyncStore = new AsyncRelayCommand<GameStore>(async store =>
+        {
+            if (store != null)
+                await services.Stores.SyncAsync(store);
+        });
+
+        OpenStoreGame = new RelayCommand<StoreGame>(game =>
+        {
+            if (game != null)
+                services.Navigation.Push(new StoreGameDetailsViewModel(services, game));
+        });
+
+        InstallStoreGame = new RelayCommand<StoreGame>(game =>
+        {
+            if (game != null)
+                services.Stores.Install(game);
+        });
+
+        CancelStoreInstall = new RelayCommand<StoreGame>(game =>
+        {
+            if (game != null)
+                services.Stores.CancelInstall(game);
+        });
+
+        UninstallStoreGame = new AsyncRelayCommand<StoreGame>(async game =>
+        {
+            if (game == null || !game.IsInstalled)
+                return;
+            var confirmed = await services.Dialogs.ConfirmAsync(
+                $"Uninstall {game.Title}?",
+                $"Frees {game.SizeText}. Your entitlement and cloud data stay with {game.StoreName}.",
+                "Uninstall");
+            if (confirmed)
+                services.Stores.Uninstall(game);
+        });
+
+        LaunchStoreGame = new AsyncRelayCommand<StoreGame>(async game =>
+        {
+            if (game == null || !game.IsInstalled)
+                return;
+            services.Stores.MarkLaunched(game);
+            var backend = services.Stores.GetStore(game.StoreId)?.Backend ?? "store backend";
+            await services.Dialogs.ShowMessageAsync(
+                $"Launching {game.Title}",
+                $"The {game.StoreName} runtime would start now via “{backend}”. Store launching is not part of this prototype.",
+                "IconPlay");
+        });
+
+        ToggleFavouriteStoreGame = new RelayCommand<StoreGame>(game =>
+        {
+            if (game != null)
+                services.Stores.ToggleFavourite(game);
         });
 
         OpenRom = new AsyncRelayCommand(async () =>

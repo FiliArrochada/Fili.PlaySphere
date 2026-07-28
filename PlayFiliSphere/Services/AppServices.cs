@@ -19,6 +19,7 @@ public class AppServices
         Notifications = new NotificationService(content?.CreateNotifications());
         Library = new LibraryService(content);
         Downloads = new DownloadService(Library, Notifications, content?.CreateDownloads(Library.Games));
+        Stores = new StoreService(Notifications, content);
         Navigation = new NavigationService();
         Dialogs = new DialogService();
         Emulation = new EmulationService();
@@ -30,6 +31,7 @@ public class AppServices
     public INotificationService Notifications { get; }
     public ILibraryService Library { get; }
     public IDownloadService Downloads { get; }
+    public IStoreService Stores { get; }
     public INavigationService Navigation { get; }
     public IDialogService Dialogs { get; }
     public IEmulationService Emulation { get; }

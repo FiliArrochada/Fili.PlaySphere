@@ -314,12 +314,16 @@
                                         Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectSectionCommand}"
                                         CommandParameter="{Binding}"
                                         AutomationProperties.Name="{Binding Title}">
-                                    <StackPanel Orientation="Horizontal" Spacing="12" Height="44">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" Height="44">
                                         <PathIcon Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}"
                                                   VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold"
+                                                   Margin="12,0,0,0" VerticalAlignment="Center" />
+                                        <Border Grid.Column="2" Classes="badge magenta"
+                                                IsVisible="{Binding HasBadge}" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding BadgeText}" />
+                                        </Border>
+                                    </Grid>
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

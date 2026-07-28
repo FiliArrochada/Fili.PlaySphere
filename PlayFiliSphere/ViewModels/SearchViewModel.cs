@@ -45,6 +45,7 @@ public partial class SearchViewModel : PageViewModel
     public ObservableCollection<string> SuggestedSearches { get; }
 
     public ObservableCollection<Models.Game> GameResults { get; } = new();
+    public ObservableCollection<Models.StoreGame> StoreGameResults { get; } = new();
     public ObservableCollection<ConsoleListItem> ConsoleResults { get; } = new();
     public ObservableCollection<CollectionListItem> CollectionResults { get; } = new();
     public ObservableCollection<AchievementListItem> AchievementResults { get; } = new();
@@ -54,6 +55,7 @@ public partial class SearchViewModel : PageViewModel
     [ObservableProperty] private bool _hasNoResults;
     [ObservableProperty] private bool _hasResults;
     [ObservableProperty] private bool _hasGameResults;
+    [ObservableProperty] private bool _hasStoreGameResults;
     [ObservableProperty] private bool _hasConsoleResults;
     [ObservableProperty] private bool _hasCollectionResults;
     [ObservableProperty] private bool _hasAchievementResults;
@@ -105,6 +107,7 @@ public partial class SearchViewModel : PageViewModel
         var library = _services.Library;
 
         GameResults.Clear();
+        StoreGameResults.Clear();
         ConsoleResults.Clear();
         CollectionResults.Clear();
         AchievementResults.Clear();
@@ -132,6 +135,14 @@ public partial class SearchViewModel : PageViewModel
                           g.ReleaseYear >= decade && g.ReleaseYear < decade + 10))
                      .Take(12))
                 GameResults.Add(game);
+        }
+
+        if (category is "All" or "Games")
+        {
+            foreach (var storeGame in _services.Stores.Games.Where(g =>
+                         Matches(g.Title) || Matches(g.StoreName) || g.Genres.Any(Matches))
+                     .Take(8))
+                StoreGameResults.Add(storeGame);
         }
 
         if (category is "All" or "Consoles")
@@ -169,7 +180,7 @@ public partial class SearchViewModel : PageViewModel
                 });
         }
 
-        var total = GameResults.Count + ConsoleResults.Count +
+        var total = GameResults.Count + StoreGameResults.Count + ConsoleResults.Count +
                     CollectionResults.Count + AchievementResults.Count;
         HasResults = total > 0;
         HasNoResults = total == 0;
@@ -180,6 +191,7 @@ public partial class SearchViewModel : PageViewModel
     private void UpdateGroupFlags()
     {
         HasGameResults = GameResults.Count > 0;
+        HasStoreGameResults = StoreGameResults.Count > 0;
         HasConsoleResults = ConsoleResults.Count > 0;
         HasCollectionResults = CollectionResults.Count > 0;
         HasAchievementResults = AchievementResults.Count > 0;

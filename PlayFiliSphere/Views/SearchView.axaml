@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:PlayFiliSphere.ViewModels"
+             xmlns:m="using:PlayFiliSphere.Models"
              xmlns:s="using:PlayFiliSphere.Services"
              xmlns:ctrl="using:PlayFiliSphere.Controls"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="800"
@@ -128,6 +129,43 @@
                         <ctrl:SectionHeader Title="Games" />
                         <ItemsControl ItemsSource="{Binding GameResults}"
                                       ItemTemplate="{StaticResource GameRowTemplate}" />
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding HasStoreGameResults}">
+                        <ctrl:SectionHeader Title="Store games" />
+                        <ItemsControl ItemsSource="{Binding StoreGameResults}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:StoreGame">
+                                    <Button Theme="{StaticResource CardButtonTheme}" HorizontalAlignment="Stretch"
+                                            Margin="0,0,0,8" Padding="10"
+                                            Command="{x:Static s:AppCommands.OpenStoreGame}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding Title}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                            <ctrl:CoverArtView Width="84" Height="56" InitialsFontSize="16"
+                                                               CoverBrush="{Binding CoverBrush}"
+                                                               Initials="{Binding Initials}" />
+                                            <StackPanel Grid.Column="1" Margin="12,0" Spacing="3"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding StoreName}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Classes="badge success" VerticalAlignment="Center"
+                                                    IsVisible="{Binding IsInstalled}">
+                                                <TextBlock Text="Installed" />
+                                            </Border>
+                                            <PathIcon Grid.Column="3" Classes="sm"
+                                                      Data="{StaticResource IconChevronRight}"
+                                                      Foreground="{DynamicResource TextFaintBrush}"
+                                                      Margin="10,0,4,0" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
 
                     <StackPanel IsVisible="{Binding HasConsoleResults}">

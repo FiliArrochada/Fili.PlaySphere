@@ -169,6 +169,23 @@
                     </ScrollViewer>
                 </StackPanel>
 
+                <!-- ===== Your stores ===== -->
+                <StackPanel>
+                    <ctrl:SectionHeader Title="Your stores" ActionText="Stores"
+                                        ActionCommand="{x:Static s:AppCommands.OpenSection}"
+                                        ActionCommandParameter="Stores" />
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding StoreSummaries}"
+                                      ItemTemplate="{StaticResource StoreCardTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+
                 <!-- ===== Recent achievements ===== -->
                 <StackPanel>
                     <ctrl:SectionHeader Title="Recent achievements" ActionText="Achievements"

@@ -21,6 +21,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		.gitignore = .gitignore
 		CLAUDE.md = CLAUDE.md
 		Directory.Packages.props = Directory.Packages.props
+		FUNCTIONALITY.md = FUNCTIONALITY.md
 		LICENSE.txt = LICENSE.txt
 		README.md = README.md
 	EndProjectSection

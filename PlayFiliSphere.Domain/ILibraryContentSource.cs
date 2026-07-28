@@ -19,4 +19,10 @@ public interface ILibraryContentSource
     List<SaveFile> CreateSaves();
     List<DownloadTask> CreateDownloads(IReadOnlyList<Game> games);
     List<AppNotification> CreateNotifications();
+
+    /// <summary>Fictional store entitlements, keyed to the canonical store ids.</summary>
+    List<StoreGame> CreateStoreGames();
+
+    /// <summary>Stores that start out connected: store id → account display name.</summary>
+    Dictionary<string, string> CreateStoreAccounts();
 }

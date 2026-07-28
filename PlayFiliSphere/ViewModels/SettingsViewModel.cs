@@ -112,6 +112,14 @@ public partial class SettingsViewModel : PageViewModel
 
     partial void OnWifiOnlyChanged(bool value) => _services.Downloads.WifiOnly = value;
 
+    // ---- Stores ----
+    [ObservableProperty] private bool _autoSyncStores = true;
+
+    public string StoreInstallPath => "~/Games/PlayFiliSphere/<store>/<game>";
+
+    [RelayCommand]
+    private void ManageStores() => AppCommands.OpenSection.Execute("Stores");
+
     // ---- Saves & sync ----
     [ObservableProperty] private bool _autoSyncSaves;
 

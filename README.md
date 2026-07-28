@@ -57,6 +57,21 @@ Real emulation is arriving core by core, starting with the Game Boy family:
 
 **Playing:** hit **Play a ROM…** on Home (or in the Consoles empty state) and pick a `.gb`/`.gbc` file. The player screen runs the core at ~59.7 fps with pixel-perfect scaling, keyboard controls (arrows, `Z` = B, `X` = A, `Enter` = Start, `Space` = Select, `P` = pause, `R` = reset) and an on-screen touch pad for mobile. Battery-backed cartridge saves persist to the app-data folder automatically.
 
+## Store management
+
+Heroic-style store integration — plus Steam. The **Stores** section manages four canonical integrations, each mapped to the backend that will drive it for real later:
+
+| Store | Backend |
+|---|---|
+| Steam | `steam-client` |
+| Epic Games Store | `legendary` |
+| GOG.com (DRM-free) | `gogdl` |
+| Amazon Games | `nile` |
+
+Connect/disconnect accounts, sync libraries, install/uninstall and launch games — all simulated for now with realistic states, progress and notifications, behind interfaces the real backends can replace. Store games appear in global search and on Home; demo entitlements are fictional and come from the demo content pack.
+
+A complete capability list with real-vs-simulated status lives in **[FUNCTIONALITY.md](FUNCTIONALITY.md)** — that registry is updated with every functional change.
+
 ## Demo content
 
 The fictional sample universe (22 games, 6 consoles, collections, achievements…) lives in its own content pack, **PlayFiliSphere.DemoContent**, behind the `ILibraryContentSource` interface. Whether it loads is controlled by `config.json` in the per-user app-data folder (`LoadDemoContent`, default `true`) and can be toggled in **Settings → Developer → Demo content** (takes effect on restart). With it off, the app starts with an empty library and only real content — ROMs you open — remains.

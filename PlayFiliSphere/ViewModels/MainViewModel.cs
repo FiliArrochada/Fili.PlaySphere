@@ -27,6 +27,7 @@ public partial class MainViewModel : ViewModelBase
         var home = new HomeViewModel(services);
         var library = new LibraryViewModel(services);
         var consoles = new ConsolesViewModel(services);
+        var stores = new StoresViewModel(services);
         var collections = new CollectionsViewModel(services);
         var downloads = new DownloadsViewModel(services);
         var saves = new SavesViewModel(services);
@@ -39,6 +40,7 @@ public partial class MainViewModel : ViewModelBase
             new("Home", "IconHome", home),
             new("Library", "IconLibrary", library),
             new("Consoles", "IconGamepad", consoles),
+            new("Stores", "IconStore", stores),
             new("Collections", "IconStack", collections),
             new("Downloads", "IconDownload", downloads),
             new("Saves", "IconSave", saves),

@@ -373,6 +373,103 @@ public sealed class DemoContentSource : PlayFiliSphere.Content.ILibraryContentSo
         return new List<DownloadTask> { active, queued, paused, done, failed };
     }
 
+    public Dictionary<string, string> CreateStoreAccounts() => new()
+    {
+        ["steam"] = "player_one",
+        ["gog"] = "PlayerOne_84",
+    };
+
+    public List<StoreGame> CreateStoreGames()
+    {
+        StoreGame S(string id, string title, string storeId, string storeName, int year,
+            string dev, string[] genres, string desc, double sizeMb, string colorA, string colorB,
+            InstallState state = InstallState.NotInstalled, bool fav = false,
+            int playtime = 0, double lastPlayedDays = -1)
+        {
+            var game = new StoreGame
+            {
+                Id = id, Title = title, StoreId = storeId, StoreName = storeName,
+                ReleaseYear = year, Developer = dev, Genres = genres, Description = desc,
+                SizeMb = sizeMb, ColorA = colorA, ColorB = colorB,
+                InstallState = state, IsFavourite = fav, PlaytimeMinutes = playtime,
+            };
+            if (lastPlayedDays >= 0)
+                game.LastPlayed = DateTime.Now.AddDays(-lastPlayedDays);
+            return game;
+        }
+
+        return new List<StoreGame>
+        {
+            // ---- Steam ----
+            S("sg01", "Voidbreaker", "steam", "Steam", 2021, "Ionflux Studio",
+              new[] { "Action", "Roguelike" },
+              "Carve escape routes through a collapsing megastructure with a gravity-severing blade.",
+              4200, "#66C0F4", "#1B2838", InstallState.Installed, fav: true, playtime: 3480, lastPlayedDays: 0.3),
+            S("sg02", "Harvest Under Neon", "steam", "Steam", 2022, "Softglow Games",
+              new[] { "Simulation", "RPG" },
+              "Run a rooftop farm above a cyberpunk arcology. Every customer has a story and a favourite pepper.",
+              1800, "#3DFF8A", "#123B2A", InstallState.Installed, playtime: 5210, lastPlayedDays: 1),
+            S("sg03", "Tactics of the Tide", "steam", "Steam", 2019, "Saltmarsh Interactive",
+              new[] { "Strategy" },
+              "Naval grid tactics where the tide table is the real boss.",
+              2600, "#4E9BFF", "#122B4E", playtime: 640, lastPlayedDays: 44),
+            S("sg04", "Depths of Ferrum", "steam", "Steam", 2023, "Ionflux Studio",
+              new[] { "Metroidvania" },
+              "Descend a rusting world-machine and rewire it from the inside.",
+              3100, "#FB923C", "#4A1D08", InstallState.Downloading),
+            S("sg05", "Cartridge Tycoon", "steam", "Steam", 2020, "Softglow Games",
+              new[] { "Simulation", "Management" },
+              "Build a fictional 80s game company from garage to gigafab.",
+              950, "#FFD447", "#5A4008", fav: true),
+
+            // ---- Epic Games Store ----
+            S("sg06", "Skyline Zero", "epic", "Epic Games Store", 2022, "Vector North",
+              new[] { "Racing", "Open world" },
+              "Anti-grav street racing across a city that rebuilds itself every dawn.",
+              5200, "#9D6BFF", "#241040"),
+            S("sg07", "The Gilded Hollow", "epic", "Epic Games Store", 2021, "Lanternworks",
+              new[] { "Adventure", "Puzzle" },
+              "A clockwork town froze mid-second; you are the only thing still ticking.",
+              2900, "#FFD447", "#3B2A08"),
+            S("sg08", "Redline Requiem", "epic", "Epic Games Store", 2023, "Vector North",
+              new[] { "Shooter" },
+              "A synthwave boomer-shooter about outrunning your own high score.",
+              3800, "#FF2E88", "#3B0A22"),
+
+            // ---- GOG ----
+            S("sg09", "Chronicles of Emberfall", "gog", "GOG.com", 2018, "Quillheart",
+              new[] { "RPG" },
+              "A DRM-free epic about a kingdom that banned fire and the librarian who hid one.",
+              2100, "#F65E3B", "#4A1408", InstallState.Installed, fav: true, playtime: 7420, lastPlayedDays: 2),
+            S("sg10", "Blacksail Bay", "gog", "GOG.com", 2016, "Saltmarsh Interactive",
+              new[] { "Adventure", "Point & click" },
+              "A pirate-noir mystery told across one storm-locked harbour town.",
+              1400, "#23D9E7", "#0A2E38", InstallState.Installed, playtime: 1310, lastPlayedDays: 9),
+            S("sg11", "Runes & Ruins Remastered", "gog", "GOG.com", 2015, "Quillheart",
+              new[] { "RPG", "Classic" },
+              "The 1998 dungeon classic, remastered with its famously unfair secret floor intact.",
+              780, "#86328A", "#2B1030"),
+            S("sg12", "Papercut Kingdoms", "gog", "GOG.com", 2020, "Lanternworks",
+              new[] { "Strategy", "Puzzle" },
+              "Fold armies out of living origami in a kingdom made of stationery.",
+              650, "#3DFF8A", "#0E4A2E"),
+
+            // ---- Amazon Games ----
+            S("sg13", "Driftlands Prime", "amazon", "Amazon Games", 2022, "Kiln & Karve",
+              new[] { "Survival", "Crafting" },
+              "Terraform drifting sky-islands and ship your goods by zeppelin.",
+              4700, "#FF9900", "#3A2405"),
+            S("sg14", "Neon Abyss Anglers", "amazon", "Amazon Games", 2021, "Softglow Games",
+              new[] { "Fishing", "Horror" },
+              "Deep-sea fishing where the fish glow — and remember you.",
+              1200, "#23D9E7", "#082838"),
+            S("sg15", "Fort Ninefold", "amazon", "Amazon Games", 2019, "Kiln & Karve",
+              new[] { "Tower defence" },
+              "Nine walls, nine sieges, one increasingly nervous garrison.",
+              900, "#FF5470", "#3B0A14"),
+        };
+    }
+
     public List<AppNotification> CreateNotifications() => new()
     {
         new AppNotification

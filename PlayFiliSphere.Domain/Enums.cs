@@ -58,3 +58,12 @@ public enum AppTheme
     ArcadeDark,
     HighContrast
 }
+
+/// <summary>Account link state of an external game store.</summary>
+public enum StoreConnectionState
+{
+    Disconnected,
+    Connecting,
+    Connected,
+    Syncing
+}

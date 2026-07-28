@@ -26,6 +26,7 @@ public partial class HomeViewModel : PageViewModel
     public ObservableCollection<Game> ContinuePlaying { get; } = new();
     public ObservableCollection<Game> RecentlyAdded { get; } = new();
     public ObservableCollection<ConsoleListItem> FavouriteConsoles { get; } = new();
+    public ObservableCollection<StoreListItem> StoreSummaries { get; } = new();
     public ObservableCollection<AchievementListItem> RecentAchievements { get; } = new();
 
     [ObservableProperty]
@@ -82,6 +83,18 @@ public partial class HomeViewModel : PageViewModel
                 Console = console,
                 GameCount = games.Count,
                 InstalledCount = games.Count(g => g.IsInstalled)
+            });
+        }
+
+        StoreSummaries.Clear();
+        foreach (var store in _services.Stores.Stores)
+        {
+            var storeGames = _services.Stores.GamesForStore(store.Id).ToList();
+            StoreSummaries.Add(new StoreListItem
+            {
+                Store = store,
+                GameCount = storeGames.Count,
+                InstalledCount = storeGames.Count(g => g.IsInstalled)
             });
         }
 
