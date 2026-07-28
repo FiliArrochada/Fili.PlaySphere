@@ -38,6 +38,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlayFiliSphere.Domain", "Pl
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlayFiliSphere.DemoContent", "PlayFiliSphere.DemoContent\PlayFiliSphere.DemoContent.csproj", "{297D9807-387A-4452-A8D1-D0ABFCE3BEDB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlayFiliSphere.Stores", "PlayFiliSphere.Stores\PlayFiliSphere.Stores.csproj", "{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -160,6 +162,18 @@ Global
 		{297D9807-387A-4452-A8D1-D0ABFCE3BEDB}.Release|x64.Build.0 = Release|Any CPU
 		{297D9807-387A-4452-A8D1-D0ABFCE3BEDB}.Release|x86.ActiveCfg = Release|Any CPU
 		{297D9807-387A-4452-A8D1-D0ABFCE3BEDB}.Release|x86.Build.0 = Release|Any CPU
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}.Debug|x64.Build.0 = Debug|Any CPU
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}.Debug|x86.Build.0 = Debug|Any CPU
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}.Release|x64.ActiveCfg = Release|Any CPU
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}.Release|x64.Build.0 = Release|Any CPU
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}.Release|x86.ActiveCfg = Release|Any CPU
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -173,6 +187,7 @@ Global
 		{083E2A55-56D0-4043-9A21-EDFA8E1160C1} = {58B129A9-B856-D1D7-C65F-5895D9E0E75A}
 		{F311E88D-1E7C-41DA-97A4-509CCEE51D5C} = {F2E35B3E-9711-EDEC-6202-DB40BDEED14A}
 		{297D9807-387A-4452-A8D1-D0ABFCE3BEDB} = {F2E35B3E-9711-EDEC-6202-DB40BDEED14A}
+		{CEF5F1E6-506C-439F-8F53-5C90F3051A2E} = {F2E35B3E-9711-EDEC-6202-DB40BDEED14A}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {56371916-D45C-4CD7-9F3F-39BDA2EF7DB0}

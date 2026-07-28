@@ -62,7 +62,11 @@ public partial class StoreDetailsViewModel : PageViewModel
         Rebuild();
     }
 
-    public override void OnActivated() => Rebuild();
+    public override void OnActivated()
+    {
+        Rebuild();
+        _ = _services.Stores.DetectBackendsAsync(); // idempotent
+    }
 
     private void OnStoreChanged(object? sender, PropertyChangedEventArgs e)
     {

@@ -36,7 +36,7 @@ public static class AppCommands
     public static IAsyncRelayCommand<GameStore> DisconnectStore { get; private set; } = null!;
     public static IAsyncRelayCommand<GameStore> SyncStore { get; private set; } = null!;
     public static IRelayCommand<StoreGame> OpenStoreGame { get; private set; } = null!;
-    public static IRelayCommand<StoreGame> InstallStoreGame { get; private set; } = null!;
+    public static IAsyncRelayCommand<StoreGame> InstallStoreGame { get; private set; } = null!;
     public static IRelayCommand<StoreGame> CancelStoreInstall { get; private set; } = null!;
     public static IAsyncRelayCommand<StoreGame> UninstallStoreGame { get; private set; } = null!;
     public static IAsyncRelayCommand<StoreGame> LaunchStoreGame { get; private set; } = null!;
@@ -137,10 +137,15 @@ public static class AppCommands
         {
             if (store == null || store.IsDisconnected)
                 return;
-            var confirmed = await services.Dialogs.ConfirmAsync(
-                $"Disconnect {store.Name}?",
-                "Its games disappear from your library until you reconnect. Installed files are kept.",
-                "Disconnect");
+            var confirmed = store.HasRealBackend
+                ? await services.Dialogs.ConfirmAsync(
+                    $"Remove {store.Name} library?",
+                    "Imported games disappear from this app. Nothing changes on disk or in the store's own client.",
+                    "Remove library")
+                : await services.Dialogs.ConfirmAsync(
+                    $"Disconnect {store.Name}?",
+                    "Its demo games disappear from your library until you connect again.",
+                    "Disconnect");
             if (confirmed)
                 await services.Stores.DisconnectAsync(store);
         });
@@ -157,10 +162,21 @@ public static class AppCommands
                 services.Navigation.Push(new StoreGameDetailsViewModel(services, game));
         });
 
-        InstallStoreGame = new RelayCommand<StoreGame>(game =>
+        InstallStoreGame = new AsyncRelayCommand<StoreGame>(async game =>
         {
-            if (game != null)
-                services.Stores.Install(game);
+            if (game == null)
+                return;
+            if (game.IsReal)
+            {
+                var backend = services.Stores.GetStore(game.StoreId)?.Backend ?? "the store backend";
+                await services.Dialogs.ShowMessageAsync(
+                    "Install via backend",
+                    $"Automated installs through “{backend}” aren't wired up yet — install “{game.Title}” " +
+                    "from the store's own client/CLI and re-sync to see it here.",
+                    "IconDownload");
+                return;
+            }
+            services.Stores.Install(game);
         });
 
         CancelStoreInstall = new RelayCommand<StoreGame>(game =>
@@ -185,11 +201,21 @@ public static class AppCommands
         {
             if (game == null || !game.IsInstalled)
                 return;
+
+            // Real entitlements launch through their backend for real.
+            if (game.IsReal)
+            {
+                var error = await services.Stores.LaunchRealAsync(game);
+                if (error != null)
+                    await services.Dialogs.ShowMessageAsync("Launch failed", error, "IconWarning");
+                return;
+            }
+
             services.Stores.MarkLaunched(game);
             var backend = services.Stores.GetStore(game.StoreId)?.Backend ?? "store backend";
             await services.Dialogs.ShowMessageAsync(
                 $"Launching {game.Title}",
-                $"The {game.StoreName} runtime would start now via “{backend}”. Store launching is not part of this prototype.",
+                $"The {game.StoreName} runtime would start now via “{backend}”. This demo game has no real backend.",
                 "IconPlay");
         });
 

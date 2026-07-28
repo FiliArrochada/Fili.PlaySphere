@@ -68,7 +68,14 @@ Heroic-style store integration — plus Steam. The **Stores** section manages fo
 | GOG.com (DRM-free) | `gogdl` |
 | Amazon Games | `nile` |
 
-Connect/disconnect accounts, sync libraries, install/uninstall and launch games — all simulated for now with realistic states, progress and notifications, behind interfaces the real backends can replace. Store games appear in global search and on Home; demo entitlements are fictional and come from the demo content pack.
+**Real backends are wired in** (`PlayFiliSphere.Stores`). When a backend is detected on your machine, connecting a store imports your actual games:
+
+- **Steam** — reads the local client's `libraryfolders.vdf` / `appmanifest_*.acf` / `loginusers.vdf` (installed games, sizes, last played, account) and launches via `steam://rungameid/…`
+- **Epic** — reads legendary's config (account, owned + installed games) and launches via `legendary launch`; sign in once with `legendary auth`
+- **GOG** — scans local `goggame-*.info` manifests (GOG Galaxy / gogdl folders, plus `GOG_GAMES_PATH`) and launches the DRM-free executables directly
+- **Amazon** — reads nile's config (library + installs) and launches via `nile launch`; sign in once with `nile auth --login`
+
+Stores without a detected backend fall back to the simulated flow with fictional demo entitlements from the content pack. Each store card shows its backend status (real vs simulated). Automated installs through the backends and online library listing for Steam/GOG are the next steps.
 
 A complete capability list with real-vs-simulated status lives in **[FUNCTIONALITY.md](FUNCTIONALITY.md)** — that registry is updated with every functional change.
 

@@ -4,7 +4,7 @@
 
 **Legend:** ✅ real · 🔶 simulated / mock (interface-first, real backend pluggable) · 🚧 partial
 
-Last updated: 2026-07-28
+Last updated: 2026-07-28 (real store backends: Steam local client, legendary, GOG local installs, nile)
 
 ---
 
@@ -44,15 +44,26 @@ Last updated: 2026-07-28
 
 | Functionality | Status | Notes |
 |---|---|---|
-| Store integrations: Steam, Epic Games Store, GOG, Amazon Games | 🔶 | Canonical stores exist regardless of demo content |
-| Named backends per store (steam-client, legendary, gogdl, nile) | 🔶 | Surface mirrors Heroic's CLI-driven design for later wiring |
-| Connect / disconnect accounts | 🔶 | Simulated OAuth delay; disconnect confirm; entitlements hidden while disconnected |
-| Library sync per store | 🔶 | Simulated delay + "last synced" tracking + notification |
-| Store entitlements list per store (search, sort, filters: installed/favourites) | ✅ UI | Demo entitlements from content pack |
-| Install / cancel / uninstall store games | 🔶 | Simulated progress timer + completion notification |
-| Launch installed store games | 🔶 | Marks played, explanatory dialog names the backend |
+| Store integrations: Steam, Epic Games Store, GOG, Amazon Games | ✅/🔶 | Real backends when detected; simulated fallback otherwise |
+| Backend detection (probed on Stores screen; status shown per store) | ✅ | `PlayFiliSphere.Stores` project |
+| **Steam: local client integration** | ✅ | Parses libraryfolders.vdf / appmanifest_*.acf / loginusers.vdf (own VDF parser); installed games, sizes, last-played, account |
+| **Steam: launching** | ✅ | `steam://rungameid/<appid>` protocol |
+| Steam: full (not-installed) library listing | ❌ planned | Needs Steam Web API key |
+| **Epic: legendary integration** | ✅ | Reads legendary's config (user.json, installed.json, metadata/) for account + owned/installed games; launches via `legendary launch` |
+| Epic: in-app sign-in | ❌ external | Run `legendary auth` in a terminal (same model as Heroic's CLI) |
+| **GOG: local install integration** | ✅ | Scans goggame-*.info manifests (GOG Galaxy/gogdl folders + GOG_GAMES_PATH); DRM-free direct exe launch |
+| GOG: online library via OAuth (gogdl) | ❌ planned | |
+| **Amazon: nile integration** | ✅ | Reads nile's config (user.json, library.json, installed.json); launches via `nile launch` |
+| Amazon: in-app sign-in | ❌ external | Run `nile auth --login` in a terminal |
+| Real entitlement import (connect/sync replaces demo data for that store) | ✅ | Deterministic generated cover art; "Real entitlement" badge |
+| Automated installs through backends | ❌ planned | Real games show an explanatory dialog; demo games use the simulated installer |
+| Honest per-state labelling: "Import library / Re-import / Remove library" (real) vs "Connect (demo) / Sync (demo)" (simulated) | ✅ | "Connect" is never shown for something that doesn't reach the store; status badges, hints, dialogs and notifications match |
+| Connect / disconnect accounts (simulated fallback) | 🔶 | For stores without a detected backend; labelled "(demo)" throughout |
+| Library sync per store | ✅/🔶 | Real re-import when backend present; simulated otherwise |
+| Store entitlements list per store (search, sort, filters: installed/favourites) | ✅ | |
+| Install / cancel / uninstall (demo games) | 🔶 | Simulated progress timer + completion notification |
 | Store game details page (actions, progress, tech info incl. DRM status, more-from-store) | ✅ UI | |
-| Stores section dashboard (connection stats, store cards) | ✅ UI | Also surfaced on Home ("Your stores") and in global search |
+| Stores section dashboard (connection stats, store cards with backend status) | ✅ UI | Also surfaced on Home ("Your stores") and in global search |
 | Store settings (auto-sync toggle, install path) | 🔶 | Placeholders |
 
 ## Emulation

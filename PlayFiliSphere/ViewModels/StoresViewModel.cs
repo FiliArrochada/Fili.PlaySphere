@@ -40,7 +40,12 @@ public partial class StoresViewModel : PageViewModel
     [ObservableProperty] private string _gamesStat = "0";
     [ObservableProperty] private string _installedStat = "0";
 
-    public override void OnActivated() => Rebuild();
+    public override async void OnActivated()
+    {
+        Rebuild();
+        // Probe the real backends once (idempotent); cards update as results land.
+        await _services.Stores.DetectBackendsAsync();
+    }
 
     private void OnGamesChanged(object? sender, NotifyCollectionChangedEventArgs e) => Rebuild();
 

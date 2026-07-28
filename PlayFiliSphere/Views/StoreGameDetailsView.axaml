@@ -39,7 +39,10 @@
                                     <TextBlock Text="{Binding Game.StoreName}" />
                                 </Border>
                                 <Border Classes="badge">
-                                    <TextBlock Text="{Binding Game.ReleaseYear}" />
+                                    <TextBlock Text="{Binding Game.YearText}" />
+                                </Border>
+                                <Border Classes="badge magenta" IsVisible="{Binding Game.IsReal}">
+                                    <TextBlock Text="Real entitlement" />
                                 </Border>
                                 <Border Classes="badge success" IsVisible="{Binding Game.IsInstalled}">
                                     <TextBlock Text="Installed" />

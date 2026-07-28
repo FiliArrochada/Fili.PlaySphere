@@ -24,7 +24,7 @@
                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
                                    TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
-                            <Run Text="{Binding Developer}" /><Run Text=" · " /><Run Text="{Binding ReleaseYear}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
+                            <Run Text="{Binding Developer}" /><Run Text=" · " /><Run Text="{Binding YearText}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
                         </TextBlock>
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Border Classes="badge success" IsVisible="{Binding IsInstalled}">
@@ -119,8 +119,8 @@
                                 <Border Classes="badge">
                                     <TextBlock Text="{Binding Store.Backend}" />
                                 </Border>
-                                <Border Classes="badge success" IsVisible="{Binding Store.IsConnected}">
-                                    <TextBlock Text="Connected" />
+                                <Border Classes="badge success" IsVisible="{Binding Store.IsSteadyConnected}">
+                                    <TextBlock Text="{Binding Store.StatusText}" />
                                 </Border>
                                 <Border Classes="badge accent" IsVisible="{Binding Store.IsBusy}">
                                     <TextBlock Text="{Binding Store.StatusText}" />
@@ -131,29 +131,33 @@
                             </StackPanel>
                             <TextBlock Classes="display" Text="{Binding Store.Name}" TextWrapping="Wrap" />
                             <TextBlock Classes="muted"
-                                       Text="{Binding Store.AccountName, StringFormat='Signed in as {0}'}"
+                                       Text="{Binding Store.AccountName, StringFormat='Account: {0}'}"
                                        IsVisible="{Binding Store.IsConnected}" />
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
                                     VerticalAlignment="Bottom">
                             <Button Classes="primary" IsVisible="{Binding Store.IsDisconnected}"
                                     Command="{x:Static s:AppCommands.ConnectStore}"
-                                    CommandParameter="{Binding Store}">
-                                <TextBlock Text="Connect" />
+                                    CommandParameter="{Binding Store}"
+                                    AutomationProperties.Name="{Binding Store.ConnectActionText}"
+                                    ToolTip.Tip="{Binding Store.ConnectHint}">
+                                <TextBlock Text="{Binding Store.ConnectActionText}" />
                             </Button>
                             <Button Classes="ghost" IsVisible="{Binding Store.IsConnected}"
                                     IsEnabled="{Binding !Store.IsBusy}"
                                     Command="{x:Static s:AppCommands.SyncStore}"
-                                    CommandParameter="{Binding Store}">
+                                    CommandParameter="{Binding Store}"
+                                    AutomationProperties.Name="{Binding Store.SyncActionText}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <PathIcon Classes="sm" Data="{StaticResource IconRetry}" />
-                                    <TextBlock Text="Sync" />
+                                    <TextBlock Text="{Binding Store.SyncActionText}" />
                                 </StackPanel>
                             </Button>
                             <Button Classes="danger" IsVisible="{Binding Store.IsConnected}"
                                     Command="{x:Static s:AppCommands.DisconnectStore}"
-                                    CommandParameter="{Binding Store}">
-                                <TextBlock Text="Disconnect" />
+                                    CommandParameter="{Binding Store}"
+                                    AutomationProperties.Name="{Binding Store.DisconnectActionText}">
+                                <TextBlock Text="{Binding Store.DisconnectActionText}" />
                             </Button>
                         </StackPanel>
                     </Grid>
@@ -161,6 +165,29 @@
             </Border>
 
             <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Store.Description}" />
+
+            <!-- Real backend status -->
+            <Border Classes="panel" Padding="12">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <PathIcon Classes="sm" VerticalAlignment="Top" Margin="0,2,0,0"
+                              Data="{StaticResource IconChip}"
+                              Foreground="{DynamicResource AccentBrush}" />
+                    <StackPanel Spacing="2" MaxWidth="800">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock FontWeight="SemiBold" Text="Backend" />
+                            <Border Classes="badge success" IsVisible="{Binding Store.HasRealBackend}">
+                                <TextBlock Text="Real" />
+                            </Border>
+                            <Border Classes="badge" IsVisible="{Binding !Store.HasRealBackend}">
+                                <TextBlock Text="Simulated" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Classes="muted" FontSize="{DynamicResource FontSizeCaption}"
+                                   TextWrapping="Wrap" Text="{Binding Store.BackendStatus}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <TextBlock Classes="caption" Text="{Binding Store.LastSyncedText}"
                        IsVisible="{Binding Store.IsConnected}" />
 
@@ -172,12 +199,12 @@
                 <ctrl:StatTile IconKey="IconClock" Label="Playtime" Value="{Binding PlaytimeStat}" Margin="0,0,12,12" />
             </WrapPanel>
 
-            <!-- ===== Disconnected state ===== -->
+            <!-- ===== Disconnected / not-imported state ===== -->
             <ctrl:EmptyStateView IsVisible="{Binding Store.IsDisconnected}"
                                  IconKey="IconStore"
-                                 Title="Not connected"
-                                 Message="Connect this store to pull in your library. Sign-in is simulated in this prototype."
-                                 ActionText="Connect"
+                                 Title="{Binding Store.StatusText}"
+                                 Message="{Binding Store.ConnectHint}"
+                                 ActionText="{Binding Store.ConnectActionText}"
                                  ActionCommand="{x:Static s:AppCommands.ConnectStore}"
                                  ActionCommandParameter="{Binding Store}" />
 

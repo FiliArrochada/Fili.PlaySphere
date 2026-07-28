@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using PlayFiliSphere.Content;
 using PlayFiliSphere.Models;
+using PlayFiliSphere.Stores;
 
 namespace PlayFiliSphere.Services;
 
@@ -20,6 +21,9 @@ public interface IStoreService
     GameStore? GetStore(string id);
     IEnumerable<StoreGame> GamesForStore(string storeId);
 
+    /// <summary>Probe the real backends (local Steam client, legendary/nile configs, GOG installs).</summary>
+    Task DetectBackendsAsync();
+
     Task ConnectAsync(GameStore store);
     Task DisconnectAsync(GameStore store);
     Task SyncAsync(GameStore store);
@@ -29,6 +33,9 @@ public interface IStoreService
     void Uninstall(StoreGame game);
     void MarkLaunched(StoreGame game);
     void ToggleFavourite(StoreGame game);
+
+    /// <summary>Launch a real entitlement through its backend; null message on success.</summary>
+    Task<string?> LaunchRealAsync(StoreGame game);
 }
 
 /// <summary>
@@ -38,14 +45,35 @@ public interface IStoreService
 /// </summary>
 public class StoreService : IStoreService
 {
+    // Deterministic placeholder-art palette for imported (real) games.
+    private static readonly (string A, string B)[] ImportPalette =
+    {
+        ("#23D9E7", "#12303B"), ("#FF2E88", "#3B0A22"), ("#9D6BFF", "#241040"),
+        ("#3DFF8A", "#0E4A2E"), ("#FFD447", "#4A3608"), ("#FB923C", "#4A1D08"),
+        ("#4E9BFF", "#122B4E"), ("#F472B6", "#3B0A28"), ("#86EFAC", "#123B22"),
+        ("#67E8F9", "#0A2E3B"),
+    };
+
     private readonly INotificationService _notifications;
+    private readonly Dictionary<string, IStoreBackend> _backends;
     private readonly List<StoreGame> _allGames;
     private readonly DispatcherTimer _installTimer;
     private readonly Random _random = new();
+    private Task? _probeTask;
 
-    public StoreService(INotificationService notifications, ILibraryContentSource? content)
+    public StoreService(
+        INotificationService notifications,
+        ILibraryContentSource? content,
+        IEnumerable<IStoreBackend>? backends = null)
     {
         _notifications = notifications;
+        _backends = (backends ?? new IStoreBackend[]
+        {
+            new SteamBackend(),
+            new LegendaryBackend(),
+            new GogBackend(),
+            new NileBackend(),
+        }).ToDictionary(b => b.StoreId);
 
         Stores = new ObservableCollection<GameStore>
         {
@@ -102,15 +130,51 @@ public class StoreService : IStoreService
     public IEnumerable<StoreGame> GamesForStore(string storeId) =>
         Games.Where(g => g.StoreId == storeId);
 
+    public Task DetectBackendsAsync() => _probeTask ??= ProbeAllBackendsAsync();
+
+    private async Task ProbeAllBackendsAsync()
+    {
+        foreach (var store in Stores)
+        {
+            if (!_backends.TryGetValue(store.Id, out var backend))
+            {
+                store.BackendStatus = "No backend implemented yet.";
+                continue;
+            }
+            try
+            {
+                var probe = await backend.ProbeAsync();
+                store.HasRealBackend = probe.Available;
+                store.BackendStatus = probe.Detail;
+            }
+            catch (Exception ex)
+            {
+                store.HasRealBackend = false;
+                store.BackendStatus = $"Backend probe failed: {ex.Message}";
+            }
+        }
+    }
+
     public async Task ConnectAsync(GameStore store)
     {
         if (!store.IsDisconnected)
             return;
+
+        if (store.HasRealBackend && _backends.TryGetValue(store.Id, out var backend))
+        {
+            await ConnectRealAsync(store, backend);
+            return;
+        }
+
         store.ConnectionState = StoreConnectionState.Connecting;
         await Task.Delay(1200); // simulated OAuth round trip
+        if (store.ConnectionState != StoreConnectionState.Connecting)
+            return; // user backed out mid-flight
         store.AccountName = "player.one";
         store.ConnectionState = StoreConnectionState.Syncing;
         await Task.Delay(900); // simulated entitlement fetch
+        if (store.ConnectionState != StoreConnectionState.Syncing)
+            return; // user disconnected mid-flight
         store.ConnectionState = StoreConnectionState.Connected;
         store.LastSynced = DateTime.Now;
         RebuildVisibleGames();
@@ -118,10 +182,93 @@ public class StoreService : IStoreService
         var count = _allGames.Count(g => g.StoreId == store.Id);
         _notifications.Publish(new AppNotification
         {
-            Title = $"{store.Name} connected",
-            Message = count > 0 ? $"{count} games found in your library." : "No games found for this account.",
+            Title = $"{store.Name} connected (demo)",
+            Message = count > 0
+                ? $"{count} fictional demo games loaded — no real store connection was made."
+                : "No demo games available for this store.",
             IconKey = "IconStore"
         });
+    }
+
+    private async Task ConnectRealAsync(GameStore store, IStoreBackend backend)
+    {
+        store.ConnectionState = StoreConnectionState.Connecting;
+        var probe = await backend.ProbeAsync();
+        if (store.ConnectionState != StoreConnectionState.Connecting)
+            return; // user backed out mid-flight
+        if (!probe.Available)
+        {
+            store.ConnectionState = StoreConnectionState.Disconnected;
+            store.HasRealBackend = false;
+            store.BackendStatus = probe.Detail;
+            _notifications.Publish(new AppNotification
+            {
+                Title = $"{store.Name} backend unavailable",
+                Message = probe.Detail,
+                IconKey = "IconWarning"
+            });
+            return;
+        }
+
+        store.AccountName = probe.AccountName ?? "Local account";
+        store.ConnectionState = StoreConnectionState.Syncing;
+        var imported = await ImportRealGamesAsync(store, backend);
+        if (store.ConnectionState != StoreConnectionState.Syncing)
+            return; // user disconnected mid-flight
+        store.ConnectionState = StoreConnectionState.Connected;
+        store.LastSynced = DateTime.Now;
+        RebuildVisibleGames();
+
+        _notifications.Publish(new AppNotification
+        {
+            Title = $"{store.Name} library imported",
+            Message = imported > 0
+                ? $"{imported} games imported from {backend.BackendName}."
+                : "Import finished, but the backend reported no games.",
+            IconKey = "IconStore"
+        });
+    }
+
+    private async Task<int> ImportRealGamesAsync(GameStore store, IStoreBackend backend)
+    {
+        var backendGames = await backend.GetGamesAsync();
+
+        // Real data replaces any demo entitlements for this store.
+        _allGames.RemoveAll(g => g.StoreId == store.Id);
+
+        foreach (var game in backendGames)
+        {
+            var (colorA, colorB) = PaletteFor(game.Title);
+            _allGames.Add(new StoreGame
+            {
+                Id = $"{store.Id}:{game.Id}",
+                Title = game.Title,
+                StoreId = store.Id,
+                StoreName = store.Name,
+                ReleaseYear = 0,
+                Developer = game.Developer ?? "Unknown",
+                Genres = Array.Empty<string>(),
+                Description = $"Imported from {backend.BackendName}.",
+                SizeMb = game.SizeMb,
+                ColorA = colorA,
+                ColorB = colorB,
+                IsReal = true,
+                BackendGameId = game.Id,
+                InstallPath = game.InstallPath,
+                LaunchTarget = game.LaunchTarget,
+                InstallState = game.Installed ? InstallState.Installed : InstallState.NotInstalled,
+                LastPlayed = game.LastPlayed,
+            });
+        }
+        return backendGames.Count;
+    }
+
+    private static (string A, string B) PaletteFor(string title)
+    {
+        var hash = 0;
+        foreach (var c in title)
+            hash = (hash * 31 + c) & 0x7FFFFFFF;
+        return ImportPalette[hash % ImportPalette.Length];
     }
 
     public Task DisconnectAsync(GameStore store)
@@ -142,18 +289,69 @@ public class StoreService : IStoreService
 
     public async Task SyncAsync(GameStore store)
     {
-        if (!store.IsConnected || store.ConnectionState == StoreConnectionState.Syncing)
+        // Only an idle, connected store can start a sync.
+        if (store.ConnectionState != StoreConnectionState.Connected)
             return;
         store.ConnectionState = StoreConnectionState.Syncing;
-        await Task.Delay(1100);
+
+        var message = "Your entitlements are up to date.";
+        if (store.HasRealBackend && _backends.TryGetValue(store.Id, out var backend))
+        {
+            var imported = await ImportRealGamesAsync(store, backend);
+            message = $"{imported} games re-imported from {backend.BackendName}.";
+        }
+        else
+        {
+            await Task.Delay(1100);
+        }
+
+        if (store.ConnectionState != StoreConnectionState.Syncing)
+        {
+            // The user disconnected while the sync was in flight: stay
+            // disconnected instead of stomping the state back to Connected.
+            RebuildVisibleGames();
+            return;
+        }
+
         store.ConnectionState = StoreConnectionState.Connected;
         store.LastSynced = DateTime.Now;
+        RebuildVisibleGames();
         _notifications.Publish(new AppNotification
         {
-            Title = $"{store.Name} library synced",
-            Message = "Your entitlements are up to date.",
+            Title = store.HasRealBackend
+                ? $"{store.Name} library re-imported"
+                : $"{store.Name} synced (demo)",
+            Message = message,
             IconKey = "IconStore"
         });
+    }
+
+    public async Task<string?> LaunchRealAsync(StoreGame game)
+    {
+        if (!game.IsReal || game.BackendGameId == null ||
+            !_backends.TryGetValue(game.StoreId, out var backend))
+            return "This game has no real backend attached.";
+
+        var result = await backend.LaunchAsync(new BackendGame
+        {
+            Id = game.BackendGameId,
+            Title = game.Title,
+            LaunchTarget = game.LaunchTarget ?? game.BackendGameId,
+            InstallPath = game.InstallPath
+        });
+
+        if (result.Success)
+        {
+            MarkLaunched(game);
+            _notifications.Publish(new AppNotification
+            {
+                Title = "Launching",
+                Message = result.Message,
+                IconKey = "IconPlay"
+            });
+            return null;
+        }
+        return result.Message;
     }
 
     public void Install(StoreGame game)

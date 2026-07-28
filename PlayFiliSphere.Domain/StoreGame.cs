@@ -19,6 +19,14 @@ public partial class StoreGame : ObservableObject
     public required string ColorA { get; init; }
     public required string ColorB { get; init; }
 
+    /// <summary>Set when this entitlement came from a real backend.</summary>
+    public bool IsReal { get; init; }
+    public string? BackendGameId { get; init; }
+    public string? InstallPath { get; init; }
+
+    /// <summary>Backend-specific launch payload (steam appid, legendary app name, exe path…).</summary>
+    public string? LaunchTarget { get; init; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FavouriteLabel))]
     private bool _isFavourite;
@@ -59,7 +67,14 @@ public partial class StoreGame : ObservableObject
 
     public string FavouriteLabel => IsFavourite ? "Remove from favourites" : "Add to favourites";
     public string GenresText => string.Join(" · ", Genres);
-    public string SizeText => SizeMb >= 1024 ? $"{SizeMb / 1024:0.0} GB" : $"{SizeMb:0} MB";
+    public string YearText => ReleaseYear > 0 ? ReleaseYear.ToString() : "—";
+
+    public string SizeText => SizeMb switch
+    {
+        <= 0 => "—",
+        >= 1024 => $"{SizeMb / 1024:0.0} GB",
+        _ => $"{SizeMb:0} MB"
+    };
 
     public string PlaytimeText => PlaytimeMinutes switch
     {

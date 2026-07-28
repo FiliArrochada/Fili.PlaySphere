@@ -25,6 +25,7 @@ public partial class GameStore : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsConnected))]
+    [NotifyPropertyChangedFor(nameof(IsSteadyConnected))]
     [NotifyPropertyChangedFor(nameof(IsDisconnected))]
     [NotifyPropertyChangedFor(nameof(IsBusy))]
     [NotifyPropertyChangedFor(nameof(StatusText))]
@@ -37,17 +38,44 @@ public partial class GameStore : ObservableObject
     [NotifyPropertyChangedFor(nameof(LastSyncedText))]
     private DateTime? _lastSynced;
 
+    /// <summary>True when a real backend (local client / CLI) was detected for this store.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(ConnectActionText))]
+    [NotifyPropertyChangedFor(nameof(SyncActionText))]
+    [NotifyPropertyChangedFor(nameof(DisconnectActionText))]
+    [NotifyPropertyChangedFor(nameof(ConnectHint))]
+    private bool _hasRealBackend;
+
+    /// <summary>Human-readable result of probing the real backend.</summary>
+    [ObservableProperty]
+    private string _backendStatus = "Checking for a local backend…";
+
     public bool IsConnected => ConnectionState is StoreConnectionState.Connected or StoreConnectionState.Syncing;
+
+    /// <summary>Connected and idle — the only state that should display a "Connected" badge.</summary>
+    public bool IsSteadyConnected => ConnectionState == StoreConnectionState.Connected;
+
     public bool IsDisconnected => ConnectionState == StoreConnectionState.Disconnected;
     public bool IsBusy => ConnectionState is StoreConnectionState.Connecting or StoreConnectionState.Syncing;
 
+    // "Connect" is reserved for a genuine store connection. Real backends
+    // IMPORT from the local client/CLI; the fallback is explicitly demo-only.
     public string StatusText => ConnectionState switch
     {
-        StoreConnectionState.Connected => "Connected",
-        StoreConnectionState.Connecting => "Connecting…",
-        StoreConnectionState.Syncing => "Syncing library…",
-        _ => "Not connected"
+        StoreConnectionState.Connected => HasRealBackend ? "Library imported" : "Connected (demo)",
+        StoreConnectionState.Connecting => HasRealBackend ? "Importing…" : "Connecting (demo)…",
+        StoreConnectionState.Syncing => HasRealBackend ? "Re-importing library…" : "Syncing (demo)…",
+        _ => HasRealBackend ? "Not imported" : "Not connected"
     };
+
+    public string ConnectActionText => HasRealBackend ? "Import library" : "Connect (demo)";
+    public string SyncActionText => HasRealBackend ? "Re-import" : "Sync (demo)";
+    public string DisconnectActionText => HasRealBackend ? "Remove library" : "Disconnect";
+
+    public string ConnectHint => HasRealBackend
+        ? "Imports your games from the local client/CLI on this machine. No store sign-in happens inside this app."
+        : "No real backend was found for this store, so this only loads fictional demo data — nothing connects to the store.";
 
     public string LastSyncedText => LastSynced switch
     {

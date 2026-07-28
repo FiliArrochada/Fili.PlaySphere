@@ -17,7 +17,7 @@
             </StackPanel>
 
             <WrapPanel>
-                <ctrl:StatTile IconKey="IconStore" Label="Connected" Value="{Binding ConnectedStat}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconStore" Label="Linked" Value="{Binding ConnectedStat}" Margin="0,0,12,12" />
                 <ctrl:StatTile IconKey="IconLibrary" Label="Store games" Value="{Binding GamesStat}" Margin="0,0,12,12" />
                 <ctrl:StatTile IconKey="IconCheck" Label="Installed" Value="{Binding InstalledStat}" Margin="0,0,12,12" />
             </WrapPanel>
@@ -35,7 +35,7 @@
                 <StackPanel Spacing="8">
                     <ctrl:SectionHeader Title="How store linking works" />
                     <TextBlock Classes="muted" TextWrapping="Wrap"
-                               Text="Each store is driven by its own backend — steam-client for Steam, legendary for Epic, gogdl for GOG and nile for Amazon. Connecting signs you in, syncing refreshes your entitlements, and installed games launch through the store's runtime. In this prototype all of that is mocked with realistic states." />
+                               Text="Each store is driven by its own backend — steam-client for Steam, legendary for Epic, gogdl for GOG and nile for Amazon. When a backend is detected, “Import library” reads your games from the local client or CLI (sign-in happens there, e.g. `legendary auth` — never inside this app) and launches go through the store's runtime. Stores without a backend offer “Connect (demo)”, which only loads fictional sample data." />
                 </StackPanel>
             </Border>
         </StackPanel>
