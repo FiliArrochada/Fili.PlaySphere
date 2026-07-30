@@ -33,6 +33,9 @@
                             <Border Classes="badge accent" IsVisible="{Binding IsInstalling}">
                                 <TextBlock Text="{Binding StatusText}" />
                             </Border>
+                            <Border Classes="badge magenta" IsVisible="{Binding IsOffline}">
+                                <TextBlock Text="Offline folder" />
+                            </Border>
                             <TextBlock Classes="faint" FontSize="11" Text="{Binding PlaytimeText}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
@@ -191,16 +194,92 @@
             <TextBlock Classes="caption" Text="{Binding Store.LastSyncedText}"
                        IsVisible="{Binding Store.IsConnected}" />
 
+            <!-- ===== Local-only notice ===== -->
+            <Border Classes="panel" Padding="12" IsVisible="{Binding Store.HasLocalOnlyLibrary}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <PathIcon Classes="sm" VerticalAlignment="Top" Margin="0,2,0,0"
+                              Data="{StaticResource IconFolder}"
+                              Foreground="{DynamicResource SuccessBrush}" />
+                    <StackPanel Spacing="2" MaxWidth="800">
+                        <TextBlock FontWeight="SemiBold" Text="Playable without signing in" />
+                        <TextBlock Classes="muted" FontSize="{DynamicResource FontSizeCaption}"
+                                   TextWrapping="Wrap"
+                                   Text="These games were found on this machine, so they run offline with no store connection. Signing in only adds the rest of your account's library." />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <!-- ===== Stats ===== -->
-            <WrapPanel IsVisible="{Binding Store.IsConnected}">
+            <WrapPanel IsVisible="{Binding HasGames}">
                 <ctrl:StatTile IconKey="IconLibrary" Label="Games" Value="{Binding GamesStat}" Margin="0,0,12,12" />
                 <ctrl:StatTile IconKey="IconCheck" Label="Installed" Value="{Binding InstalledStat}" Margin="0,0,12,12" />
                 <ctrl:StatTile IconKey="IconHeart" Label="Favourites" Value="{Binding FavouriteStat}" Margin="0,0,12,12" />
                 <ctrl:StatTile IconKey="IconClock" Label="Playtime" Value="{Binding PlaytimeStat}" Margin="0,0,12,12" />
             </WrapPanel>
 
-            <!-- ===== Disconnected / not-imported state ===== -->
-            <ctrl:EmptyStateView IsVisible="{Binding Store.IsDisconnected}"
+            <!-- ===== Offline folder imports (GOG / Epic) ===== -->
+            <Border Classes="panel" IsVisible="{Binding Store.SupportsOfflineFolders}">
+                <StackPanel Spacing="8">
+                    <ctrl:SectionHeader Title="Offline game folders"
+                                        Subtitle="No sign-in required"
+                                        ActionText="Add folder…"
+                                        ActionCommand="{x:Static s:AppCommands.AddStoreFolder}"
+                                        ActionCommandParameter="{Binding Store}" />
+                    <TextBlock Classes="muted" FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap"
+                               Text="{Binding Store.OfflineImportHint}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="caption" Text="{Binding OfflineGamesText}"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="ghost" MinHeight="32" Padding="12,5"
+                                IsVisible="{Binding HasOfflineFolders}"
+                                Command="{x:Static s:AppCommands.RescanStoreFolders}"
+                                CommandParameter="{Binding Store}"
+                                AutomationProperties.Name="Rescan offline folders">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon Classes="sm" Data="{StaticResource IconRetry}" />
+                                <TextBlock Text="Rescan" FontSize="{DynamicResource FontSizeCaption}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding OfflineFolders}"
+                                  IsVisible="{Binding HasOfflineFolders}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StoreFolderItem">
+                                <Border Classes="card" Padding="12,10">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                        <PathIcon Classes="sm" Data="{StaticResource IconFolder}"
+                                                  Foreground="{DynamicResource AccentBrush}"
+                                                  VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center"
+                                                   Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
+                                        <Border Grid.Column="2" Classes="badge" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding CountText}" />
+                                        </Border>
+                                        <Button Grid.Column="3" Classes="icon" Margin="6,0,0,0"
+                                                Command="{x:Static s:AppCommands.RemoveStoreFolder}"
+                                                CommandParameter="{Binding}"
+                                                AutomationProperties.Name="Remove folder"
+                                                ToolTip.Tip="Stop scanning this folder">
+                                            <PathIcon Classes="sm" Data="{StaticResource IconClose}"
+                                                      Foreground="{DynamicResource DangerBrush}" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Nothing at all yet ===== -->
+            <ctrl:EmptyStateView IsVisible="{Binding HasNoLibrary}"
                                  IconKey="IconStore"
                                  Title="{Binding Store.StatusText}"
                                  Message="{Binding Store.ConnectHint}"
@@ -208,8 +287,8 @@
                                  ActionCommand="{x:Static s:AppCommands.ConnectStore}"
                                  ActionCommandParameter="{Binding Store}" />
 
-            <!-- ===== Library ===== -->
-            <StackPanel Spacing="10" IsVisible="{Binding Store.IsConnected}">
+            <!-- ===== Library (shown whenever there are games, connected or not) ===== -->
+            <StackPanel Spacing="10" IsVisible="{Binding HasGames}">
                 <ctrl:SectionHeader Title="Library" />
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBox PlaceholderText="Search this store…" Text="{Binding SearchText}"
@@ -239,10 +318,6 @@
                 <ItemsControl ItemsSource="{Binding VisibleGames}"
                               ItemTemplate="{StaticResource StoreGameRowTemplate}" />
 
-                <ctrl:EmptyStateView IsVisible="{Binding !HasGames}"
-                                     IconKey="IconLibrary"
-                                     Title="No games in this account"
-                                     Message="Sync the library or check the account — nothing was found for this store." />
                 <ctrl:EmptyStateView IsVisible="{Binding HasNoResults}"
                                      IconKey="IconSearch"
                                      Title="No games match"

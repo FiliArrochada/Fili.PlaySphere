@@ -76,7 +76,7 @@ public sealed class NileBackend : IStoreBackend
             }
 
             var detail = hasBinary
-                ? $"nile signed in · {ReadLibrary().Count} games in library cache."
+                ? $"nile signed in · {Plural.Games(ReadLibrary().Count)} in library cache."
                 : "nile account data found, but the CLI is missing from PATH (needed to launch).";
             return new BackendProbe(true, account, detail);
         }
@@ -86,7 +86,8 @@ public sealed class NileBackend : IStoreBackend
         }
     });
 
-    public Task<IReadOnlyList<BackendGame>> GetGamesAsync() => Task.Run<IReadOnlyList<BackendGame>>(() =>
+    public Task<IReadOnlyList<BackendGame>> GetGamesAsync(bool includeAccountLibrary = true) =>
+        Task.Run<IReadOnlyList<BackendGame>>(() =>
     {
         try
         {

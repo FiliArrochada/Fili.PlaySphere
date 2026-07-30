@@ -20,6 +20,11 @@ public partial class GameStore : ObservableObject
     /// <summary>True when the store's games are DRM-free installs.</summary>
     public bool DrmFree { get; init; }
 
+    /// <summary>Store-specific explanation of what folder import does here.</summary>
+    public string OfflineImportHint { get; init; } =
+        "Point at a folder of games. Each subfolder is imported and its executable " +
+        "detected automatically. These games launch directly — no store, account or internet.";
+
     public required string ColorA { get; init; }
     public required string ColorB { get; init; }
 
@@ -29,6 +34,8 @@ public partial class GameStore : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsDisconnected))]
     [NotifyPropertyChangedFor(nameof(IsBusy))]
     [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(HasLocalOnlyLibrary))]
+    [NotifyPropertyChangedFor(nameof(ShowNotConnectedBadge))]
     private StoreConnectionState _connectionState = StoreConnectionState.Disconnected;
 
     [ObservableProperty]
@@ -45,7 +52,50 @@ public partial class GameStore : ObservableObject
     [NotifyPropertyChangedFor(nameof(SyncActionText))]
     [NotifyPropertyChangedFor(nameof(DisconnectActionText))]
     [NotifyPropertyChangedFor(nameof(ConnectHint))]
+    [NotifyPropertyChangedFor(nameof(ConnectActionShortText))]
+    [NotifyPropertyChangedFor(nameof(ConnectActionIcon))]
+    [NotifyPropertyChangedFor(nameof(SyncActionShortText))]
     private bool _hasRealBackend;
+
+    /// <summary>True when this store supports real in-app OAuth sign-in.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(ConnectActionText))]
+    [NotifyPropertyChangedFor(nameof(ConnectHint))]
+    [NotifyPropertyChangedFor(nameof(ConnectActionShortText))]
+    [NotifyPropertyChangedFor(nameof(ConnectActionIcon))]
+    private bool _supportsSignIn;
+
+    /// <summary>True when an OAuth session for this store is stored.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(ConnectActionText))]
+    [NotifyPropertyChangedFor(nameof(SyncActionText))]
+    [NotifyPropertyChangedFor(nameof(ConnectHint))]
+    [NotifyPropertyChangedFor(nameof(SyncActionShortText))]
+    [NotifyPropertyChangedFor(nameof(DisconnectActionIcon))]
+    [NotifyPropertyChangedFor(nameof(DisconnectActionText))]
+    private bool _isSignedIn;
+
+    /// <summary>True when this store can import games from plain folders.</summary>
+    [ObservableProperty]
+    private bool _supportsOfflineFolders;
+
+    /// <summary>
+    /// True when games for this store exist on this machine (folder imports or
+    /// local installs). These are playable with no store connection at all.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(HasLocalOnlyLibrary))]
+    [NotifyPropertyChangedFor(nameof(ShowNotConnectedBadge))]
+    private bool _hasLocalGames;
+
+    /// <summary>Local games are available but we are not connected to the store.</summary>
+    public bool HasLocalOnlyLibrary => HasLocalGames && IsDisconnected;
+
+    /// <summary>Nothing here at all — the only case that shows a plain "not connected" badge.</summary>
+    public bool ShowNotConnectedBadge => IsDisconnected && !HasLocalGames;
 
     /// <summary>Human-readable result of probing the real backend.</summary>
     [ObservableProperty]
@@ -59,23 +109,60 @@ public partial class GameStore : ObservableObject
     public bool IsDisconnected => ConnectionState == StoreConnectionState.Disconnected;
     public bool IsBusy => ConnectionState is StoreConnectionState.Connecting or StoreConnectionState.Syncing;
 
-    // "Connect" is reserved for a genuine store connection. Real backends
-    // IMPORT from the local client/CLI; the fallback is explicitly demo-only.
+    // "Connected" is only claimed when there is a real store session (OAuth).
+    // Local/CLI/folder sources are described as an import; the demo fallback
+    // is always labelled as such.
     public string StatusText => ConnectionState switch
     {
-        StoreConnectionState.Connected => HasRealBackend ? "Library imported" : "Connected (demo)",
-        StoreConnectionState.Connecting => HasRealBackend ? "Importing…" : "Connecting (demo)…",
-        StoreConnectionState.Syncing => HasRealBackend ? "Re-importing library…" : "Syncing (demo)…",
-        _ => HasRealBackend ? "Not imported" : "Not connected"
+        StoreConnectionState.Connected when IsSignedIn => "Signed in",
+        StoreConnectionState.Connected when HasRealBackend => "Library imported",
+        StoreConnectionState.Connected => "Connected (demo)",
+        StoreConnectionState.Connecting when SupportsSignIn => "Signing in…",
+        StoreConnectionState.Connecting when HasRealBackend => "Importing…",
+        StoreConnectionState.Connecting => "Connecting (demo)…",
+        StoreConnectionState.Syncing when IsSignedIn => "Refreshing library…",
+        StoreConnectionState.Syncing when HasRealBackend => "Re-importing library…",
+        StoreConnectionState.Syncing => "Syncing (demo)…",
+        _ when HasLocalGames => "Local games only",
+        _ when SupportsSignIn => "Not signed in",
+        _ when HasRealBackend => "Not imported",
+        _ => "Not connected"
     };
 
-    public string ConnectActionText => HasRealBackend ? "Import library" : "Connect (demo)";
-    public string SyncActionText => HasRealBackend ? "Re-import" : "Sync (demo)";
-    public string DisconnectActionText => HasRealBackend ? "Remove library" : "Disconnect";
+    public string ConnectActionText => (SupportsSignIn, HasRealBackend) switch
+    {
+        (true, _) => $"Sign in to {Name}",
+        (false, true) => "Import library",
+        _ => "Connect (demo)"
+    };
 
-    public string ConnectHint => HasRealBackend
-        ? "Imports your games from the local client/CLI on this machine. No store sign-in happens inside this app."
-        : "No real backend was found for this store, so this only loads fictional demo data — nothing connects to the store.";
+    public string SyncActionText => IsSignedIn ? "Refresh library" : HasRealBackend ? "Re-import" : "Sync (demo)";
+    public string DisconnectActionText => IsSignedIn ? "Sign out" : HasRealBackend ? "Remove library" : "Disconnect";
+
+    // Compact labels + icons for the store cards, where full sentences don't fit.
+    public string ConnectActionShortText => (SupportsSignIn, HasRealBackend) switch
+    {
+        (true, _) => "Sign in",
+        (false, true) => "Import",
+        _ => "Demo"
+    };
+
+    public string ConnectActionIcon => (SupportsSignIn, HasRealBackend) switch
+    {
+        (true, _) => "IconSignIn",
+        (false, true) => "IconImport",
+        _ => "IconStore"
+    };
+
+    public string SyncActionShortText => IsSignedIn ? "Refresh" : HasRealBackend ? "Re-import" : "Sync";
+    public string DisconnectActionIcon => IsSignedIn ? "IconSignOut" : "IconTrash";
+
+    public string ConnectHint => (SupportsSignIn, HasRealBackend) switch
+    {
+        (true, _) => "Signs in to your real store account in your browser — this app never sees your password.",
+        (false, true) => "Imports your games from the local client/CLI on this machine.",
+        _ => "No real backend was found for this store, so this only loads fictional demo data — nothing connects to the store."
+    };
 
     public string LastSyncedText => LastSynced switch
     {

@@ -231,56 +231,89 @@
                                    Foreground="#F0FFFFFF"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top"
-                                Margin="0,8,8,0" Orientation="Horizontal" Spacing="6">
+                    <!-- Status badges: wrap so several never overflow the card. -->
+                    <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Top"
+                               Margin="60,8,8,0" ItemSpacing="6" LineSpacing="4">
                         <Border Classes="badge success" IsVisible="{Binding Store.IsSteadyConnected}">
                             <TextBlock Text="{Binding Store.StatusText}" />
                         </Border>
                         <Border Classes="badge accent" IsVisible="{Binding Store.IsBusy}">
                             <TextBlock Text="{Binding Store.StatusText}" />
                         </Border>
-                        <Border Classes="badge" IsVisible="{Binding Store.IsDisconnected}">
+                        <Border Classes="badge success" IsVisible="{Binding Store.HasLocalOnlyLibrary}">
                             <TextBlock Text="{Binding Store.StatusText}" />
                         </Border>
-                    </StackPanel>
+                        <Border Classes="badge" IsVisible="{Binding Store.ShowNotConnectedBadge}">
+                            <TextBlock Text="{Binding Store.StatusText}" />
+                        </Border>
+                    </WrapPanel>
                 </Panel>
                 <StackPanel Margin="14,10,14,12" Spacing="5">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="{Binding Store.Name}" FontWeight="Bold"
-                                   FontSize="{DynamicResource FontSizeH3}" VerticalAlignment="Center" />
-                        <Border Classes="badge" VerticalAlignment="Center">
+                                   FontSize="{DynamicResource FontSizeH3}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
+                        <Border Grid.Column="1" Classes="badge" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Store.Backend}" />
                         </Border>
-                    </StackPanel>
-                    <TextBlock Classes="caption" Text="{Binding CountsText}" />
-                    <TextBlock Classes="faint" FontSize="11" TextWrapping="Wrap"
-                               Text="{Binding Store.BackendStatus}" />
-                    <TextBlock Classes="faint" FontSize="11"
+                    </Grid>
+                    <TextBlock Classes="caption" Text="{Binding CountsText}"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="faint" FontSize="11" TextWrapping="Wrap" MaxLines="2"
+                               TextTrimming="CharacterEllipsis"
+                               Text="{Binding Store.BackendStatus}"
+                               ToolTip.Tip="{Binding Store.BackendStatus}" />
+                    <TextBlock Classes="faint" FontSize="11" TextTrimming="CharacterEllipsis"
                                Text="{Binding Store.AccountName, StringFormat='Account: {0}'}"
                                IsVisible="{Binding Store.IsConnected}" />
                     <TextBlock Classes="faint" FontSize="11" Text="{Binding Store.LastSyncedText}"
                                IsVisible="{Binding Store.IsConnected}" />
-                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                        <Button Classes="primary" MinHeight="34" Padding="14,6"
+
+                    <!-- Icon-only actions: labels like "Sign in to Epic Games Store"
+                         cannot fit a card, so each action is an icon with a tooltip. -->
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,6,0,0">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="cardIcon accentFill"
                                 IsVisible="{Binding Store.IsDisconnected}"
                                 Command="{x:Static s:AppCommands.ConnectStore}"
                                 CommandParameter="{Binding Store}"
                                 AutomationProperties.Name="{Binding Store.ConnectActionText}"
-                                ToolTip.Tip="{Binding Store.ConnectHint}">
-                            <TextBlock Text="{Binding Store.ConnectActionText}" />
+                                ToolTip.Tip="{Binding Store.ConnectActionText}">
+                            <PathIcon Data="{Binding Store.ConnectActionIcon, Converter={x:Static conv:Conv.Icon}}" />
                         </Button>
-                        <Button Classes="ghost" MinHeight="34" Padding="14,6"
+                        <Button Classes="cardIcon"
                                 IsVisible="{Binding Store.IsConnected}"
                                 IsEnabled="{Binding !Store.IsBusy}"
                                 Command="{x:Static s:AppCommands.SyncStore}"
                                 CommandParameter="{Binding Store}"
-                                AutomationProperties.Name="{Binding Store.SyncActionText}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <PathIcon Classes="sm" Data="{StaticResource IconRetry}" />
-                                <TextBlock Text="{Binding Store.SyncActionText}" />
-                            </StackPanel>
+                                AutomationProperties.Name="{Binding Store.SyncActionText}"
+                                ToolTip.Tip="{Binding Store.SyncActionText}">
+                            <PathIcon Data="{StaticResource IconRetry}" />
                         </Button>
-                    </StackPanel>
+                        <!-- Folder import needs no connection at all. -->
+                        <Button Classes="cardIcon"
+                                IsVisible="{Binding Store.SupportsOfflineFolders}"
+                                Command="{x:Static s:AppCommands.AddStoreFolder}"
+                                CommandParameter="{Binding Store}"
+                                AutomationProperties.Name="Add a folder of games"
+                                ToolTip.Tip="Add folder — import games from disk, no sign-in needed">
+                            <PathIcon Data="{StaticResource IconFolder}" />
+                        </Button>
+                        <Button Classes="cardIcon"
+                                IsVisible="{Binding Store.IsConnected}"
+                                Command="{x:Static s:AppCommands.DisconnectStore}"
+                                CommandParameter="{Binding Store}"
+                                AutomationProperties.Name="{Binding Store.DisconnectActionText}"
+                                ToolTip.Tip="{Binding Store.DisconnectActionText}">
+                            <PathIcon Data="{Binding Store.DisconnectActionIcon, Converter={x:Static conv:Conv.Icon}}"
+                                      Foreground="{DynamicResource DangerBrush}" />
+                        </Button>
+                      </StackPanel>
+                      <!-- Hints that the card itself opens the store's details. -->
+                      <PathIcon Grid.Column="2" Classes="sm" Data="{StaticResource IconChevronRight}"
+                                Foreground="{DynamicResource TextFaintBrush}"
+                                VerticalAlignment="Center" />
+                    </Grid>
                 </StackPanel>
             </StackPanel>
         </Button>

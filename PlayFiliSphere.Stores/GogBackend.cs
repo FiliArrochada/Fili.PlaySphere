@@ -3,35 +3,46 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace PlayFiliSphere.Stores;
 
 /// <summary>
-/// GOG integration via local installations: every GOG/gogdl install carries a
-/// goggame-&lt;id&gt;.info manifest with the game's id, name and play tasks.
-/// This backend scans the usual install folders (plus GOG_GAMES_PATH) and
-/// launches the primary play task directly — DRM-free, no client needed.
-/// Online library listing (OAuth against the GOG API, as gogdl/Heroic do)
-/// is a later step.
+/// GOG integration from three sources, merged by game id:
+///   1. the signed-in GOG account's owned library (real OAuth, see GogAuthenticator),
+///   2. local Galaxy/gogdl installs (goggame-*.info manifests in the usual folders),
+///   3. user-added offline folders (plain installs / backups; exe auto-detected).
+/// Everything is DRM-free, so launching runs the executable directly.
 /// </summary>
-public sealed class GogBackend : IStoreBackend
+public sealed class GogBackend : IStoreBackend, ISupportsOfflineFolders, ISupportsSignIn
 {
-    private readonly IReadOnlyList<string>? _foldersOverride;
+    private readonly IReadOnlyList<string>? _galaxyFoldersOverride;
 
-    public GogBackend(IReadOnlyList<string>? foldersOverride = null) =>
-        _foldersOverride = foldersOverride;
+    public GogBackend(
+        IReadOnlyList<string>? galaxyFoldersOverride = null,
+        IStoreAuthenticator? authenticator = null,
+        IEnumerable<string>? offlineFolders = null)
+    {
+        _galaxyFoldersOverride = galaxyFoldersOverride;
+        // An explicit folder override means an isolated environment: never pick
+        // up the real user's saved OAuth session in that case.
+        Authenticator = authenticator ?? new GogAuthenticator(
+            galaxyFoldersOverride == null ? new TokenStore() : TokenStore.InMemory());
+        OfflineFolders = new List<string>(offlineFolders ?? Array.Empty<string>());
+    }
 
     public string StoreId => "gog";
     public string BackendName => "gogdl";
 
-    private IEnumerable<string> GameFolders
+    public IStoreAuthenticator Authenticator { get; }
+    public IList<string> OfflineFolders { get; }
+
+    private IEnumerable<string> GalaxyFolders
     {
         get
         {
-            if (_foldersOverride != null)
-                return _foldersOverride;
+            if (_galaxyFoldersOverride != null)
+                return _galaxyFoldersOverride;
 
             var folders = new List<string>();
             var custom = Environment.GetEnvironmentVariable("GOG_GAMES_PATH");
@@ -59,15 +70,27 @@ public sealed class GogBackend : IStoreBackend
     {
         try
         {
-            var games = ScanInstalledGames();
-            if (games.Count == 0)
+            // Offline check only: never refresh tokens or contact GOG here.
+            var signedIn = Authenticator.HasStoredSession;
+            var local = ScanLocalInstalls().Count;
+            var offline = ScanOfflineFolders().Count;
+
+            if (signedIn)
             {
-                return new BackendProbe(false, null,
-                    "No local GOG installs found (looked for goggame-*.info manifests). " +
-                    "Set GOG_GAMES_PATH to add a folder.");
+                var account = Authenticator.AccountName ?? "GOG account";
+                return new BackendProbe(true, account,
+                    $"Signed in to GOG as {account} · {Plural.Of(local, "Galaxy install")} · {Plural.Games(offline)} from folders.");
             }
-            return new BackendProbe(true, "Local installs",
-                $"{games.Count} DRM-free GOG installs found on disk.");
+
+            if (local + offline > 0)
+            {
+                return new BackendProbe(true, "Local installs",
+                    $"Not signed in · {Plural.Of(local, "Galaxy install")} · {Plural.Games(offline)} from folders. " +
+                    "Sign in to list your full GOG library.");
+            }
+
+            return new BackendProbe(false, null,
+                "No GOG games found. Sign in to GOG, or add a folder containing offline installs.");
         }
         catch (Exception ex)
         {
@@ -75,112 +98,94 @@ public sealed class GogBackend : IStoreBackend
         }
     });
 
-    public Task<IReadOnlyList<BackendGame>> GetGamesAsync() =>
-        Task.Run<IReadOnlyList<BackendGame>>(() =>
+    public async Task<IReadOnlyList<BackendGame>> GetGamesAsync(bool includeAccountLibrary = true)
+    {
+        var merged = new Dictionary<string, BackendGame>(StringComparer.OrdinalIgnoreCase);
+
+        // Owned library first (not installed), then local/offline installs win.
+        // Skipped entirely for local-only refreshes: no session use, no network.
+        if (includeAccountLibrary && Authenticator.HasStoredSession)
         {
-            try
+            foreach (var game in await Authenticator.GetOnlineLibraryAsync())
+                merged[game.Id] = game;
+        }
+
+        foreach (var game in ScanLocalInstalls().Concat(ScanOfflineFolders()))
+        {
+            if (merged.TryGetValue(game.Id, out var existing))
             {
-                return ScanInstalledGames();
+                merged[game.Id] = existing with
+                {
+                    Installed = true,
+                    SizeMb = game.SizeMb > 0 ? game.SizeMb : existing.SizeMb,
+                    InstallPath = game.InstallPath,
+                    LaunchTarget = game.LaunchTarget,
+                    IsOffline = game.IsOffline,
+                };
             }
-            catch
+            else
             {
-                return Array.Empty<BackendGame>();
+                merged[game.Id] = game;
             }
-        });
+        }
+
+        return merged.Values.OrderBy(g => g.Title).ToList();
+    }
 
     public Task<LaunchResult> LaunchAsync(BackendGame game)
     {
-        if (game.LaunchTarget == null || !File.Exists(game.LaunchTarget))
-            return Task.FromResult(new LaunchResult(false,
-                "The game's executable could not be found on disk."));
-        try
+        // DRM-free: run the executable directly.
+        if (game.LaunchTarget != null && File.Exists(game.LaunchTarget))
         {
-            Process.Start(new ProcessStartInfo
+            try
             {
-                FileName = game.LaunchTarget,
-                WorkingDirectory = Path.GetDirectoryName(game.LaunchTarget) ?? "",
-                UseShellExecute = true
-            });
-            return Task.FromResult(new LaunchResult(true, $"Launching “{game.Title}” (DRM-free)."));
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = game.LaunchTarget,
+                    WorkingDirectory = Path.GetDirectoryName(game.LaunchTarget) ?? "",
+                    UseShellExecute = true
+                });
+                return Task.FromResult(new LaunchResult(true, $"Launching “{game.Title}” (DRM-free)."));
+            }
+            catch (Exception ex)
+            {
+                return Task.FromResult(new LaunchResult(false, $"Launch failed: {ex.Message}"));
+            }
         }
-        catch (Exception ex)
-        {
-            return Task.FromResult(new LaunchResult(false, $"Launch failed: {ex.Message}"));
-        }
+
+        return Task.FromResult(new LaunchResult(false,
+            game.Installed
+                ? "No runnable executable was found for this game."
+                : "This game is not installed locally. Install it (or add its folder) first."));
     }
 
-    private List<BackendGame> ScanInstalledGames()
+    private List<BackendGame> ScanLocalInstalls()
     {
         var games = new List<BackendGame>();
-
-        foreach (var folder in GameFolders.Where(Directory.Exists))
+        try
         {
-            foreach (var gameDir in Directory.EnumerateDirectories(folder))
+            foreach (var folder in GalaxyFolders.Where(f => !string.IsNullOrWhiteSpace(f) && Directory.Exists(f)))
             {
-                foreach (var infoFile in Directory.EnumerateFiles(gameDir, "goggame-*.info"))
+                foreach (var gameDir in Directory.EnumerateDirectories(folder))
                 {
-                    try
+                    foreach (var info in Directory.EnumerateFiles(gameDir, "goggame-*.info"))
                     {
-                        var game = ParseInfoFile(infoFile, gameDir);
+                        var game = OfflineFolderScanner.ParseGogInfo(info, gameDir);
                         if (game != null)
                             games.Add(game);
-                    }
-                    catch
-                    {
-                        // Skip malformed manifests.
                     }
                 }
             }
         }
-
-        return games
-            .GroupBy(g => g.Id)
-            .Select(g => g.First())
-            .OrderBy(g => g.Title)
-            .ToList();
-    }
-
-    private static BackendGame? ParseInfoFile(string infoFile, string gameDir)
-    {
-        using var doc = JsonDocument.Parse(File.ReadAllText(infoFile));
-        var rootElement = doc.RootElement;
-
-        var id = rootElement.TryGetProperty("gameId", out var idProp) ? idProp.GetString() : null;
-        var name = rootElement.TryGetProperty("name", out var nameProp) ? nameProp.GetString() : null;
-        if (id == null || name == null)
-            return null;
-
-        // DLC manifests reference a different root game — skip them.
-        if (rootElement.TryGetProperty("rootGameId", out var rootId) &&
-            rootId.GetString() is { } rootGameId && rootGameId != id)
-            return null;
-
-        string? exePath = null;
-        if (rootElement.TryGetProperty("playTasks", out var tasks) &&
-            tasks.ValueKind == JsonValueKind.Array)
+        catch
         {
-            foreach (var task in tasks.EnumerateArray())
-            {
-                var isPrimary = task.TryGetProperty("isPrimary", out var primary) &&
-                                primary.ValueKind == JsonValueKind.True;
-                var path = task.TryGetProperty("path", out var pathProp) ? pathProp.GetString() : null;
-                if (path == null)
-                    continue;
-                var full = Path.Combine(gameDir, path.Replace('\\', Path.DirectorySeparatorChar));
-                if (exePath == null || isPrimary)
-                    exePath = full;
-                if (isPrimary)
-                    break;
-            }
+            // Ignore unreadable roots.
         }
-
-        return new BackendGame
-        {
-            Id = id,
-            Title = name,
-            Installed = true,
-            InstallPath = gameDir,
-            LaunchTarget = exePath
-        };
+        return games;
     }
+
+    private List<BackendGame> ScanOfflineFolders() =>
+        OfflineFolders
+            .SelectMany(folder => OfflineFolderScanner.Scan(folder, StoreId))
+            .ToList();
 }

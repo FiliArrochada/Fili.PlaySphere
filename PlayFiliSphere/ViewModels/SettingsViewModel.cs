@@ -34,6 +34,7 @@ public partial class SettingsViewModel : PageViewModel
         _wifiOnly = services.Downloads.WifiOnly;
         _selectedDevState = services.Library.DevState.ToString();
         _loadDemoContent = services.Config.LoadDemoContent;
+        _autoSyncStores = services.Config.AutoSyncStoresOnLaunch;
 
         // Real emulator cores first, then the demo universe's fictional cores.
         Cores = new ObservableCollection<CoreInfo>(
@@ -113,7 +114,13 @@ public partial class SettingsViewModel : PageViewModel
     partial void OnWifiOnlyChanged(bool value) => _services.Downloads.WifiOnly = value;
 
     // ---- Stores ----
-    [ObservableProperty] private bool _autoSyncStores = true;
+    [ObservableProperty] private bool _autoSyncStores;
+
+    partial void OnAutoSyncStoresChanged(bool value)
+    {
+        _services.Config.AutoSyncStoresOnLaunch = value;
+        _services.Config.Save();
+    }
 
     public string StoreInstallPath => "~/Games/PlayFiliSphere/<store>/<game>";
 

@@ -75,7 +75,23 @@ Heroic-style store integration — plus Steam. The **Stores** section manages fo
 - **GOG** — scans local `goggame-*.info` manifests (GOG Galaxy / gogdl folders, plus `GOG_GAMES_PATH`) and launches the DRM-free executables directly
 - **Amazon** — reads nile's config (library + installs) and launches via `nile launch`; sign in once with `nile auth --login`
 
-Stores without a detected backend fall back to the simulated flow with fictional demo entitlements from the content pack. Each store card shows its backend status (real vs simulated). Automated installs through the backends and online library listing for Steam/GOG are the next steps.
+**Sign in to GOG and Epic (real OAuth).** "Sign in to GOG/Epic" opens the store's own login page in your browser; you paste back the authorization code the store hands you, and the app exchanges it for tokens (persisted and refreshed automatically). Your password is only ever entered on the store's website. This is the same authorization-code approach the `legendary` and `gogdl` CLIs use, since Avalonia has no embedded browser.
+
+The **Epic flow is verified working** end-to-end (sign-in plus a real 513-game library fetch). The **GOG flow has not yet been exercised against live servers** — it follows gogdl's documented endpoints, so expect possible iteration on first use. Tokens are currently stored as plain JSON in the app-data folder; moving them to the OS credential store is outstanding work.
+
+**Offline folder import — no store connection required.** GOG and Epic can import games straight from disk: "Add folder…" on the store's card or details page. Each subfolder is imported using its `goggame-*.info` manifest when present, otherwise the game executable is auto-detected (uninstallers, installers and redistributables ignored). Signing in is **never** required for this:
+
+- Local installs and configured folders are **imported automatically at startup** — no button to press
+- Such stores show "**Local games only**" and are honestly *not* marked as connected
+- The games **launch their executable directly** — no store client, no CLI, no internet
+- They **survive sign-out and "Remove library"**; remove the folder to drop them
+- "Rescan" is available any time, connected or not
+
+Signing in is purely additive: it appends the rest of your account's library on top of what's already on disk.
+
+**Nothing contacts a store account unless you ask.** Folder imports and rescans are strictly local — no network, no use of a stored session, no change to your sign-in state. Even at launch, a signed-in account's library is only fetched if you enable *Settings → Stores → "Contact store accounts on launch"* (off by default); otherwise press "Refresh library" when you want it.
+
+Stores without any of the above fall back to the simulated flow with fictional demo entitlements. Each store card shows its backend status (real vs simulated). Automated installs through the backends, Steam's online library (needs a Web API key) and Amazon in-app sign-in remain outstanding.
 
 A complete capability list with real-vs-simulated status lives in **[FUNCTIONALITY.md](FUNCTIONALITY.md)** — that registry is updated with every functional change.
 

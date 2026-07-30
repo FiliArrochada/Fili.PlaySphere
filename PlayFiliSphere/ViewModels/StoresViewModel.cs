@@ -14,9 +14,12 @@ public class StoreListItem
     public required int GameCount { get; init; }
     public required int InstalledCount { get; init; }
 
-    public string CountsText => GameCount == 0
-        ? "No games yet"
-        : $"{GameCount} games · {InstalledCount} installed";
+    public string CountsText => GameCount switch
+    {
+        0 => "No games yet",
+        1 => $"1 game · {InstalledCount} installed",
+        _ => $"{GameCount} games · {InstalledCount} installed"
+    };
 }
 
 public partial class StoresViewModel : PageViewModel

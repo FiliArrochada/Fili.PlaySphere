@@ -174,8 +174,9 @@
                                         ActionCommand="{Binding ManageStoresCommand}" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Auto-sync libraries on launch" />
-                            <TextBlock Classes="caption" Text="Refresh entitlements from connected stores at startup (placeholder)." />
+                            <TextBlock Text="Contact store accounts on launch" />
+                            <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="520"
+                                       Text="When off (the default), nothing reaches out to a signed-in store account until you press “Refresh library”. Local installs and folder imports always load either way." />
                         </StackPanel>
                         <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoSyncStores}"
                                       OnContent="" OffContent=""

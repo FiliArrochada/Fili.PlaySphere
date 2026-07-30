@@ -24,6 +24,31 @@ public interface IStoreService
     /// <summary>Probe the real backends (local Steam client, legendary/nile configs, GOG installs).</summary>
     Task DetectBackendsAsync();
 
+    /// <summary>The store's OAuth authenticator, when it supports in-app sign-in.</summary>
+    Stores.IStoreAuthenticator? GetAuthenticator(string storeId);
+
+    /// <summary>
+    /// Refresh a store's state. With <paramref name="includeAccountLibrary"/>
+    /// false nothing touches the network, the stored session or the connection
+    /// state — only on-disk games are re-scanned.
+    /// </summary>
+    Task RefreshStoreAsync(GameStore store, bool includeAccountLibrary = true);
+
+    /// <summary>Sign out of a store's OAuth session (keeps offline folders).</summary>
+    Task SignOutAsync(GameStore store);
+
+    /// <summary>Folders scanned for offline installs, when the backend supports them.</summary>
+    IReadOnlyList<string> GetOfflineFolders(string storeId);
+
+    Task AddOfflineFolderAsync(GameStore store, string folder);
+    Task RemoveOfflineFolderAsync(GameStore store, string folder);
+
+    /// <summary>Re-scan the configured offline folders (no connection required).</summary>
+    Task RescanOfflineFoldersAsync(GameStore store);
+
+    /// <summary>Finish sign-in bookkeeping after the OAuth dialog succeeds.</summary>
+    Task CompleteSignInAsync(GameStore store);
+
     Task ConnectAsync(GameStore store);
     Task DisconnectAsync(GameStore store);
     Task SyncAsync(GameStore store);
@@ -61,19 +86,17 @@ public class StoreService : IStoreService
     private readonly Random _random = new();
     private Task? _probeTask;
 
+    private readonly AppConfig? _config;
+
     public StoreService(
         INotificationService notifications,
         ILibraryContentSource? content,
-        IEnumerable<IStoreBackend>? backends = null)
+        IEnumerable<IStoreBackend>? backends = null,
+        AppConfig? config = null)
     {
         _notifications = notifications;
-        _backends = (backends ?? new IStoreBackend[]
-        {
-            new SteamBackend(),
-            new LegendaryBackend(),
-            new GogBackend(),
-            new NileBackend(),
-        }).ToDictionary(b => b.StoreId);
+        _config = config;
+        _backends = (backends ?? DefaultBackends(config)).ToDictionary(b => b.StoreId);
 
         Stores = new ObservableCollection<GameStore>
         {
@@ -88,12 +111,22 @@ public class StoreService : IStoreService
                 Id = "epic", Name = "Epic Games Store", Backend = "legendary",
                 Description = "Weekly free games and the Unreal ecosystem, driven by the legendary CLI.",
                 ColorA = "#8A8A96", ColorB = "#18181C",
+                OfflineImportHint =
+                    "Point at a folder holding your Epic game installs (for example the folder Epic " +
+                    "installs into, or a copied/backed-up game). Each subfolder becomes a game and its " +
+                    "executable is detected automatically — installers, uninstallers and redistributables " +
+                    "are ignored. These games launch straight from disk: no sign-in, no legendary CLI, no internet.",
             },
             new()
             {
                 Id = "gog", Name = "GOG.com", Backend = "gogdl", DrmFree = true,
                 Description = "DRM-free installers and lovingly patched classics, via gogdl.",
                 ColorA = "#B44AB8", ColorB = "#2B1030",
+                OfflineImportHint =
+                    "Point at a folder of GOG installs (e.g. “GOG Games”, or offline-installer output). " +
+                    "Each game is read from its goggame-*.info manifest when present — giving the real title " +
+                    "and play task — otherwise the executable is detected automatically. Being DRM-free, " +
+                    "these run straight from disk with no sign-in and no internet.",
             },
             new()
             {
@@ -115,6 +148,17 @@ public class StoreService : IStoreService
             store.LastSynced = DateTime.Now.AddHours(-3);
         }
 
+        // Advertise capabilities immediately so folder import is offered before
+        // any async probe finishes (and even if probing finds nothing).
+        foreach (var store in Stores)
+        {
+            if (!_backends.TryGetValue(store.Id, out var backend))
+                continue;
+            store.SupportsSignIn = backend is ISupportsSignIn;
+            store.SupportsOfflineFolders = backend is ISupportsOfflineFolders;
+            store.IsSignedIn = (backend as ISupportsSignIn)?.Authenticator.HasStoredSession ?? false;
+        }
+
         Games = new ObservableCollection<StoreGame>();
         RebuildVisibleGames();
 
@@ -130,6 +174,183 @@ public class StoreService : IStoreService
     public IEnumerable<StoreGame> GamesForStore(string storeId) =>
         Games.Where(g => g.StoreId == storeId);
 
+    /// <summary>Backends sharing one token store, seeded with configured offline folders.</summary>
+    private static IEnumerable<IStoreBackend> DefaultBackends(AppConfig? config)
+    {
+        var tokens = new TokenStore();
+        return new IStoreBackend[]
+        {
+            new SteamBackend(),
+            new LegendaryBackend(
+                authenticator: new EpicAuthenticator(tokens),
+                offlineFolders: config?.EpicOfflineFolders),
+            new GogBackend(
+                authenticator: new GogAuthenticator(tokens),
+                offlineFolders: config?.GogOfflineFolders),
+            new NileBackend(),
+        };
+    }
+
+    public IStoreAuthenticator? GetAuthenticator(string storeId) =>
+        _backends.TryGetValue(storeId, out var backend) && backend is ISupportsSignIn signIn
+            ? signIn.Authenticator
+            : null;
+
+    public IReadOnlyList<string> GetOfflineFolders(string storeId) =>
+        _backends.TryGetValue(storeId, out var backend) && backend is ISupportsOfflineFolders folders
+            ? folders.OfflineFolders.ToList()
+            : Array.Empty<string>();
+
+    /// <summary>
+    /// Add a folder of games. This requires no store connection: the folder is
+    /// scanned immediately and its games become playable straight away.
+    /// </summary>
+    public async Task AddOfflineFolderAsync(GameStore store, string folder)
+    {
+        if (!_backends.TryGetValue(store.Id, out var backend) ||
+            backend is not ISupportsOfflineFolders capable ||
+            string.IsNullOrWhiteSpace(folder))
+            return;
+
+        if (capable.OfflineFolders.Contains(folder, StringComparer.OrdinalIgnoreCase))
+            return;
+
+        capable.OfflineFolders.Add(folder);
+        PersistOfflineFolders(store.Id, capable.OfflineFolders);
+        // Local scan only — importing a folder must not touch the store account.
+        await RefreshStoreAsync(store, includeAccountLibrary: false);
+
+        var count = GamesForStore(store.Id).Count(g => g.IsOffline);
+        _notifications.Publish(new AppNotification
+        {
+            Title = count > 0 ? "Folder imported" : "Nothing found in that folder",
+            Message = count > 0
+                ? $"{store.Name}: {count} games imported from folders — playable offline, no sign-in needed."
+                : $"{store.Name}: no games with a runnable executable were found in that folder.",
+            IconKey = "IconFolder"
+        });
+    }
+
+    public async Task RemoveOfflineFolderAsync(GameStore store, string folder)
+    {
+        if (!_backends.TryGetValue(store.Id, out var backend) ||
+            backend is not ISupportsOfflineFolders capable)
+            return;
+
+        var existing = capable.OfflineFolders
+            .FirstOrDefault(f => string.Equals(f, folder, StringComparison.OrdinalIgnoreCase));
+        if (existing == null)
+            return;
+
+        capable.OfflineFolders.Remove(existing);
+        PersistOfflineFolders(store.Id, capable.OfflineFolders);
+        await RefreshStoreAsync(store, includeAccountLibrary: false);
+    }
+
+    private void PersistOfflineFolders(string storeId, IEnumerable<string> folders)
+    {
+        if (_config == null)
+            return;
+        var target = _config.OfflineFoldersFor(storeId);
+        target.Clear();
+        target.AddRange(folders);
+        _config.Save();
+    }
+
+    /// <summary>
+    /// Re-probe a store and re-import its games.
+    ///
+    /// <paramref name="includeAccountLibrary"/> false keeps the whole operation
+    /// local: no network, no use of a stored account session, and the store's
+    /// connection/sign-in state is left completely alone. Folder imports and
+    /// rescans always use that mode — asking to import a folder must never
+    /// reach out to a store account.
+    /// </summary>
+    public async Task RefreshStoreAsync(GameStore store, bool includeAccountLibrary = true)
+    {
+        if (!_backends.TryGetValue(store.Id, out var backend))
+            return;
+
+        var probe = await backend.ProbeAsync();
+        store.HasRealBackend = probe.Available;
+        store.BackendStatus = probe.Detail;
+        store.SupportsSignIn = backend is ISupportsSignIn;
+        store.SupportsOfflineFolders = backend is ISupportsOfflineFolders;
+
+        if (!probe.Available)
+        {
+            _allGames.RemoveAll(g => g.StoreId == store.Id && g.IsReal);
+            if (includeAccountLibrary && store.IsConnected)
+            {
+                store.ConnectionState = StoreConnectionState.Disconnected;
+                store.AccountName = null;
+            }
+            RebuildVisibleGames();
+            return;
+        }
+
+        await ImportRealGamesAsync(store, backend, includeAccountLibrary);
+
+        if (!includeAccountLibrary)
+        {
+            // Local-only refresh. For stores without in-app sign-in (Steam,
+            // Amazon) reading the local client *is* the whole integration and
+            // involves no account, so reflect the successful import. For
+            // OAuth-capable stores we deliberately say nothing about the account.
+            if (!store.SupportsSignIn)
+            {
+                store.AccountName = probe.AccountName ?? "Local installs";
+                store.ConnectionState = StoreConnectionState.Connected;
+                store.LastSynced = DateTime.Now;
+            }
+            RebuildVisibleGames();
+            return;
+        }
+
+        store.IsSignedIn = (backend as ISupportsSignIn)?.Authenticator.HasStoredSession ?? false;
+        store.LastSynced = DateTime.Now;
+
+        if (store.IsSignedIn)
+        {
+            // A real account session: genuinely connected to the store.
+            store.AccountName = probe.AccountName ?? store.AccountName;
+            store.ConnectionState = StoreConnectionState.Connected;
+        }
+        else if (!store.SupportsSignIn)
+        {
+            // Local-client-only stores (Steam/Amazon): import is the whole story.
+            store.AccountName = probe.AccountName ?? "Local installs";
+            store.ConnectionState = StoreConnectionState.Connected;
+        }
+        else
+        {
+            // OAuth-capable store with local games but no session: the games are
+            // fully usable, but we must not claim to be connected to the store.
+            store.AccountName = null;
+            store.ConnectionState = StoreConnectionState.Disconnected;
+        }
+
+        RebuildVisibleGames();
+    }
+
+    /// <summary>Re-scan configured offline folders. Never touches the network or the account.</summary>
+    public Task RescanOfflineFoldersAsync(GameStore store) =>
+        RefreshStoreAsync(store, includeAccountLibrary: false);
+
+    public async Task SignOutAsync(GameStore store)
+    {
+        var authenticator = GetAuthenticator(store.Id);
+        authenticator?.SignOut();
+        store.IsSignedIn = false;
+        await RefreshStoreAsync(store);
+        _notifications.Publish(new AppNotification
+        {
+            Title = $"Signed out of {store.Name}",
+            Message = "Offline folder games stay available.",
+            IconKey = "IconStore"
+        });
+    }
+
     public Task DetectBackendsAsync() => _probeTask ??= ProbeAllBackendsAsync();
 
     private async Task ProbeAllBackendsAsync()
@@ -141,11 +362,25 @@ public class StoreService : IStoreService
                 store.BackendStatus = "No backend implemented yet.";
                 continue;
             }
+
             try
             {
-                var probe = await backend.ProbeAsync();
-                store.HasRealBackend = probe.Available;
-                store.BackendStatus = probe.Detail;
+                // Import whatever this machine already has — local installs and
+                // offline folders need no connection, sign-in or internet.
+                // Reaching out to a signed-in account at launch is opt-in.
+                var syncAccount = _config?.AutoSyncStoresOnLaunch == true;
+                await RefreshStoreAsync(store, includeAccountLibrary: syncAccount);
+
+                // Reflect a stored session without fetching anything.
+                if (!syncAccount && backend is ISupportsSignIn signIn)
+                {
+                    store.IsSignedIn = signIn.Authenticator.HasStoredSession;
+                    if (store.IsSignedIn)
+                    {
+                        store.AccountName = signIn.Authenticator.AccountName;
+                        store.ConnectionState = StoreConnectionState.Connected;
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -153,6 +388,20 @@ public class StoreService : IStoreService
                 store.BackendStatus = $"Backend probe failed: {ex.Message}";
             }
         }
+    }
+
+    /// <summary>Called after a successful OAuth sign-in.</summary>
+    public async Task CompleteSignInAsync(GameStore store)
+    {
+        store.IsSignedIn = GetAuthenticator(store.Id)?.HasStoredSession ?? false;
+        await RefreshStoreAsync(store);
+        var count = GamesForStore(store.Id).Count();
+        _notifications.Publish(new AppNotification
+        {
+            Title = $"Signed in to {store.Name}",
+            Message = $"{count} games available from your account and local installs.",
+            IconKey = "IconStore"
+        });
     }
 
     public async Task ConnectAsync(GameStore store)
@@ -229,15 +478,30 @@ public class StoreService : IStoreService
         });
     }
 
-    private async Task<int> ImportRealGamesAsync(GameStore store, IStoreBackend backend)
+    private async Task<int> ImportRealGamesAsync(
+        GameStore store, IStoreBackend backend, bool includeAccountLibrary = true)
     {
-        var backendGames = await backend.GetGamesAsync();
+        var backendGames = await backend.GetGamesAsync(includeAccountLibrary);
 
-        // Real data replaces any demo entitlements for this store.
-        _allGames.RemoveAll(g => g.StoreId == store.Id);
+        if (includeAccountLibrary)
+        {
+            // Full refresh: real data replaces any demo entitlements for this store.
+            _allGames.RemoveAll(g => g.StoreId == store.Id);
+        }
+        else
+        {
+            // Local-only refresh: replace on-disk entries, keep anything that
+            // came from the account so a folder scan can't wipe it.
+            _allGames.RemoveAll(g => g.StoreId == store.Id && (g.IsLocal || !g.IsReal));
+        }
 
         foreach (var game in backendGames)
         {
+            // Don't duplicate an account entry that survived a local-only refresh.
+            if (!includeAccountLibrary &&
+                _allGames.Any(g => g.StoreId == store.Id && g.BackendGameId == game.Id))
+                continue;
+
             var (colorA, colorB) = PaletteFor(game.Title);
             _allGames.Add(new StoreGame
             {
@@ -253,6 +517,9 @@ public class StoreService : IStoreService
                 ColorA = colorA,
                 ColorB = colorB,
                 IsReal = true,
+                IsOffline = game.IsOffline,
+                // On disk here → usable with no store connection.
+                IsLocal = game.IsOffline || game.Installed,
                 BackendGameId = game.Id,
                 InstallPath = game.InstallPath,
                 LaunchTarget = game.LaunchTarget,
@@ -273,13 +540,16 @@ public class StoreService : IStoreService
 
     public Task DisconnectAsync(GameStore store)
     {
-        if (store.IsDisconnected)
-            return Task.CompletedTask;
         foreach (var game in _allGames.Where(g => g.StoreId == store.Id && g.IsInstalling))
         {
             game.InstallState = InstallState.NotInstalled;
             game.DownloadProgress = 0;
         }
+
+        // "Remove library" forgets imported entries, but games imported from
+        // configured offline folders stay — remove the folder to drop those.
+        _allGames.RemoveAll(g => g.StoreId == store.Id && g.IsReal && !g.IsOffline);
+
         store.ConnectionState = StoreConnectionState.Disconnected;
         store.AccountName = null;
         RebuildVisibleGames();
@@ -390,10 +660,16 @@ public class StoreService : IStoreService
 
     private void RebuildVisibleGames()
     {
+        // Games that live on this machine are always available — no store
+        // connection, sign-in or internet required. Account-derived and demo
+        // entries only appear while their store is connected.
         var connected = Stores.Where(s => s.IsConnected).Select(s => s.Id).ToHashSet();
         Games.Clear();
-        foreach (var game in _allGames.Where(g => connected.Contains(g.StoreId)))
+        foreach (var game in _allGames.Where(g => g.IsLocal || connected.Contains(g.StoreId)))
             Games.Add(game);
+
+        foreach (var store in Stores)
+            store.HasLocalGames = _allGames.Any(g => g.StoreId == store.Id && g.IsLocal);
     }
 
     private void TickInstalls()

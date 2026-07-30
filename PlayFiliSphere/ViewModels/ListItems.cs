@@ -24,6 +24,16 @@ public class AchievementListItem
     public string GameTitle => Game?.Title ?? "";
 }
 
+/// <summary>An offline-import folder bound to its store (for the remove action).</summary>
+public class StoreFolderItem
+{
+    public required GameStore Store { get; init; }
+    public required string Path { get; init; }
+    public required int GameCount { get; init; }
+
+    public string CountText => GameCount == 1 ? "1 game" : $"{GameCount} games";
+}
+
 /// <summary>Collection plus its resolved cover mosaic and counts.</summary>
 public class CollectionListItem
 {

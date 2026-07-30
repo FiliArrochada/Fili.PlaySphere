@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -23,6 +24,9 @@ public partial class StoreDetailsViewModel : PageViewModel
         };
         _selectedSort = SortOptions[0];
         store.PropertyChanged += OnStoreChanged;
+        // The library list must follow imports/removals even while the store's
+        // connection state is unchanged (e.g. adding a folder while signed in).
+        services.Stores.Games.CollectionChanged += (_, _) => Rebuild();
         Rebuild();
     }
 
@@ -31,6 +35,7 @@ public partial class StoreDetailsViewModel : PageViewModel
     public GameStore Store { get; }
 
     public ObservableCollection<StoreGame> VisibleGames { get; } = new();
+    public ObservableCollection<StoreFolderItem> OfflineFolders { get; } = new();
     public ObservableCollection<string> SortOptions { get; }
 
     [ObservableProperty] private string _searchText = "";
@@ -42,6 +47,11 @@ public partial class StoreDetailsViewModel : PageViewModel
     [ObservableProperty] private string _installedStat = "0";
     [ObservableProperty] private string _favouriteStat = "0";
     [ObservableProperty] private string _playtimeStat = "0h";
+    [ObservableProperty] private bool _hasOfflineFolders;
+    [ObservableProperty] private string _offlineGamesText = "";
+
+    /// <summary>Nothing to show at all: no local games and no connected library.</summary>
+    [ObservableProperty] private bool _hasNoLibrary;
 
     public bool IsAllFilter => SelectedFilter == "All";
     public bool IsInstalledFilter => SelectedFilter == "Installed";
@@ -70,7 +80,9 @@ public partial class StoreDetailsViewModel : PageViewModel
 
     private void OnStoreChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(GameStore.ConnectionState))
+        if (e.PropertyName is nameof(GameStore.ConnectionState)
+            or nameof(GameStore.HasLocalGames)
+            or nameof(GameStore.IsSignedIn))
             Rebuild();
     }
 
@@ -78,11 +90,31 @@ public partial class StoreDetailsViewModel : PageViewModel
     {
         var all = _services.Stores.GamesForStore(Store.Id).ToList();
 
+        OfflineFolders.Clear();
+        foreach (var folder in _services.Stores.GetOfflineFolders(Store.Id))
+        {
+            OfflineFolders.Add(new StoreFolderItem
+            {
+                Store = Store,
+                Path = folder,
+                GameCount = all.Count(g => g.IsOffline &&
+                                           g.InstallPath?.StartsWith(folder, StringComparison.OrdinalIgnoreCase) == true)
+            });
+        }
+        HasOfflineFolders = OfflineFolders.Count > 0;
+        OfflineGamesText = all.Count(g => g.IsOffline) switch
+        {
+            0 => "No games imported from folders yet.",
+            1 => "1 game imported from folders.",
+            var n => $"{n} games imported from folders."
+        };
+
         GamesStat = all.Count.ToString();
         InstalledStat = all.Count(g => g.IsInstalled).ToString();
         FavouriteStat = all.Count(g => g.IsFavourite).ToString();
         PlaytimeStat = $"{all.Sum(g => g.PlaytimeMinutes) / 60}h";
         HasGames = all.Count > 0;
+        HasNoLibrary = all.Count == 0;
 
         var games = all.AsEnumerable();
         if (!string.IsNullOrWhiteSpace(SearchText))

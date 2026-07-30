@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -46,7 +47,8 @@ public partial class App : Application
         }
 
         // Mock first-launch welcome overlay (fire and forget).
-        _ = _services.Dialogs.ShowAsync(new WelcomeDialogViewModel());
+        if (Environment.GetEnvironmentVariable("PFS_SKIP_WELCOME") is not { Length: > 0 })
+            _ = _services.Dialogs.ShowAsync(new WelcomeDialogViewModel());
 
         base.OnFrameworkInitializationCompleted();
     }

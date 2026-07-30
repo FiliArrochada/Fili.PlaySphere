@@ -4,7 +4,7 @@
 
 **Legend:** ✅ real · 🔶 simulated / mock (interface-first, real backend pluggable) · 🚧 partial
 
-Last updated: 2026-07-28 (real store backends: Steam local client, legendary, GOG local installs, nile)
+Last updated: 2026-07-30 (store cards: icon actions, single status badge, no truncated labels)
 
 ---
 
@@ -32,6 +32,7 @@ Last updated: 2026-07-28 (real store backends: Steam local client, legendary, GO
 | Personal star rating | ✅ | In-memory |
 | Play (fictional games) | 🔶 | Explanatory dialog; real play is via ROMs (see Emulation) |
 | Dev-state previews: Loading / Empty / Error / Offline | ✅ | Settings → Developer, rendered on Library screen |
+| Dev launch overrides | ✅ | `PFS_START_SECTION=<nav title>` opens straight to a section, `PFS_SKIP_WELCOME=1` skips the welcome overlay — for UI verification/screenshots |
 
 ## Consoles
 
@@ -50,9 +51,21 @@ Last updated: 2026-07-28 (real store backends: Steam local client, legendary, GO
 | **Steam: launching** | ✅ | `steam://rungameid/<appid>` protocol |
 | Steam: full (not-installed) library listing | ❌ planned | Needs Steam Web API key |
 | **Epic: legendary integration** | ✅ | Reads legendary's config (user.json, installed.json, metadata/) for account + owned/installed games; launches via `legendary launch` |
-| Epic: in-app sign-in | ❌ external | Run `legendary auth` in a terminal (same model as Heroic's CLI) |
+| **Epic: in-app OAuth sign-in** | ✅ | Real authorization-code flow (system browser + code paste), token persistence/refresh, owned library via launcher assets + catalog API. **Verified live** — signed in and fetched a 513-game library |
 | **GOG: local install integration** | ✅ | Scans goggame-*.info manifests (GOG Galaxy/gogdl folders + GOG_GAMES_PATH); DRM-free direct exe launch |
-| GOG: online library via OAuth (gogdl) | ❌ planned | |
+| **GOG: in-app OAuth sign-in** | 🚧 | Same flow as Epic, endpoints per gogdl (embed.gog.com + api.gog.com). **Not yet exercised against live GOG servers** |
+| **GOG/Epic: offline folder import — no store connection needed** | ✅ | Add any folder; each subfolder imported using goggame-*.info when present, otherwise heuristic exe detection (skips uninstallers/redists/installers). Works while signed out; persisted in config.json |
+| Folder scan handles nested layouts | ✅ | Searches `root/<game>` and `root/<group>/<game>`; distinguishes container folders from games (a lone `bin/`-style child keeps the parent as the game); skips `.egstore`/redist/system folders |
+| Store-specific folder-import guidance | ✅ | GOG mentions goggame manifests/DRM-free; Epic describes plain-folder exe detection — no cross-store wording |
+| Cancelling the folder picker is silent | ✅ | Cancel is distinguished from "folder has no local path" (`PickedFolder`) |
+| **Local operations never touch a store account** | ✅ | Folder add/remove/rescan run with `includeAccountLibrary: false`: no network, no stored-session use, connection/sign-in state untouched. Backend `ProbeAsync` is offline-only (no token refresh) |
+| Contacting a signed-in account at launch is opt-in | ✅ | `AutoSyncStoresOnLaunch` in config.json, **default off**, toggle in Settings → Stores; a stored session is still shown, but its library is only fetched on explicit "Refresh library" |
+| **Local/offline games require no connection, account or internet** | ✅ | Local installs + folder imports are auto-imported at startup and always listed; store shows "Local games only" and is *not* marked connected |
+| **GOG/Epic: run imported exe directly** | ✅ | Folder-imported and DRM-free games launch their executable with no store/CLI/internet involved |
+| Offline games survive sign-out / "Remove library" | ✅ | Only account-derived entries are dropped; remove the folder to drop its games |
+| Rescan offline folders | ✅ | Available any time, connected or not |
+| Backend isolation: path overrides never read machine-wide state | ✅ | Applies to Steam root, CLI config dirs **and** the OAuth token store (in-memory when overridden) |
+| Token storage security | 🚧 | Sessions are plain JSON in app-data; OS credential store (DPAPI/Keychain/libsecret) is follow-up work |
 | **Amazon: nile integration** | ✅ | Reads nile's config (user.json, library.json, installed.json); launches via `nile launch` |
 | Amazon: in-app sign-in | ❌ external | Run `nile auth --login` in a terminal |
 | Real entitlement import (connect/sync replaces demo data for that store) | ✅ | Deterministic generated cover art; "Real entitlement" badge |
@@ -64,6 +77,7 @@ Last updated: 2026-07-28 (real store backends: Steam local client, legendary, GO
 | Install / cancel / uninstall (demo games) | 🔶 | Simulated progress timer + completion notification |
 | Store game details page (actions, progress, tech info incl. DRM status, more-from-store) | ✅ UI | |
 | Stores section dashboard (connection stats, store cards with backend status) | ✅ UI | Also surfaced on Home ("Your stores") and in global search |
+| Store cards use icon actions | ✅ | Sign in / import / refresh / add-folder / sign-out are 40px icon buttons (labels like "Sign in to Epic Games Store" cannot fit a card); each carries a tooltip + `AutomationProperties.Name`. Exactly one status badge per card; long text trims with a tooltip |
 | Store settings (auto-sync toggle, install path) | 🔶 | Placeholders |
 
 ## Emulation

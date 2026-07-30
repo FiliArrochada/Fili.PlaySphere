@@ -19,7 +19,7 @@ public class AppServices
         Notifications = new NotificationService(content?.CreateNotifications());
         Library = new LibraryService(content);
         Downloads = new DownloadService(Library, Notifications, content?.CreateDownloads(Library.Games));
-        Stores = new StoreService(Notifications, content);
+        Stores = new StoreService(Notifications, content, backends: null, config: Config);
         Navigation = new NavigationService();
         Dialogs = new DialogService();
         Emulation = new EmulationService();

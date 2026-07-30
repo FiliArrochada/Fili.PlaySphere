@@ -34,6 +34,9 @@ public static class AppCommands
     public static IRelayCommand<GameStore> OpenStore { get; private set; } = null!;
     public static IAsyncRelayCommand<GameStore> ConnectStore { get; private set; } = null!;
     public static IAsyncRelayCommand<GameStore> DisconnectStore { get; private set; } = null!;
+    public static IAsyncRelayCommand<GameStore> AddStoreFolder { get; private set; } = null!;
+    public static IAsyncRelayCommand<GameStore> RescanStoreFolders { get; private set; } = null!;
+    public static IAsyncRelayCommand<StoreFolderItem> RemoveStoreFolder { get; private set; } = null!;
     public static IAsyncRelayCommand<GameStore> SyncStore { get; private set; } = null!;
     public static IRelayCommand<StoreGame> OpenStoreGame { get; private set; } = null!;
     public static IAsyncRelayCommand<StoreGame> InstallStoreGame { get; private set; } = null!;
@@ -129,14 +132,81 @@ public static class AppCommands
 
         ConnectStore = new AsyncRelayCommand<GameStore>(async store =>
         {
+            if (store == null)
+                return;
+
+            // Stores with OAuth support get a real sign-in flow.
+            var authenticator = services.Stores.GetAuthenticator(store.Id);
+            if (authenticator != null && !store.IsSignedIn)
+            {
+                var signedIn = await services.Dialogs.ShowAsync(
+                    new StoreSignInDialogViewModel(store, authenticator));
+                if (signedIn)
+                    await services.Stores.CompleteSignInAsync(store);
+                return;
+            }
+
+            await services.Stores.ConnectAsync(store);
+        });
+
+        AddStoreFolder = new AsyncRelayCommand<GameStore>(async store =>
+        {
+            if (store == null)
+                return;
+
+            var picked = await services.FilePicker.PickFolderAsync(
+                $"Choose a folder containing {store.Name} games");
+
+            // Dismissing the picker is not an error — say nothing.
+            if (picked.Cancelled)
+                return;
+
+            if (!picked.IsUsable)
+            {
+                await services.Dialogs.ShowMessageAsync(
+                    "Folder not usable",
+                    "A local folder path is required so its contents can be scanned. " +
+                    "Pick a folder on this machine (network drives must be mapped).",
+                    "IconWarning");
+                return;
+            }
+
+            await services.Stores.AddOfflineFolderAsync(store, picked.Path!);
+        });
+
+        RescanStoreFolders = new AsyncRelayCommand<GameStore>(async store =>
+        {
             if (store != null)
-                await services.Stores.ConnectAsync(store);
+                await services.Stores.RescanOfflineFoldersAsync(store);
+        });
+
+        RemoveStoreFolder = new AsyncRelayCommand<StoreFolderItem>(async item =>
+        {
+            if (item == null)
+                return;
+            var confirmed = await services.Dialogs.ConfirmAsync(
+                "Remove folder?",
+                $"“{item.Path}” will no longer be scanned. Nothing is deleted from disk.",
+                "Remove");
+            if (confirmed)
+                await services.Stores.RemoveOfflineFolderAsync(item.Store, item.Path);
         });
 
         DisconnectStore = new AsyncRelayCommand<GameStore>(async store =>
         {
             if (store == null || store.IsDisconnected)
                 return;
+            if (store.IsSignedIn)
+            {
+                var signOut = await services.Dialogs.ConfirmAsync(
+                    $"Sign out of {store.Name}?",
+                    "Your stored session is deleted. Games imported from offline folders stay available.",
+                    "Sign out");
+                if (signOut)
+                    await services.Stores.SignOutAsync(store);
+                return;
+            }
+
             var confirmed = store.HasRealBackend
                 ? await services.Dialogs.ConfirmAsync(
                     $"Remove {store.Name} library?",

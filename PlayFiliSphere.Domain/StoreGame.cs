@@ -21,6 +21,15 @@ public partial class StoreGame : ObservableObject
 
     /// <summary>Set when this entitlement came from a real backend.</summary>
     public bool IsReal { get; init; }
+
+    /// <summary>Imported from a plain folder on disk rather than the store account.</summary>
+    public bool IsOffline { get; init; }
+
+    /// <summary>
+    /// The game exists on this machine (folder import or local install), so it
+    /// stays usable with no store connection and no account session.
+    /// </summary>
+    public bool IsLocal { get; init; }
     public string? BackendGameId { get; init; }
     public string? InstallPath { get; init; }
 

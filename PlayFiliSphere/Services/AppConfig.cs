@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -15,6 +16,25 @@ public sealed class AppConfig
 {
     /// <summary>Load the fictional demo universe (PlayFiliSphere.DemoContent) at startup.</summary>
     public bool LoadDemoContent { get; set; } = true;
+
+    /// <summary>
+    /// Contact signed-in store accounts at launch to refresh their libraries.
+    /// Off by default: nothing reaches out to a store account unless asked.
+    /// </summary>
+    public bool AutoSyncStoresOnLaunch { get; set; }
+
+    /// <summary>Folders scanned for offline GOG installs.</summary>
+    public List<string> GogOfflineFolders { get; set; } = new();
+
+    /// <summary>Folders scanned for offline Epic installs.</summary>
+    public List<string> EpicOfflineFolders { get; set; } = new();
+
+    public List<string> OfflineFoldersFor(string storeId) => storeId switch
+    {
+        "gog" => GogOfflineFolders,
+        "epic" => EpicOfflineFolders,
+        _ => new List<string>()
+    };
 
     public static string ConfigDirectory
     {

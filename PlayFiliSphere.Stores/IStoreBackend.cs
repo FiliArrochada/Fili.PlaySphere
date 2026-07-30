@@ -17,11 +17,19 @@ public interface IStoreBackend
 
     string BackendName { get; }
 
-    /// <summary>Check whether the backend is usable on this machine.</summary>
+    /// <summary>
+    /// Check whether the backend is usable on this machine. Implementations must
+    /// stay offline here — no network calls, no token refresh.
+    /// </summary>
     Task<BackendProbe> ProbeAsync();
 
-    /// <summary>Entitlements/installs known to the backend.</summary>
-    Task<IReadOnlyList<BackendGame>> GetGamesAsync();
+    /// <summary>
+    /// Entitlements/installs known to the backend.
+    /// With <paramref name="includeAccountLibrary"/> false the backend must only
+    /// report what is on this machine: no network access and no use of a stored
+    /// account session. Local imports rely on this.
+    /// </summary>
+    Task<IReadOnlyList<BackendGame>> GetGamesAsync(bool includeAccountLibrary = true);
 
     /// <summary>Launch a game through the store's runtime.</summary>
     Task<LaunchResult> LaunchAsync(BackendGame game);
@@ -43,6 +51,22 @@ public sealed record BackendGame
 
     /// <summary>Backend-specific launch payload (exe path, app name, …).</summary>
     public string? LaunchTarget { get; init; }
+
+    /// <summary>True when the entry came from a plain folder import rather than the store.</summary>
+    public bool IsOffline { get; init; }
 }
 
 public sealed record LaunchResult(bool Success, string Message);
+
+/// <summary>Backends that can import games from arbitrary folders on disk.</summary>
+public interface ISupportsOfflineFolders
+{
+    /// <summary>Folders scanned for offline installs; mutable and owned by the caller.</summary>
+    IList<string> OfflineFolders { get; }
+}
+
+/// <summary>Backends that can sign in to the store itself (OAuth).</summary>
+public interface ISupportsSignIn
+{
+    IStoreAuthenticator Authenticator { get; }
+}

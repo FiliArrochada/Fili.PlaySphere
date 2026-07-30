@@ -57,7 +57,10 @@ public partial class MainViewModel : ViewModelBase
         if (services.Downloads is INotifyPropertyChanged downloadChanges)
             downloadChanges.PropertyChanged += OnDownloadsChanged;
 
-        services.Navigation.GoToSection(home);
+        services.Navigation.GoToSection(
+            Environment.GetEnvironmentVariable("PFS_START_SECTION") is { Length: > 0 } startSection
+                ? NavItems.FirstOrDefault(i => i.Title == startSection)?.Page ?? home
+                : home);
         UpdateDownloadBadge();
     }
 

@@ -37,7 +37,7 @@ public sealed class SteamBackend : IStoreBackend
             var account = ReadAccountName(root);
             var count = ReadInstalledGames(root).Count;
             return new BackendProbe(true, account,
-                $"Steam installation found · {count} installed games detected.");
+                $"Steam installation found · {Plural.Games(count)} installed.");
         }
         catch (Exception ex)
         {
@@ -45,7 +45,8 @@ public sealed class SteamBackend : IStoreBackend
         }
     });
 
-    public Task<IReadOnlyList<BackendGame>> GetGamesAsync() => Task.Run<IReadOnlyList<BackendGame>>(() =>
+    public Task<IReadOnlyList<BackendGame>> GetGamesAsync(bool includeAccountLibrary = true) =>
+        Task.Run<IReadOnlyList<BackendGame>>(() =>
     {
         try
         {
