@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>FiliPlaySphere.Stores</RootNamespace>
+    <Description>Real store backends: Steam local client, legendary (Epic), gogdl/GOG local installs, nile (Amazon).</Description>
+  </PropertyGroup>
+</Project>

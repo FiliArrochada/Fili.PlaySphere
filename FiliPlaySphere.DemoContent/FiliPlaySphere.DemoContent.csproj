@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>FiliPlaySphere.DemoContent</RootNamespace>
+    <Description>Fictional demo universe for FiliPlaySphere, loaded when the demo-content config flag is on.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FiliPlaySphere.Domain\FiliPlaySphere.Domain.csproj" />
+  </ItemGroup>
+</Project>

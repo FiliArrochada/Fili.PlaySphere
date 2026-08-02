@@ -1,0 +1,395 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:FiliPlaySphere.ViewModels"
+             xmlns:m="using:FiliPlaySphere.Models"
+             xmlns:conv="using:FiliPlaySphere.Converters"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+             x:Class="FiliPlaySphere.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             XYFocus.NavigationModes="Enabled"
+             Foreground="{DynamicResource TextBrush}"
+             FontSize="{DynamicResource FontSizeBody}">
+
+    <UserControl.Styles>
+        <!-- ===== Responsive layout classes (set from code-behind by width) ===== -->
+        <Style Selector="UserControl.compact Border#Sidebar">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="UserControl:not(.compact) Border#BottomNav">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="UserControl.medium Border#Sidebar">
+            <Setter Property="Width" Value="76" />
+        </Style>
+        <Style Selector="UserControl.wide Border#Sidebar">
+            <Setter Property="Width" Value="232" />
+        </Style>
+        <Style Selector="UserControl.medium TextBlock.navLabel">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="UserControl.compact TextBlock#LogoText">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="UserControl.compact Border#TopSearchBox">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="UserControl:not(.compact) Button#TopSearchIcon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- ===== Sidebar nav buttons ===== -->
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="MinHeight" Value="44" />
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style Selector="Button.nav.selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="Button.nav.selected">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="Button.nav Rectangle.navIndicator">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Button.nav.selected Rectangle.navIndicator">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <!-- ===== Bottom nav buttons ===== -->
+        <Style Selector="Button.navBottom">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="MinHeight" Value="52" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="2,4" />
+        </Style>
+        <Style Selector="Button.navBottom:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style Selector="Button.navBottom.selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <Panel Background="{DynamicResource AppBgBrush}">
+        <!-- Decorative neon glow behind everything -->
+        <Border Height="220" VerticalAlignment="Top"
+                Background="{DynamicResource PageGlowBrush}"
+                IsHitTestVisible="False" />
+
+        <Grid RowDefinitions="Auto,*,Auto">
+            <!-- ================= Top bar ================= -->
+            <Border Grid.Row="0" Background="{DynamicResource NavBgBrush}"
+                    BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" Height="58" Margin="10,0">
+                    <!-- Back -->
+                    <Button Grid.Column="0" Classes="icon" Command="{Binding GoBackCommand}"
+                            IsVisible="{Binding Navigation.CanGoBack}"
+                            AutomationProperties.Name="Go back"
+                            ToolTip.Tip="Back">
+                        <PathIcon Data="{StaticResource IconBack}" />
+                    </Button>
+
+                    <!-- Logo -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
+                                Margin="8,0,0,0" VerticalAlignment="Center">
+                        <Panel Width="30" Height="30">
+                            <Ellipse Fill="{DynamicResource AccentGradientBrush}" />
+                            <Ellipse Width="10" Height="10" Fill="#E8FFFFFF"
+                                     HorizontalAlignment="Left" VerticalAlignment="Top"
+                                     Margin="5,5,0,0" />
+                            <Rectangle Width="6" Height="6" Fill="{DynamicResource AppBgBrush}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                       Margin="0,0,4,4" />
+                        </Panel>
+                        <TextBlock Name="LogoText" VerticalAlignment="Center" FontSize="17">
+                            <Run Text="PLAYFILI" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /><Run Text="SPHERE" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <!-- Global search (wide: pill box, compact: icon) -->
+                    <Border Name="TopSearchBox" Grid.Column="2" MaxWidth="420" Margin="24,0"
+                            VerticalAlignment="Center">
+                        <Button Classes="ghost" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                Command="{Binding OpenSearchCommand}"
+                                AutomationProperties.Name="Search games, consoles, collections and achievements">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <PathIcon Grid.Column="0" Classes="sm" Data="{StaticResource IconSearch}"
+                                          Foreground="{DynamicResource TextFaintBrush}" />
+                                <TextBlock Grid.Column="1" Margin="10,0,0,0" Classes="faint"
+                                           Text="Search games, consoles, collections…" />
+                                <Border Grid.Column="2" Classes="badge">
+                                    <TextBlock Text="Ctrl+K" />
+                                </Border>
+                            </Grid>
+                        </Button>
+                    </Border>
+
+                    <Button Name="TopSearchIcon" Grid.Column="3" Classes="icon"
+                            Command="{Binding OpenSearchCommand}"
+                            AutomationProperties.Name="Search"
+                            ToolTip.Tip="Search">
+                        <PathIcon Data="{StaticResource IconSearch}" />
+                    </Button>
+
+                    <!-- Downloads indicator -->
+                    <Button Grid.Column="4" Classes="icon" Command="{Binding OpenDownloadsCommand}"
+                            AutomationProperties.Name="Downloads"
+                            ToolTip.Tip="Downloads">
+                        <Panel>
+                            <PathIcon Data="{StaticResource IconDownload}" />
+                            <Border Background="{DynamicResource Accent2Brush}" CornerRadius="8"
+                                    MinWidth="16" Height="16" Padding="4,0"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                                    Margin="0,-4,-8,0"
+                                    IsVisible="{Binding HasPendingDownloads}">
+                                <TextBlock Text="{Binding Downloads.PendingCount}"
+                                           FontSize="10" FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Panel>
+                    </Button>
+
+                    <!-- Notifications -->
+                    <Button Grid.Column="5" Classes="icon" Command="{Binding ToggleNotificationsCommand}"
+                            AutomationProperties.Name="Notifications and activity"
+                            ToolTip.Tip="Notifications">
+                        <PathIcon Data="{StaticResource IconBell}" />
+                    </Button>
+
+                    <!-- Profile -->
+                    <Button Grid.Column="6" Classes="icon" Command="{Binding OpenProfileCommand}"
+                            AutomationProperties.Name="Profile: Player One"
+                            ToolTip.Tip="Profile">
+                        <Border Width="30" Height="30" CornerRadius="15"
+                                Background="{DynamicResource AccentGradientBrush}">
+                            <TextBlock Text="P1" FontSize="11" FontWeight="Bold"
+                                       Foreground="#0B0B16"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- ================= Body: sidebar + content ================= -->
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+                <Border Name="Sidebar" Grid.Column="0" Width="232"
+                        Background="{DynamicResource NavBgBrush}"
+                        BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,1,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding NavItems}" Margin="10,12">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:NavItem">
+                                    <Button Classes="nav"
+                                            Classes.selected="{Binding IsSelected}"
+                                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectSectionCommand}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding Title}">
+                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto" Height="44">
+                                            <Rectangle Grid.Column="0" Classes="navIndicator"
+                                                       Width="3" Height="20" RadiusX="1.5" RadiusY="1.5"
+                                                       Fill="{DynamicResource AccentBrush}"
+                                                       Margin="-8,0,5,0" VerticalAlignment="Center" />
+                                            <PathIcon Grid.Column="1"
+                                                      Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}"
+                                                      VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Classes="navLabel"
+                                                       Text="{Binding Title}" Margin="12,0,0,0"
+                                                       FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <Border Grid.Column="3" Classes="badge magenta"
+                                                    IsVisible="{Binding HasBadge}" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding BadgeText}" />
+                                            </Border>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Current page -->
+                <ContentControl Grid.Column="1" Content="{Binding Navigation.Current}" />
+            </Grid>
+
+            <!-- ================= Bottom navigation (compact) ================= -->
+            <Border Name="BottomNav" Grid.Row="2"
+                    Background="{DynamicResource NavBgBrush}"
+                    BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0">
+                <Grid ColumnDefinitions="*,*,*,*,*" Margin="6,4">
+                    <ItemsControl ItemsSource="{Binding CompactNavItems}" Grid.Column="0" Grid.ColumnSpan="4">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:NavItem">
+                                <Button Classes="navBottom"
+                                        Classes.selected="{Binding IsSelected}"
+                                        Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectSectionCommand}"
+                                        CommandParameter="{Binding}"
+                                        AutomationProperties.Name="{Binding Title}">
+                                    <StackPanel Spacing="3" HorizontalAlignment="Center">
+                                        <Panel HorizontalAlignment="Center">
+                                            <PathIcon Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}" />
+                                            <Border Background="{DynamicResource Accent2Brush}" CornerRadius="7"
+                                                    MinWidth="14" Height="14" Padding="3,0"
+                                                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                    Margin="0,-5,-10,0"
+                                                    IsVisible="{Binding HasBadge}">
+                                                <TextBlock Text="{Binding BadgeText}" FontSize="9" FontWeight="Bold"
+                                                           Foreground="#FFFFFF"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                        </Panel>
+                                        <TextBlock Text="{Binding Title}" FontSize="10"
+                                                   HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Grid.Column="4" Classes="navBottom"
+                            Command="{Binding ToggleMoreMenuCommand}"
+                            AutomationProperties.Name="More destinations">
+                        <StackPanel Spacing="3" HorizontalAlignment="Center">
+                            <PathIcon Data="{StaticResource IconMore}" HorizontalAlignment="Center" />
+                            <TextBlock Text="More" FontSize="10" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ================= "More" sheet (compact) ================= -->
+        <Panel IsVisible="{Binding IsMoreMenuOpen}">
+            <Border Background="{DynamicResource ScrimBrush}" Name="MoreScrim" />
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1"
+                    CornerRadius="16,16,0,0" Padding="12,16"
+                    VerticalAlignment="Bottom" Margin="0,0,0,64">
+                <StackPanel Spacing="4">
+                    <ItemsControl ItemsSource="{Binding OverflowNavItems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="4" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:NavItem">
+                                <Button Classes="nav"
+                                        Classes.selected="{Binding IsSelected}"
+                                        Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectSectionCommand}"
+                                        CommandParameter="{Binding}"
+                                        AutomationProperties.Name="{Binding Title}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" Height="44">
+                                        <PathIcon Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}"
+                                                  VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold"
+                                                   Margin="12,0,0,0" VerticalAlignment="Center" />
+                                        <Border Grid.Column="2" Classes="badge magenta"
+                                                IsVisible="{Binding HasBadge}" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding BadgeText}" />
+                                        </Border>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- ================= Notifications flyout ================= -->
+        <Panel IsVisible="{Binding IsNotificationsOpen}">
+            <Border Background="Transparent" Name="NotificationsScrim" />
+            <Border Classes="panel" Width="340" MaxHeight="440"
+                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Margin="12,64,12,0" BoxShadow="0 8 32 0 #A007070F">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="h3" Text="Activity" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="icon" Command="{Binding ToggleNotificationsCommand}"
+                                AutomationProperties.Name="Close notifications">
+                            <PathIcon Classes="sm" Data="{StaticResource IconClose}" />
+                        </Button>
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" Margin="0,8">
+                        <ItemsControl ItemsSource="{Binding Notifications.Notifications}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:AppNotification">
+                                    <Border Classes="card" Padding="12">
+                                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+                                            <PathIcon Grid.RowSpan="3" Classes="sm" Margin="0,2,10,0"
+                                                      VerticalAlignment="Top"
+                                                      Foreground="{DynamicResource AccentBrush}"
+                                                      Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}" />
+                                            <TextBlock Grid.Column="1" Grid.Row="0" FontWeight="SemiBold"
+                                                       Text="{Binding Title}" TextWrapping="Wrap" />
+                                            <TextBlock Grid.Column="1" Grid.Row="1" Classes="muted"
+                                                       Text="{Binding Message}" TextWrapping="Wrap"
+                                                       FontSize="{DynamicResource FontSizeCaption}" />
+                                            <TextBlock Grid.Column="1" Grid.Row="2" Classes="faint"
+                                                       Text="{Binding TimeText}"
+                                                       FontSize="{DynamicResource FontSizeCaption}"
+                                                       Margin="0,4,0,0" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <Button Grid.Row="2" Classes="ghost" HorizontalAlignment="Stretch"
+                            Command="{Binding ClearNotificationsCommand}">
+                        <TextBlock Text="Clear all" HorizontalAlignment="Center" />
+                    </Button>
+                </Grid>
+            </Border>
+        </Panel>
+
+        <!-- ================= Dialog host ================= -->
+        <Panel IsVisible="{Binding Dialogs.HasOpenDialog}">
+            <Border Background="{DynamicResource ScrimBrush}" Name="DialogScrim" />
+            <ContentControl Content="{Binding Dialogs.TopDialog}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Margin="16" MaxWidth="560" />
+        </Panel>
+    </Panel>
+</UserControl>

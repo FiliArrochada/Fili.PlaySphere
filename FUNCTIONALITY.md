@@ -1,4 +1,4 @@
-# PlayFiliSphere — Functionality Registry
+# FiliPlaySphere — Functionality Registry
 
 > **Keep this file current.** Whenever functionality is **added, removed or changed**, update this registry in the same change. It is the single source of truth for what the app can do and how real each capability is.
 
@@ -46,7 +46,7 @@ Last updated: 2026-07-30 (store cards: icon actions, single status badge, no tru
 | Functionality | Status | Notes |
 |---|---|---|
 | Store integrations: Steam, Epic Games Store, GOG, Amazon Games | ✅/🔶 | Real backends when detected; simulated fallback otherwise |
-| Backend detection (probed on Stores screen; status shown per store) | ✅ | `PlayFiliSphere.Stores` project |
+| Backend detection (probed on Stores screen; status shown per store) | ✅ | `FiliPlaySphere.Stores` project |
 | **Steam: local client integration** | ✅ | Parses libraryfolders.vdf / appmanifest_*.acf / loginusers.vdf (own VDF parser); installed games, sizes, last-played, account |
 | **Steam: launching** | ✅ | `steam://rungameid/<appid>` protocol |
 | Steam: full (not-installed) library listing | ❌ planned | Needs Steam Web API key |
@@ -84,7 +84,7 @@ Last updated: 2026-07-30 (store cards: icon actions, single status badge, no tru
 
 | Functionality | Status | Notes |
 |---|---|---|
-| Core abstraction (`IEmulatorCore`): frames, framebuffer, input, battery RAM | ✅ | `PlayFiliSphere.Emulation` |
+| Core abstraction (`IEmulatorCore`): frames, framebuffer, input, battery RAM | ✅ | `FiliPlaySphere.Emulation` |
 | Game Boy / Game Boy Color core (SM83, MBC1/2/3/5, scanline PPU, timer, joypad, HDMA, double speed) | ✅ | Not yet validated against hardware test ROMs |
 | Game Boy APU (sound) | 🚧 | Registers stubbed, no synthesis |
 | MBC3 real-time clock | 🚧 | Stubbed (reads zero) |
@@ -127,8 +127,8 @@ Last updated: 2026-07-30 (store cards: icon actions, single status badge, no tru
 
 | Functionality | Status | Notes |
 |---|---|---|
-| `ILibraryContentSource` interface (games, consoles, collections, achievements, saves, downloads, notifications, store games/accounts) | ✅ | `PlayFiliSphere.Domain` |
-| Demo universe pack (22 console games, 6 consoles, 15 store games, …) | ✅ | `PlayFiliSphere.DemoContent`, config-gated |
+| `ILibraryContentSource` interface (games, consoles, collections, achievements, saves, downloads, notifications, store games/accounts) | ✅ | `FiliPlaySphere.Domain` |
+| Demo universe pack (22 console games, 6 consoles, 15 store games, …) | ✅ | `FiliPlaySphere.DemoContent`, config-gated |
 
 ## Platform targets
 

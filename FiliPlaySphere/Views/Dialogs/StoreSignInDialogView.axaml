@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FiliPlaySphere.ViewModels.Dialogs"
+             x:Class="FiliPlaySphere.Views.Dialogs.StoreSignInDialogView"
+             x:DataType="vm:StoreSignInDialogViewModel">
+    <Border Classes="dialog" Width="500" MaxWidth="500">
+        <StackPanel Spacing="14">
+            <TextBlock Classes="h2" Text="{Binding Title}" />
+
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="You sign in on the store's own website — this app never sees your password." />
+
+            <!-- Step 1 -->
+            <Border Classes="card" Padding="14">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Width="22" Height="22" CornerRadius="11"
+                                Background="{DynamicResource AccentSoftBrush}">
+                            <TextBlock Text="1" FontSize="11" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock FontWeight="SemiBold" Text="Open the store's login page"
+                                   VerticalAlignment="Center" />
+                        <Border Classes="badge success" IsVisible="{Binding BrowserOpened}"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="Opened" />
+                        </Border>
+                    </StackPanel>
+                    <Button Classes="primary" HorizontalAlignment="Left"
+                            Command="{Binding OpenBrowserCommand}"
+                            AutomationProperties.Name="Open sign-in page in browser">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Classes="sm" Data="{StaticResource IconGlobe}"
+                                      Foreground="{DynamicResource OnAccentBrush}" />
+                            <TextBlock Text="Open in browser" />
+                        </StackPanel>
+                    </Button>
+                    <TextBox Text="{Binding AuthorizationUrl, Mode=OneWay}" IsReadOnly="True"
+                             FontSize="11" MaxHeight="60" TextWrapping="Wrap"
+                             AutomationProperties.Name="Sign-in link (copy manually if needed)" />
+                </StackPanel>
+            </Border>
+
+            <!-- Step 2 -->
+            <Border Classes="card" Padding="14">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Width="22" Height="22" CornerRadius="11"
+                                Background="{DynamicResource AccentSoftBrush}">
+                            <TextBlock Text="2" FontSize="11" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock FontWeight="SemiBold" Text="Paste what the store gave you"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Classes="muted" FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" Text="{Binding Instructions}" />
+                    <TextBox Text="{Binding PastedValue}" AcceptsReturn="True" MinHeight="70"
+                             TextWrapping="Wrap"
+                             PlaceholderText="Paste the redirect URL, JSON or code here"
+                             AutomationProperties.Name="Authorization code or redirect URL" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="10" Padding="12"
+                    IsVisible="{Binding HasError}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <PathIcon Classes="sm" Data="{StaticResource IconWarning}"
+                              Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Top" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="370"
+                               Text="{Binding Error}" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Classes="ghost" Command="{Binding CancelCommand}" IsCancel="True"
+                        Content="Cancel" />
+                <Button Classes="primary" Command="{Binding SignInCommand}" IsDefault="True"
+                        Content="Sign in" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

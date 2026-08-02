@@ -1,4 +1,4 @@
-# PlayFiliSphere
+# FiliPlaySphere
 
 A cross-platform, retro-arcade-inspired **multi-console emulator frontend prototype** built with [Avalonia UI 12](https://avaloniaui.net/). Browse, organise, download and launch games from a fictional universe of consoles — arcade cabinets to disc-based machines — in one unified interface.
 
@@ -22,25 +22,25 @@ Prerequisites: [.NET SDK](https://dotnet.microsoft.com/download) 8+ (net10 SDK r
 
 ```powershell
 # Build everything
-dotnet build PlayFiliSphere.sln
+dotnet build FiliPlaySphere.sln
 
 # Desktop (Windows, macOS, Linux) — the usual dev loop
-dotnet run --project PlayFiliSphere.Desktop
+dotnet run --project FiliPlaySphere.Desktop
 
 # Browser (WebAssembly) — serves on https://localhost:7169
-dotnet run --project PlayFiliSphere.Browser
+dotnet run --project FiliPlaySphere.Browser
 
 # Android (requires the API 36 platform; see note below)
-dotnet build PlayFiliSphere.Android
+dotnet build FiliPlaySphere.Android
 
 # iOS (compiles anywhere; deploying requires a Mac)
-dotnet build PlayFiliSphere.iOS
+dotnet build FiliPlaySphere.iOS
 ```
 
 **Android SDK note:** .NET 10 Android targets API 36. If your Android SDK lacks it, install it with:
 
 ```powershell
-dotnet build PlayFiliSphere.Android -t:InstallAndroidDependencies -f net10.0-android `
+dotnet build FiliPlaySphere.Android -t:InstallAndroidDependencies -f net10.0-android `
   "-p:AndroidSdkDirectory=$env:LOCALAPPDATA\Android\Sdk" -p:AcceptAndroidSDKLicenses=true
 ```
 
@@ -52,8 +52,8 @@ The Android project automatically prefers `%LOCALAPPDATA%\Android\Sdk` when the 
 
 Real emulation is arriving core by core, starting with the Game Boy family:
 
-- **PlayFiliSphere.Emulation** — core abstractions every console core implements (`IEmulatorCore`: frame stepping, 0xAARRGGBB framebuffer, buttons, battery-RAM persistence)
-- **PlayFiliSphere.Emulation.GameBoy** — Game Boy / Game Boy Color (DMG + CGB) core: full SM83 interpreter, MBC1/2/3/5 mappers, scanline PPU with CGB palettes/VRAM banks, timer, joypad, OAM DMA + CGB HDMA and double-speed mode. Audio is register-stubbed (no synthesis yet), and the core has not yet been validated against hardware test ROMs. Game Boy Advance is different (ARM) hardware and will be a separate core.
+- **FiliPlaySphere.Emulation** — core abstractions every console core implements (`IEmulatorCore`: frame stepping, 0xAARRGGBB framebuffer, buttons, battery-RAM persistence)
+- **FiliPlaySphere.Emulation.GameBoy** — Game Boy / Game Boy Color (DMG + CGB) core: full SM83 interpreter, MBC1/2/3/5 mappers, scanline PPU with CGB palettes/VRAM banks, timer, joypad, OAM DMA + CGB HDMA and double-speed mode. Audio is register-stubbed (no synthesis yet), and the core has not yet been validated against hardware test ROMs. Game Boy Advance is different (ARM) hardware and will be a separate core.
 
 **Playing:** hit **Play a ROM…** on Home (or in the Consoles empty state) and pick a `.gb`/`.gbc` file. The player screen runs the core at ~59.7 fps with pixel-perfect scaling, keyboard controls (arrows, `Z` = B, `X` = A, `Enter` = Start, `Space` = Select, `P` = pause, `R` = reset) and an on-screen touch pad for mobile. Battery-backed cartridge saves persist to the app-data folder automatically.
 
@@ -68,7 +68,7 @@ Heroic-style store integration — plus Steam. The **Stores** section manages fo
 | GOG.com (DRM-free) | `gogdl` |
 | Amazon Games | `nile` |
 
-**Real backends are wired in** (`PlayFiliSphere.Stores`). When a backend is detected on your machine, connecting a store imports your actual games:
+**Real backends are wired in** (`FiliPlaySphere.Stores`). When a backend is detected on your machine, connecting a store imports your actual games:
 
 - **Steam** — reads the local client's `libraryfolders.vdf` / `appmanifest_*.acf` / `loginusers.vdf` (installed games, sizes, last played, account) and launches via `steam://rungameid/…`
 - **Epic** — reads legendary's config (account, owned + installed games) and launches via `legendary launch`; sign in once with `legendary auth`
@@ -97,12 +97,12 @@ A complete capability list with real-vs-simulated status lives in **[FUNCTIONALI
 
 ## Demo content
 
-The fictional sample universe (22 games, 6 consoles, collections, achievements…) lives in its own content pack, **PlayFiliSphere.DemoContent**, behind the `ILibraryContentSource` interface. Whether it loads is controlled by `config.json` in the per-user app-data folder (`LoadDemoContent`, default `true`) and can be toggled in **Settings → Developer → Demo content** (takes effect on restart). With it off, the app starts with an empty library and only real content — ROMs you open — remains.
+The fictional sample universe (22 games, 6 consoles, collections, achievements…) lives in its own content pack, **FiliPlaySphere.DemoContent**, behind the `ILibraryContentSource` interface. Whether it loads is controlled by `config.json` in the per-user app-data folder (`LoadDemoContent`, default `true`) and can be toggled in **Settings → Developer → Demo content** (takes effect on restart). With it off, the app starts with an empty library and only real content — ROMs you open — remains.
 
 ## Project structure
 
 ```
-PlayFiliSphere/            Shared UI project — all features live here
+FiliPlaySphere/            Shared UI project — all features live here
   Models/                  Observable domain models + generated placeholder art
   Services/                Interfaces + mocks, composition root, navigation,
                            dialogs, theming, static app-wide commands
@@ -112,14 +112,14 @@ PlayFiliSphere/            Shared UI project — all features live here
                            empty state, stat tile, loading skeletons)
   Styles/                  Palettes, tokens, icons, control styles, motion,
                            shared card templates
-PlayFiliSphere.Domain/             Domain models shared by frontend and content packs
-PlayFiliSphere.DemoContent/        Fictional demo universe (loaded via config.json)
-PlayFiliSphere.Emulation/          Emulator-core abstractions (IEmulatorCore)
-PlayFiliSphere.Emulation.GameBoy/  Game Boy / Game Boy Color core
-PlayFiliSphere.Desktop/    Windows / macOS / Linux bootstrap
-PlayFiliSphere.Browser/    WebAssembly bootstrap
-PlayFiliSphere.Android/    Android bootstrap
-PlayFiliSphere.iOS/        iOS bootstrap
+FiliPlaySphere.Domain/             Domain models shared by frontend and content packs
+FiliPlaySphere.DemoContent/        Fictional demo universe (loaded via config.json)
+FiliPlaySphere.Emulation/          Emulator-core abstractions (IEmulatorCore)
+FiliPlaySphere.Emulation.GameBoy/  Game Boy / Game Boy Color core
+FiliPlaySphere.Desktop/    Windows / macOS / Linux bootstrap
+FiliPlaySphere.Browser/    WebAssembly bootstrap
+FiliPlaySphere.Android/    Android bootstrap
+FiliPlaySphere.iOS/        iOS bootstrap
 ```
 
 ## Architecture in brief

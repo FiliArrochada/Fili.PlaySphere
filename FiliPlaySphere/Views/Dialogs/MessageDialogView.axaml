@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FiliPlaySphere.ViewModels.Dialogs"
+             xmlns:conv="using:FiliPlaySphere.Converters"
+             x:Class="FiliPlaySphere.Views.Dialogs.MessageDialogView"
+             x:DataType="vm:MessageDialogViewModel">
+    <Border Classes="dialog" MaxWidth="440">
+        <StackPanel Spacing="14">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border Width="38" Height="38" CornerRadius="19"
+                        Background="{DynamicResource AccentSoftBrush}">
+                    <PathIcon Classes="sm"
+                              Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}"
+                              Foreground="{DynamicResource AccentBrush}" />
+                </Border>
+                <TextBlock Classes="h2" Text="{Binding Title}" VerticalAlignment="Center"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+            <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" />
+            <Button Classes="primary" HorizontalAlignment="Right" IsDefault="True" IsCancel="True"
+                    Command="{Binding OkCommand}" Content="OK" />
+        </StackPanel>
+    </Border>
+</UserControl>

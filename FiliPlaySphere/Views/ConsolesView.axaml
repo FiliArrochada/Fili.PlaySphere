@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:FiliPlaySphere.ViewModels"
+             xmlns:s="using:FiliPlaySphere.Services"
+             xmlns:conv="using:FiliPlaySphere.Converters"
+             xmlns:ctrl="using:FiliPlaySphere.Controls"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="800"
+             x:Class="FiliPlaySphere.Views.ConsolesView"
+             x:DataType="vm:ConsolesViewModel">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,20" Spacing="16" MaxWidth="1360">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="h1" Text="Consoles" />
+                <TextBlock Classes="muted"
+                           Text="Every platform in your sphere — from coin-op cabinets to disc drives." />
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding Consoles}"
+                          ItemTemplate="{StaticResource ConsoleCardTemplate}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+
+            <ctrl:EmptyStateView IsVisible="{Binding Consoles.Count, Converter={x:Static conv:Conv.IsZero}}"
+                                 IconKey="IconGamepad"
+                                 Title="No consoles yet"
+                                 Message="Demo content is turned off. Play a Game Boy ROM directly, or enable the demo universe in Settings → Developer."
+                                 ActionText="Play a ROM…"
+                                 ActionCommand="{x:Static s:AppCommands.OpenRom}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

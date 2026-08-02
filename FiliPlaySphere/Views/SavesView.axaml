@@ -1,0 +1,156 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:FiliPlaySphere.ViewModels"
+             xmlns:m="using:FiliPlaySphere.Models"
+             xmlns:s="using:FiliPlaySphere.Services"
+             xmlns:ctrl="using:FiliPlaySphere.Controls"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="800"
+             x:Class="FiliPlaySphere.Views.SavesView"
+             x:DataType="vm:SavesViewModel">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,20" Spacing="16" MaxWidth="1100">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="h1" Text="Saves" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Classes="sm" Data="{StaticResource IconCloud}"
+                              Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                    <TextBlock Classes="muted" Text="{Binding SyncSummary}" VerticalAlignment="Center" />
+                    <Border Classes="badge accent" IsVisible="{Binding IsSyncInProgress}"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="Sync in progress…" />
+                    </Border>
+                    <Border Classes="badge danger" IsVisible="{Binding HasConflicts}"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="Conflicts need attention" />
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Empty state -->
+            <ctrl:EmptyStateView IsVisible="{Binding !HasSaves}"
+                                 IconKey="IconSave"
+                                 Title="No saves yet"
+                                 Message="Play something! Manual saves, auto saves and save states will all show up here."
+                                 ActionText="Browse library"
+                                 ActionCommand="{x:Static s:AppCommands.OpenSection}"
+                                 ActionCommandParameter="Library" />
+
+            <!-- Groups -->
+            <ItemsControl ItemsSource="{Binding Groups}" IsVisible="{Binding HasSaves}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="16" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SaveGroup">
+                        <Border Classes="panel" Padding="14">
+                            <StackPanel Spacing="10">
+                                <!-- Group header: game -->
+                                <Button Theme="{StaticResource CardButtonTheme}" Background="Transparent"
+                                        BorderThickness="0" HorizontalAlignment="Stretch"
+                                        Command="{x:Static s:AppCommands.OpenGame}"
+                                        CommandParameter="{Binding Game}"
+                                        AutomationProperties.Name="{Binding Game.Title}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <ctrl:CoverArtView Width="64" Height="42" InitialsFontSize="13"
+                                                           CoverBrush="{Binding Game.CoverBrush}"
+                                                           Initials="{Binding Game.Initials}" />
+                                        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center"
+                                                    Spacing="2">
+                                            <TextBlock Text="{Binding Game.Title}" FontWeight="SemiBold" />
+                                            <TextBlock Classes="caption">
+                                                <Run Text="{Binding Game.ConsoleName}" /><Run Text=" · " /><Run Text="{Binding CountText}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <PathIcon Grid.Column="2" Classes="sm"
+                                                  Data="{StaticResource IconChevronRight}"
+                                                  Foreground="{DynamicResource TextFaintBrush}"
+                                                  VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+
+                                <!-- Save rows -->
+                                <ItemsControl ItemsSource="{Binding Saves}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="m:SaveFile">
+                                            <Border Classes="card" Padding="12">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <Border Width="38" Height="38" CornerRadius="10"
+                                                            Background="{DynamicResource SurfaceHighBrush}"
+                                                            VerticalAlignment="Center">
+                                                        <PathIcon Classes="sm" Data="{StaticResource IconSave}"
+                                                                  Foreground="{DynamicResource AccentBrush}" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" Margin="12,0" Spacing="3"
+                                                                VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
+                                                            <Run Text="{Binding KindText}" /><Run Text=" · " /><Run Text="{Binding SizeText}" /><Run Text=" · " /><Run Text="{Binding ModifiedText}" />
+                                                        </TextBlock>
+                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                            <Border Classes="badge"
+                                                                    IsVisible="{Binding !HasConflict}">
+                                                                <TextBlock Text="{Binding SyncText}" />
+                                                            </Border>
+                                                            <Border Classes="badge danger"
+                                                                    IsVisible="{Binding HasConflict}">
+                                                                <TextBlock Text="Sync conflict" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2"
+                                                                VerticalAlignment="Center">
+                                                        <Button Classes="icon" IsVisible="{Binding HasConflict}"
+                                                                Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).ResolveConflictCommand}"
+                                                                CommandParameter="{Binding}"
+                                                                AutomationProperties.Name="Resolve sync conflict"
+                                                                ToolTip.Tip="Resolve conflict">
+                                                            <PathIcon Classes="sm" Data="{StaticResource IconWarning}"
+                                                                      Foreground="{DynamicResource WarningBrush}" />
+                                                        </Button>
+                                                        <Button Classes="icon"
+                                                                Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).RestoreCommand}"
+                                                                CommandParameter="{Binding}"
+                                                                AutomationProperties.Name="Restore save"
+                                                                ToolTip.Tip="Restore">
+                                                            <PathIcon Classes="sm" Data="{StaticResource IconRetry}" />
+                                                        </Button>
+                                                        <Button Classes="icon"
+                                                                Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).OpenDetailsCommand}"
+                                                                CommandParameter="{Binding}"
+                                                                AutomationProperties.Name="Save details"
+                                                                ToolTip.Tip="Details">
+                                                            <PathIcon Classes="sm" Data="{StaticResource IconInfo}" />
+                                                        </Button>
+                                                        <Button Classes="icon"
+                                                                Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).DeleteCommand}"
+                                                                CommandParameter="{Binding}"
+                                                                AutomationProperties.Name="Delete save"
+                                                                ToolTip.Tip="Delete">
+                                                            <PathIcon Classes="sm" Data="{StaticResource IconTrash}"
+                                                                      Foreground="{DynamicResource DangerBrush}" />
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

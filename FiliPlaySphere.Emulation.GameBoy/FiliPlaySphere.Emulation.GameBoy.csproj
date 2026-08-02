@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>FiliPlaySphere.Emulation.GameBoy</RootNamespace>
+    <Description>Game Boy / Game Boy Color (DMG + CGB) emulator core.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FiliPlaySphere.Emulation\FiliPlaySphere.Emulation.csproj" />
+  </ItemGroup>
+</Project>
