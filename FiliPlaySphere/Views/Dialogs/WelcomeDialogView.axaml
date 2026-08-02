@@ -21,7 +21,7 @@
                                      HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0" />
                         </Panel>
                         <TextBlock FontSize="20" HorizontalAlignment="Center">
-                            <Run Text="PLAYFILI" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /><Run Text="SPHERE" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                            <Run Text="FILIPLAY" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /><Run Text="SPHERE" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
                         </TextBlock>
                     </StackPanel>
                 </Panel>
