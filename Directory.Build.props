@@ -21,6 +21,14 @@
   <!-- ================================ end of shared block ================================ -->
 
   <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Product>FiliPlaySphere</Product>
+    <Company>FiliArroxada</Company>
+    <Authors>FiliArroxada</Authors>
+    <Copyright>Copyright (c) FiliArroxada</Copyright>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <!-- Every project in the repo offers the same three configurations.
          Debug_DataTest is a Debug-equivalent build that runs against an isolated
          set of on-disk data, so exercising test data never disturbs the state of

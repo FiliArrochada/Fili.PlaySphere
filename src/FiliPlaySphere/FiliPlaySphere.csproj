@@ -19,9 +19,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- GOG API client SDK. Lives in its own repo (H:\Workspace\Gog.NET) per the
+    <!-- GOG API client SDK. Lives in its own sibling repo per the
          workspace SDK guideline; referenced by path until GogNet is published to NuGet. -->
-    <ProjectReference Include="..\..\Gog.NET\src\GogNet\GogNet.csproj" />
+    <ProjectReference Include="..\..\..\Gog.NET\src\GogNet\GogNet.csproj" />
   </ItemGroup>
 
   <ItemGroup>

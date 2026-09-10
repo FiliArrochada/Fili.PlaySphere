@@ -3,15 +3,15 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.37502.11
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Android", "FiliPlaySphere.Android\FiliPlaySphere.Android.csproj", "{9480AF37-067C-A081-B867-73663A5290E0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Android", "src\FiliPlaySphere.Android\FiliPlaySphere.Android.csproj", "{9480AF37-067C-A081-B867-73663A5290E0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Browser", "FiliPlaySphere.Browser\FiliPlaySphere.Browser.csproj", "{7CCDB8FB-67EE-7D41-2A21-7D94A99CC8BA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Browser", "src\FiliPlaySphere.Browser\FiliPlaySphere.Browser.csproj", "{7CCDB8FB-67EE-7D41-2A21-7D94A99CC8BA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Desktop", "FiliPlaySphere.Desktop\FiliPlaySphere.Desktop.csproj", "{0D1B3585-A3A9-F199-5299-A4C67DBFD224}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Desktop", "src\FiliPlaySphere.Desktop\FiliPlaySphere.Desktop.csproj", "{0D1B3585-A3A9-F199-5299-A4C67DBFD224}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.iOS", "FiliPlaySphere.iOS\FiliPlaySphere.iOS.csproj", "{BD4316A7-4D45-16D0-6292-C73D0094CC55}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.iOS", "src\FiliPlaySphere.iOS\FiliPlaySphere.iOS.csproj", "{BD4316A7-4D45-16D0-6292-C73D0094CC55}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere", "FiliPlaySphere\FiliPlaySphere.csproj", "{D9690126-5917-F96B-E11A-BC010580DE74}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere", "src\FiliPlaySphere\FiliPlaySphere.csproj", "{D9690126-5917-F96B-E11A-BC010580DE74}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Platforms", "Platforms", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 EndProject
@@ -29,17 +29,17 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Emulation", "Emulation", "{58B129A9-B856-D1D7-C65F-5895D9E0E75A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Emulation", "FiliPlaySphere.Emulation\FiliPlaySphere.Emulation.csproj", "{B6096A22-F052-4D6C-8266-D778A16293A2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Emulation", "src\FiliPlaySphere.Emulation\FiliPlaySphere.Emulation.csproj", "{B6096A22-F052-4D6C-8266-D778A16293A2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Emulation.GameBoy", "FiliPlaySphere.Emulation.GameBoy\FiliPlaySphere.Emulation.GameBoy.csproj", "{083E2A55-56D0-4043-9A21-EDFA8E1160C1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Emulation.GameBoy", "src\FiliPlaySphere.Emulation.GameBoy\FiliPlaySphere.Emulation.GameBoy.csproj", "{083E2A55-56D0-4043-9A21-EDFA8E1160C1}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Libraries", "Libraries", "{F2E35B3E-9711-EDEC-6202-DB40BDEED14A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Domain", "FiliPlaySphere.Domain\FiliPlaySphere.Domain.csproj", "{F311E88D-1E7C-41DA-97A4-509CCEE51D5C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Domain", "src\FiliPlaySphere.Domain\FiliPlaySphere.Domain.csproj", "{F311E88D-1E7C-41DA-97A4-509CCEE51D5C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.DemoContent", "FiliPlaySphere.DemoContent\FiliPlaySphere.DemoContent.csproj", "{297D9807-387A-4452-A8D1-D0ABFCE3BEDB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.DemoContent", "src\FiliPlaySphere.DemoContent\FiliPlaySphere.DemoContent.csproj", "{297D9807-387A-4452-A8D1-D0ABFCE3BEDB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Stores", "FiliPlaySphere.Stores\FiliPlaySphere.Stores.csproj", "{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FiliPlaySphere.Stores", "src\FiliPlaySphere.Stores\FiliPlaySphere.Stores.csproj", "{CEF5F1E6-506C-439F-8F53-5C90F3051A2E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
