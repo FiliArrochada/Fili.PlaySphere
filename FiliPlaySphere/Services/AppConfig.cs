@@ -14,7 +14,11 @@ namespace FiliPlaySphere.Services;
 /// </summary>
 public sealed class AppConfig
 {
-    /// <summary>Load the fictional demo universe (FiliPlaySphere.DemoContent) at startup.</summary>
+    /// <summary>
+    /// Load the fictional demo universe (FiliPlaySphere.DemoContent) at startup.
+    /// Only honoured in Debug_DataTest builds (see <see cref="IsDataTest"/>): Debug
+    /// and Release never load demo content, whatever this says.
+    /// </summary>
     public bool LoadDemoContent { get; set; } = true;
 
     /// <summary>
@@ -22,6 +26,13 @@ public sealed class AppConfig
     /// Off by default: nothing reaches out to a store account unless asked.
     /// </summary>
     public bool AutoSyncStoresOnLaunch { get; set; }
+
+    /// <summary>
+    /// Download store artwork for real store games (public CDN / metadata URLs,
+    /// never an account endpoint), cached under the app-data folder. Artwork that
+    /// already sits in a game folder is used regardless of this flag.
+    /// </summary>
+    public bool DownloadCoverArt { get; set; } = true;
 
     /// <summary>Folders scanned for offline GOG installs.</summary>
     public List<string> GogOfflineFolders { get; set; } = new();
@@ -36,6 +47,27 @@ public sealed class AppConfig
         _ => new List<string>()
     };
 
+    /// <summary>
+    /// Name of the app-data folder holding config.json, battery saves and store
+    /// sessions. The Debug_DataTest configuration uses a separate folder so
+    /// throwaway test data never touches a normal Debug/Release install's state
+    /// (kept in sync with <c>TokenStore</c>, which cannot reference this project).
+    /// </summary>
+    public const string AppDataFolderName =
+#if DATATEST
+        "FiliPlaySphere.DataTest";
+#else
+        "FiliPlaySphere";
+#endif
+
+    /// <summary>True in Debug_DataTest builds: isolated app-data, safe to wipe.</summary>
+    public static bool IsDataTest =>
+#if DATATEST
+        true;
+#else
+        false;
+#endif
+
     public static string ConfigDirectory
     {
         get
@@ -45,11 +77,11 @@ public sealed class AppConfig
                 var appData = Environment.GetFolderPath(
                     Environment.SpecialFolder.ApplicationData,
                     Environment.SpecialFolderOption.Create);
-                return Path.Combine(appData, "FiliPlaySphere");
+                return Path.Combine(appData, AppDataFolderName);
             }
             catch
             {
-                return "FiliPlaySphere";
+                return AppDataFolderName;
             }
         }
     }

@@ -120,6 +120,7 @@ public sealed class GogBackend : IStoreBackend, ISupportsOfflineFolders, ISuppor
                     SizeMb = game.SizeMb > 0 ? game.SizeMb : existing.SizeMb,
                     InstallPath = game.InstallPath,
                     LaunchTarget = game.LaunchTarget,
+                    CoverImageUrl = game.CoverImageUrl ?? existing.CoverImageUrl,
                     IsOffline = game.IsOffline,
                 };
             }

@@ -157,9 +157,13 @@ public sealed class LegendaryBackend : IStoreBackend, ISupportsOfflineFolders, I
                             continue;
 
                         string? developer = null;
-                        if (rootElement.TryGetProperty("metadata", out var meta) &&
-                            meta.TryGetProperty("developer", out var dev))
-                            developer = dev.GetString();
+                        string? coverUrl = null;
+                        if (rootElement.TryGetProperty("metadata", out var meta))
+                        {
+                            if (meta.TryGetProperty("developer", out var dev))
+                                developer = dev.GetString();
+                            coverUrl = PickKeyImage(meta);
+                        }
 
                         installed.TryGetValue(appName, out var install);
                         games.Add(new BackendGame
@@ -170,7 +174,8 @@ public sealed class LegendaryBackend : IStoreBackend, ISupportsOfflineFolders, I
                             SizeMb = install?.SizeMb ?? 0,
                             InstallPath = install?.Path,
                             Developer = developer,
-                            LaunchTarget = appName
+                            LaunchTarget = appName,
+                            CoverImageUrl = coverUrl
                         });
                     }
                     catch
@@ -247,6 +252,36 @@ public sealed class LegendaryBackend : IStoreBackend, ISupportsOfflineFolders, I
         {
             return Task.FromResult(new LaunchResult(false, $"legendary launch failed: {ex.Message}"));
         }
+    }
+
+
+    /// <summary>
+    /// Picks store artwork out of legendary's cached Epic metadata. Heroic reads the
+    /// same keyImages block; the tall box art is the closest match to a cover, with
+    /// the wide box and then anything else as fallbacks.
+    /// </summary>
+    private static string? PickKeyImage(JsonElement metadata)
+    {
+        if (!metadata.TryGetProperty("keyImages", out var images) ||
+            images.ValueKind != JsonValueKind.Array)
+            return null;
+
+        string? Find(string type)
+        {
+            foreach (var image in images.EnumerateArray())
+            {
+                if (image.TryGetProperty("type", out var t) &&
+                    string.Equals(t.GetString(), type, StringComparison.OrdinalIgnoreCase) &&
+                    image.TryGetProperty("url", out var url))
+                    return url.GetString();
+            }
+            return null;
+        }
+
+        return Find("DieselGameBoxTall")
+               ?? Find("DieselStoreFrontTall")
+               ?? Find("DieselGameBox")
+               ?? Find("Thumbnail");
     }
 
     private sealed record InstallInfo(string? Title, double SizeMb, string? Path);

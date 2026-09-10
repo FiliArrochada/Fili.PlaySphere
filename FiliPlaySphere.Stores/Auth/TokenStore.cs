@@ -54,6 +54,18 @@ public sealed class TokenStore
     /// </summary>
     public static TokenStore InMemory() => new(true);
 
+    /// <summary>
+    /// App-data folder name; mirrors <c>AppConfig.AppDataFolderName</c> in the UI
+    /// project (which this library must not reference) so a Debug_DataTest run
+    /// keeps its store sessions apart from a normal Debug/Release install's.
+    /// </summary>
+    private const string AppDataFolderName =
+#if DATATEST
+        "FiliPlaySphere.DataTest";
+#else
+        "FiliPlaySphere";
+#endif
+
     private static string DefaultPath()
     {
         try
@@ -61,7 +73,7 @@ public sealed class TokenStore
             var appData = Environment.GetFolderPath(
                 Environment.SpecialFolder.ApplicationData,
                 Environment.SpecialFolderOption.Create);
-            return Path.Combine(appData, "FiliPlaySphere", "store-sessions.json");
+            return Path.Combine(appData, AppDataFolderName, "store-sessions.json");
         }
         catch
         {

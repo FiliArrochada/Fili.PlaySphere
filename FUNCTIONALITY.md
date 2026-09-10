@@ -4,7 +4,7 @@
 
 **Legend:** ✅ real · 🔶 simulated / mock (interface-first, real backend pluggable) · 🚧 partial
 
-Last updated: 2026-07-30 (store cards: icon actions, single status badge, no truncated labels)
+Last updated: 2026-08-19 (GOG v2 box art through the new GogNet SDK repo)
 
 ---
 
@@ -12,7 +12,7 @@ Last updated: 2026-07-30 (store cards: icon actions, single status badge, no tru
 
 | Functionality | Status | Notes |
 |---|---|---|
-| Responsive shell (sidebar / icon rail / bottom nav + "More" sheet) | ✅ | Width classes: compact <720, medium <1160, wide |
+| Responsive shell (sidebar / icon rail / bottom nav + "More" sheet) | ✅ | Width classes: compact <720, medium <1160, wide. Styles use `:is(UserControl)` and the sidebar width comes from a style, not a local value — both are required for the classes to take effect |
 | Back-stack navigation, cached top-level sections | ✅ | `NavigationService`; section state survives switching |
 | Global search entry (Ctrl+K), Escape to dismiss/back | ✅ | |
 | Downloads indicator with pending badge | ✅ | Counts simulated queue items |
@@ -20,19 +20,31 @@ Last updated: 2026-07-30 (store cards: icon actions, single status badge, no tru
 | Profile | 🔶 | Placeholder dialog, no accounts |
 | Directional (XY / gamepad-style) focus navigation | ✅ | Disabled inside the emulator player |
 | Overlay dialog system (keyboard/touch/mouse dismissable) | ✅ | Confirm, message, collection edit, select games, download options, save details, welcome |
+| Heroic-style grouped sidebar | ✅ | Account block at top, then LIBRARY / STORES / MANAGE groups and pinned footer utilities; rows are shared templates driven by `AppCommands` (no ancestor bindings) |
+| Sidebar store links (one row per storefront), collapsible under a chevron | ✅ | Steam / Epic / GOG / Amazon straight to their store page, status in the tooltip; the list is `StoreService.Stores`, so it follows detection; the chevron on the Stores row folds it away like Heroic’s store submenu |
+| Sidebar community/support menus after the last separator | ✅ | Documentation, Community, Report a problem, Support the project, then Quit — the same set Heroic puts there. Targets live in `AppLinks` and currently point at the reference project (Heroic) until FiliPlaySphere has its own pages; opening is fail-soft (shows the address if no browser) |
+| Sidebar footer: version line + collapse toggle | ✅ | Version click opens the About/what-is-new dialog (Heroic uses the version line for its changelog); Quit only on desktop lifetimes; the line carries the "Data Test" marker in Debug_DataTest builds |
+| Manual sidebar collapse (rail on any width) | ✅ | Toggle in the sidebar footer; independent of the width classes, arrow flips direction |
 
 ## Console library (fictional demo universe)
+
+> These screens only have data in a `Debug_DataTest` build — see [Build configurations](#build-configurations). `Debug`/`Release` start empty.
 
 | Functionality | Status | Notes |
 |---|---|---|
 | Library browsing: grid/list, search, sort | ✅ UI | Data comes from the demo content pack |
+| **Installed store games listed in the library** | ✅ | Library shows an "Installed" section with every installed/local store game (Steam, Epic, GOG, Amazon, folder imports) above the console games, the way Heroic keeps one library; search and the favourites chip apply, console/genre/year filters hide it rather than pretend to match |
+| **Real store artwork on cards** | ✅ | Steam library art from the public CDN by appid, Epic keyImages from legendary metadata, GOG **portrait box art** via the v2 games API using the `GogNet` SDK (`gog:<productId>` token resolved outside the offline backends, v1 tile logo as fallback), plus any artwork already in the install folder. Generated gradient+initials stays as the fallback. Store cards use a portrait cover area, since box art is portrait |
+| Artwork cache + toggle | ✅ | Decoded to 360px, cached under `<app-data>/covers`, 4 concurrent fetches, every failure soft. Settings → Stores → "Download store artwork" (`DownloadCoverArt`, default on); anonymous CDN/metadata requests only, never an account endpoint |
+| GOG API client (`GogNet`) | ✅ | Separate repo `H:\Workspace\Gog.NET` following the workspace Refit-SDK guideline: Refit + STJ, hand-maintained, 11 tests on net10/net8/net48, no auth (public endpoints only). Referenced by path until published to NuGet |
+| Store backends detected at startup | ✅ | `AppServices` kicks off the idempotent, offline-only `DetectBackendsAsync`, so the library lists installed games without visiting Stores first; account libraries stay gated on `AutoSyncStoresOnLaunch` |
 | Filters: console, genre, release period, favourites, installed, recently played | ✅ UI | |
 | Favourites + automatic Favourites/Recently Played collections | ✅ | In-memory |
 | Game details (hero, rating, achievements/saves summaries, screenshots, related, tech info) | ✅ UI | Screenshots are generated placeholder art |
 | Personal star rating | ✅ | In-memory |
 | Play (fictional games) | 🔶 | Explanatory dialog; real play is via ROMs (see Emulation) |
 | Dev-state previews: Loading / Empty / Error / Offline | ✅ | Settings → Developer, rendered on Library screen |
-| Dev launch overrides | ✅ | `PFS_START_SECTION=<nav title>` opens straight to a section, `PFS_SKIP_WELCOME=1` skips the welcome overlay — for UI verification/screenshots |
+| Dev launch overrides | ✅ | `PFS_START_SECTION=<nav title>` opens straight to a section, `PFS_SKIP_WELCOME=1` skips the welcome overlay, `PFS_COLLAPSE_SIDEBAR=1` starts with the sidebar collapsed to its rail — for UI verification/screenshots |
 
 ## Consoles
 
@@ -120,15 +132,24 @@ Last updated: 2026-07-30 (store cards: icon actions, single status badge, no tru
 | Reduced-motion preference (detaches all animations) | ✅ | |
 | Language selector | 🔶 | UI only, no localisation |
 | Emulator core list (real cores + demo cores) | ✅ | |
-| Demo content toggle → `config.json` (`LoadDemoContent`) | ✅ | Applies on restart; app runs empty without it |
+| Demo content toggle → `config.json` (`LoadDemoContent`) | ✅ | Debug_DataTest builds only (hidden in Debug/Release); applies on restart; app runs empty without it |
 | Persisted config file in app-data | ✅ | Trim-safe source-generated JSON, fail-soft on browser |
+
+## Build configurations
+
+| Configuration | Status | Notes |
+|---|---|---|
+| `Debug` / `Release` | ✅ | App-data folder `%AppData%\FiliPlaySphere`; **no demo content** — empty library, real stores/ROMs only |
+| `Debug_DataTest` | ✅ | Debug-equivalent build (DEBUG/TRACE, no optimisation, DevTools) that isolates **all** persisted data in `%AppData%\FiliPlaySphere.DataTest` — config.json, battery saves, store sessions. Also the only configuration that loads the demo universe. Desktop window title gets a "— Data Test" suffix. Own `bin`/`obj` folders, so it never overwrites Debug output |
+| Shared config properties in `Directory.Build.props` | ✅ | Declares `Configurations` for every project and restates the SDK's debug defaults + the `DATATEST` constant (the SDK only applies them to a configuration literally named `Debug`) |
+| Data-test isolation is compile-time | ✅ | `AppConfig.AppDataFolderName` / `AppConfig.IsDataTest` and `TokenStore.AppDataFolderName` switch on `#if DATATEST`; browser head has no persistent filesystem, so isolation is a no-op there |
 
 ## Content packs
 
 | Functionality | Status | Notes |
 |---|---|---|
 | `ILibraryContentSource` interface (games, consoles, collections, achievements, saves, downloads, notifications, store games/accounts) | ✅ | `FiliPlaySphere.Domain` |
-| Demo universe pack (22 console games, 6 consoles, 15 store games, …) | ✅ | `FiliPlaySphere.DemoContent`, config-gated |
+| Demo universe pack (22 console games, 6 consoles, 15 store games, …) | ✅ | `FiliPlaySphere.DemoContent`; loads **only in Debug_DataTest builds**, then config-gated |
 
 ## Platform targets
 

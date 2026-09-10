@@ -206,6 +206,7 @@ public static class OfflineFolderScanner
                 SizeMb = MeasureFolderMb(folder),
                 InstallPath = folder,
                 LaunchTarget = exe,
+                CoverImageUrl = LocalArtwork.Find(folder),
                 IsOffline = true,
             };
         }
@@ -261,6 +262,7 @@ public static class OfflineFolderScanner
                 SizeMb = MeasureFolderMb(gameDir),
                 InstallPath = gameDir,
                 LaunchTarget = exePath,
+                CoverImageUrl = LocalArtwork.Find(gameDir) ?? $"gog:{id}",
             };
         }
         catch

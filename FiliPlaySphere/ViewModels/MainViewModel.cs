@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FiliPlaySphere.Models;
 using FiliPlaySphere.Services;
 
 namespace FiliPlaySphere.ViewModels;
@@ -48,9 +52,20 @@ public partial class MainViewModel : ViewModelBase
             new("Settings", "IconSettings", settings),
         };
 
+        // Sidebar groups, Heroic-style: library destinations, the store list,
+        // then app management. These reuse the NavItem instances from NavItems,
+        // so selection highlighting and badges stay in sync across sidebar,
+        // rail and bottom nav.
+        LibraryNavItems = Pick("Home", "Library", "Consoles", "Collections", "Saves", "Achievements");
+        StoresNavItem = NavItems.First(i => i.Title == "Stores");
+        ManageNavItems = Pick("Downloads", "Settings");
+
         // Compact bottom bar: first four destinations plus a "More" flyout.
         CompactNavItems = NavItems.Take(4).ToList();
         OverflowNavItems = NavItems.Skip(4).ToList();
+
+        IReadOnlyList<NavItem> Pick(params string[] titles) =>
+            titles.Select(t => NavItems.First(i => i.Title == t)).ToList();
 
         if (services.Navigation is INotifyPropertyChanged navigationChanges)
             navigationChanges.PropertyChanged += OnNavigationChanged;
@@ -61,12 +76,43 @@ public partial class MainViewModel : ViewModelBase
             Environment.GetEnvironmentVariable("PFS_START_SECTION") is { Length: > 0 } startSection
                 ? NavItems.FirstOrDefault(i => i.Title == startSection)?.Page ?? home
                 : home);
+        // Dev launch override, like PFS_START_SECTION/PFS_SKIP_WELCOME: start with
+        // the sidebar collapsed to its rail (used for UI verification/screenshots).
+        IsSidebarCollapsed =
+            Environment.GetEnvironmentVariable("PFS_COLLAPSE_SIDEBAR") is { Length: > 0 };
+
         UpdateDownloadBadge();
     }
 
     public IReadOnlyList<NavItem> NavItems { get; }
     public IReadOnlyList<NavItem> CompactNavItems { get; }
     public IReadOnlyList<NavItem> OverflowNavItems { get; }
+
+    /// <summary>Sidebar group: library-side destinations (our extras over Heroic).</summary>
+    public IReadOnlyList<NavItem> LibraryNavItems { get; }
+
+    /// <summary>Sidebar group: app management (download manager, settings).</summary>
+    public IReadOnlyList<NavItem> ManageNavItems { get; }
+
+    /// <summary>The "All stores" destination heading the sidebar's store group.</summary>
+    public NavItem StoresNavItem { get; }
+
+    /// <summary>One sidebar link per store, the way Heroic lists its storefronts.</summary>
+    public ObservableCollection<GameStore> StoreLinks => _services.Stores.Stores;
+
+    /// <summary>
+    /// Manual rail toggle, independent of the width-driven layout classes: the
+    /// sidebar can be collapsed on a wide window and stays collapsed.
+    /// </summary>
+    [ObservableProperty]
+    private bool _isSidebarCollapsed;
+
+    public string VersionText =>
+        AppConfig.IsDataTest ? "FiliPlaySphere 0.1.0 · Data Test" : "FiliPlaySphere 0.1.0";
+
+    /// <summary>Only desktop lifetimes can quit; browser/mobile heads cannot.</summary>
+    public bool CanQuit =>
+        Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime;
 
     public INavigationService Navigation => _services.Navigation;
     public IDownloadService Downloads => _services.Downloads;
@@ -128,6 +174,58 @@ public partial class MainViewModel : ViewModelBase
         var item = NavItems.FirstOrDefault(i => i.Title == title);
         if (item != null)
             SelectSection(item);
+    }
+
+    /// <summary>
+    /// Store submenu expansion, the way Heroic expands its storefront list under
+    /// the Stores entry. In-memory only: it is a view preference, not app state.
+    /// </summary>
+    [ObservableProperty]
+    private bool _isStoreListExpanded = true;
+
+    [RelayCommand]
+    private void ToggleStoreList() => IsStoreListExpanded = !IsStoreListExpanded;
+
+    /// <summary>
+    /// Opens one of the sidebar community/support links in the system browser.
+    /// Fail-soft: with no launcher (or a refusal) the address is shown instead so
+    /// nothing is silently swallowed.
+    /// </summary>
+    [RelayCommand]
+    private async Task OpenLink(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return;
+        try
+        {
+            if (_services.FilePicker.TopLevel?.Launcher is { } launcher &&
+                await launcher.LaunchUriAsync(new Uri(url)))
+                return;
+        }
+        catch
+        {
+            // No browser, sandboxed platform, malformed URI: show the address.
+        }
+        await _services.Dialogs.ShowMessageAsync("Open in your browser", url, "IconGlobe");
+    }
+
+    [RelayCommand]
+    private void ToggleSidebar() => IsSidebarCollapsed = !IsSidebarCollapsed;
+
+    [RelayCommand]
+    private Task ShowAbout() =>
+        _services.Dialogs.ShowMessageAsync(
+            "About FiliPlaySphere",
+            "FiliPlaySphere 0.1.0 — interactive interface prototype. Emulation, " +
+            "downloads, accounts and cloud services are mocked.\n\n" +
+            $"App data: {AppConfig.ConfigDirectory}",
+            "IconInfo");
+
+    [RelayCommand]
+    private void Quit()
+    {
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            desktop.Shutdown();
     }
 
     [RelayCommand]

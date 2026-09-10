@@ -6,6 +6,8 @@ A cross-platform, retro-arcade-inspired **multi-console emulator frontend protot
 
 ## Features
 
+- **One library, like Heroic** — installed games from every store (Steam, Epic, GOG, Amazon, folder imports) listed alongside the console catalogue, each card showing real store artwork fetched from public store CDNs/metadata and cached locally, with generated placeholder art as the fallback
+- **Heroic-style grouped sidebar** — account block, LIBRARY / STORES / MANAGE groups with one row per storefront foldable under a chevron, Documentation / Community / Report a problem / Support / Quit after the last separator, and a version line plus manual collapse-to-rail toggle
 - **Responsive shell** — sidebar on wide displays, icon rail on medium, bottom navigation with a "More" sheet on phones; adapts live to any window size (including browser resizing)
 - **11 screens** — Home dashboard, Library (grid/list, search, filters, sorting), global Search, Game details, Console browser & details, Collections & collection details, Downloads, Saves, Achievements & per-game achievements, Settings
 - **Simulated download manager** — live progress, speeds, ETAs, queue promotion, pause/resume/cancel/retry, Wi-Fi-only placeholder
@@ -19,6 +21,8 @@ A cross-platform, retro-arcade-inspired **multi-console emulator frontend protot
 ## Getting started
 
 Prerequisites: [.NET SDK](https://dotnet.microsoft.com/download) 8+ (net10 SDK required for the browser/mobile heads), plus the `wasm-tools` / `android` / `ios` workloads for those targets.
+
+The desktop/shared projects reference **GogNet** — the GOG API client SDK in the sibling repo `Gog.NET` — by relative path, so keep both repos checked out next to each other until GogNet ships on NuGet.
 
 ```powershell
 # Build everything
@@ -36,6 +40,24 @@ dotnet build FiliPlaySphere.Android
 # iOS (compiles anywhere; deploying requires a Mac)
 dotnet build FiliPlaySphere.iOS
 ```
+
+### Build configurations
+
+Besides `Debug` and `Release` there is **`Debug_DataTest`** — the same debugging experience as `Debug`, but every bit of persisted state lives in a separate app-data folder, so you can throw test data at the app without disturbing your normal install:
+
+```powershell
+dotnet run --project FiliPlaySphere.Desktop -c Debug_DataTest
+```
+
+| | `Debug` / `Release` | `Debug_DataTest` |
+|---|---|---|
+| App-data folder | `%AppData%\FiliPlaySphere` | `%AppData%\FiliPlaySphere.DataTest` |
+| Contents affected | config.json, battery saves, store sessions | same, isolated (safe to delete wholesale) |
+| Demo universe (FiliPlaySphere.DemoContent) | never loaded | loaded (22 games, 6 consoles, mock downloads) |
+| Window title | `FiliPlaySphere` | `FiliPlaySphere — Data Test` |
+| Build output | `bin\Debug` / `bin\Release` | `bin\Debug_DataTest` |
+
+The demo universe is part of what makes this a *data* test: only this configuration loads it, so `Debug` and `Release` show real content only. Because the folder starts out empty, a data-test run begins from stock defaults (demo content on, store auto-sync off) and any toggles you flip there stay there. Isolation is compile-time (`DATATEST`, set in `Directory.Build.props`), so it cannot leak into a Debug or Release build. The browser head has no persistent filesystem, so there is nothing to isolate there.
 
 **Android SDK note:** .NET 10 Android targets API 36. If your Android SDK lacks it, install it with:
 
@@ -97,7 +119,9 @@ A complete capability list with real-vs-simulated status lives in **[FUNCTIONALI
 
 ## Demo content
 
-The fictional sample universe (22 games, 6 consoles, collections, achievements…) lives in its own content pack, **FiliPlaySphere.DemoContent**, behind the `ILibraryContentSource` interface. Whether it loads is controlled by `config.json` in the per-user app-data folder (`LoadDemoContent`, default `true`) and can be toggled in **Settings → Developer → Demo content** (takes effect on restart). With it off, the app starts with an empty library and only real content — ROMs you open — remains.
+The fictional sample universe (22 games, 6 consoles, collections, achievements…) lives in its own content pack, **FiliPlaySphere.DemoContent**, behind the `ILibraryContentSource` interface. It is **test data, and only a `Debug_DataTest` build loads it** — `Debug` and `Release` start with an empty library and show real content only: stores you connect, folders you import, ROMs you open.
+
+Inside a data-test build the `LoadDemoContent` flag in that build’s own `config.json` still applies (default `true`) and can be flipped in **Settings → Developer → Demo content** (takes effect on restart). That toggle is hidden in `Debug`/`Release`, where flipping it would do nothing.
 
 ## Project structure
 

@@ -182,7 +182,10 @@ public sealed class SteamBackend : IStoreBackend
                         InstallPath = installDir == null
                             ? null
                             : Path.Combine(steamapps, "common", installDir),
-                        LaunchTarget = appId
+                        LaunchTarget = appId,
+                        // Public store CDN art, the portrait Steam itself uses.
+                        CoverImageUrl =
+                            $"https://cdn.cloudflare.steamstatic.com/steam/apps/{appId}/library_600x900.jpg"
                     });
                 }
                 catch

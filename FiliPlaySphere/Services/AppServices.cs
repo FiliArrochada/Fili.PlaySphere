@@ -13,7 +13,12 @@ public class AppServices
     public AppServices()
     {
         Config = AppConfig.Load();
-        ILibraryContentSource? content = Config.LoadDemoContent ? new DemoContentSource() : null;
+        // The demo universe is test data: it loads only in Debug_DataTest builds
+        // (where LoadDemoContent can still switch it off). Debug and Release start
+        // empty and show real content only — stores, offline folders and ROMs.
+        ILibraryContentSource? content = AppConfig.IsDataTest && Config.LoadDemoContent
+            ? new DemoContentSource()
+            : null;
 
         Settings = new SettingsService();
         Notifications = new NotificationService(content?.CreateNotifications());
@@ -24,6 +29,15 @@ public class AppServices
         Dialogs = new DialogService();
         Emulation = new EmulationService();
         FilePicker = new FilePickerService();
+
+        // Store artwork resolves in the background; games show generated art until it lands.
+        CoverImages = new CoverImageService(Config);
+        CoverImages.Watch(Stores.Games);
+
+        // Local store detection + import at startup, so the library can list installed
+        // games without visiting Stores first. Idempotent, offline-only: account
+        // libraries are still gated on AppConfig.AutoSyncStoresOnLaunch.
+        _ = Stores.DetectBackendsAsync();
     }
 
     public AppConfig Config { get; }
@@ -36,4 +50,5 @@ public class AppServices
     public IDialogService Dialogs { get; }
     public IEmulationService Emulation { get; }
     public FilePickerService FilePicker { get; }
+    public CoverImageService CoverImages { get; }
 }

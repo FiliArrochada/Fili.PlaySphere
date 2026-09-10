@@ -4,9 +4,50 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:FiliPlaySphere.ViewModels"
              xmlns:ctrl="using:FiliPlaySphere.Controls"
+             xmlns:m="using:FiliPlaySphere.Models"
+             xmlns:s="using:FiliPlaySphere.Services"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="800"
              x:Class="FiliPlaySphere.Views.LibraryView"
              x:DataType="vm:LibraryViewModel">
+
+    <UserControl.Resources>
+        <!-- Installed store game, Heroic-style: real store artwork when we have it,
+             generated placeholder underneath while it loads or when we do not. -->
+        <DataTemplate x:Key="InstalledStoreGameCard" x:DataType="m:StoreGame">
+            <Button Theme="{StaticResource CardButtonTheme}" Width="180" Margin="0,0,14,14"
+                    VerticalAlignment="Top"
+                    Command="{x:Static s:AppCommands.OpenStoreGame}" CommandParameter="{Binding}"
+                    AutomationProperties.Name="{Binding Title}">
+                <StackPanel>
+                    <Panel Height="240" ClipToBounds="True">
+                        <ctrl:CoverArtView CoverBrush="{Binding CoverBrush}"
+                                           Initials="{Binding Initials}"
+                                           CoverImage="{Binding CoverImage}"
+                                           CoverCornerRadius="0" />
+                        <Border Classes="badge success" HorizontalAlignment="Left"
+                                VerticalAlignment="Top" Margin="6,6,0,0">
+                            <TextBlock Text="Installed" />
+                        </Border>
+                        <Button Classes="icon" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                Margin="0,0,6,6" Width="34" Height="34" MinWidth="34" MinHeight="34"
+                                Background="#8C07070F" CornerRadius="17"
+                                Command="{x:Static s:AppCommands.LaunchStoreGame}"
+                                CommandParameter="{Binding}"
+                                AutomationProperties.Name="Play"
+                                ToolTip.Tip="Play">
+                            <PathIcon Classes="sm" Data="{StaticResource IconPlay}" />
+                        </Button>
+                    </Panel>
+                    <StackPanel Margin="10,8,10,10" Spacing="2">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="caption" Text="{Binding StoreName}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
 
     <UserControl.Styles>
         <Style Selector="Button.viewmode">
@@ -136,6 +177,29 @@
                                      ActionText="Clear filters"
                                      ActionCommand="{Binding ClearFiltersCommand}" />
 
+                <StackPanel>
+                    <!-- Installed games from the real stores (Heroic lists these in the library) -->
+                    <StackPanel IsVisible="{Binding HasInstalledStoreGames}" Margin="0,0,0,6">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,10,8">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Classes="h3" Text="Installed" />
+                                <TextBlock Classes="caption" Text="{Binding InstalledStoreCountText}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="ghost" MinHeight="34" Padding="12,6"
+                                    Command="{x:Static s:AppCommands.OpenSection}" CommandParameter="Stores"
+                                    Content="Manage stores" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding InstalledStoreGames}"
+                                      ItemTemplate="{StaticResource InstalledStoreGameCard}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <TextBlock Classes="h3" Text="Console games" Margin="0,14,0,8"
+                                   IsVisible="{Binding ShowContent}" />
+                    </StackPanel>
                 <!-- Grid mode -->
                 <ItemsControl ItemsSource="{Binding VisibleGames}"
                               ItemTemplate="{StaticResource GameCardTemplate}">
@@ -162,6 +226,7 @@
                         </MultiBinding>
                     </ItemsControl.IsVisible>
                 </ItemsControl>
+                </StackPanel>
             </Panel>
         </ScrollViewer>
     </Grid>

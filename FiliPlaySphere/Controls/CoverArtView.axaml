@@ -2,8 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="FiliPlaySphere.Controls.CoverArtView"
              x:Name="Root">
-    <!-- Original placeholder artwork: gradient, initials, and pixel-corner
-         decoration. Never uses external imagery. -->
+    <!-- Placeholder artwork: gradient, initials and pixel-corner decoration, all
+         generated — no imagery ships with the app. Real store artwork (CoverImage,
+         fetched at runtime from the store CDN / metadata) draws over it when known. -->
     <Border CornerRadius="{Binding #Root.CoverCornerRadius}"
             Background="{Binding #Root.CoverBrush}"
             ClipToBounds="True">
@@ -28,11 +29,17 @@
                 <Rectangle Width="5" Height="5" Fill="#33FFFFFF" />
             </StackPanel>
 
+
             <TextBlock Text="{Binding #Root.Initials}"
                        FontSize="{Binding #Root.InitialsFontSize}"
                        FontWeight="Black"
                        Foreground="#D9FFFFFF"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+            <!-- Real store artwork, drawn over the generated placeholder -->
+            <Image Source="{Binding #Root.CoverImage}"
+                   Stretch="UniformToFill"
+                   IsVisible="{Binding #Root.CoverImage, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </Panel>
     </Border>
 </UserControl>

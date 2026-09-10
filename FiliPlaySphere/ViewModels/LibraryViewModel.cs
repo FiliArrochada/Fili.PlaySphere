@@ -38,11 +38,29 @@ public partial class LibraryViewModel : PageViewModel
         _selectedGenre = AllGenres;
         _selectedYear = AllYears;
         _selectedSort = SortOptions[0];
+
+        // Store imports land asynchronously (backend probe, folder scans), so the
+        // library re-reads them whenever that collection changes.
+        services.Stores.Games.CollectionChanged += (_, _) => Rebuild();
     }
 
     public override string Title => "Library";
 
     public ObservableCollection<Game> VisibleGames { get; } = new();
+
+    /// <summary>
+    /// Installed games from the real store backends (Steam/Epic/GOG/Amazon plus
+    /// folder imports), listed in the library the way Heroic does rather than only
+    /// under Stores. Console/ROM games stay in <see cref="VisibleGames"/>.
+    /// </summary>
+    public ObservableCollection<StoreGame> InstalledStoreGames { get; } = new();
+
+    [ObservableProperty]
+    private bool _hasInstalledStoreGames;
+
+    [ObservableProperty]
+    private string _installedStoreCountText = "";
+
     public ObservableCollection<string> ConsoleOptions { get; }
     public ObservableCollection<string> GenreOptions { get; }
     public ObservableCollection<string> YearOptions { get; }
@@ -196,9 +214,46 @@ public partial class LibraryViewModel : PageViewModel
         foreach (var game in games)
             VisibleGames.Add(game);
 
-        IsLibraryEmpty = isLibraryEmpty;
-        IsNoResults = !isLibraryEmpty && VisibleGames.Count == 0;
-        ShowContent = !isLibraryEmpty && VisibleGames.Count > 0;
-        GameCountText = VisibleGames.Count == 1 ? "1 game" : $"{VisibleGames.Count} games";
+        RebuildInstalledStoreGames();
+
+        IsLibraryEmpty = isLibraryEmpty && !HasInstalledStoreGames;
+        IsNoResults = !isLibraryEmpty && VisibleGames.Count == 0 && !HasInstalledStoreGames;
+        ShowContent = VisibleGames.Count > 0 || HasInstalledStoreGames;
+        var total = VisibleGames.Count + InstalledStoreGames.Count;
+        GameCountText = total == 1 ? "1 game" : $"{total} games";
+    }
+
+    /// <summary>
+    /// Installed/local store games, filtered by the same search box and favourites
+    /// chip. Store entries have no console/genre/year, so those filters hide the
+    /// section instead of pretending to match.
+    /// </summary>
+    private void RebuildInstalledStoreGames()
+    {
+        InstalledStoreGames.Clear();
+
+        var scoped = SelectedConsole == AllConsoles &&
+                     SelectedGenre == AllGenres &&
+                     SelectedYear == AllYears &&
+                     !RecentlyPlayedOnly;
+
+        if (scoped && _services.Library.DevState != DevScreenState.Empty)
+        {
+            var games = _services.Stores.Games.Where(g => g.IsInstalled || g.IsLocal);
+
+            if (!string.IsNullOrWhiteSpace(SearchText))
+                games = games.Where(g =>
+                    g.Title.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (FavouritesOnly)
+                games = games.Where(g => g.IsFavourite);
+
+            foreach (var game in games.OrderBy(g => g.Title))
+                InstalledStoreGames.Add(game);
+        }
+
+        HasInstalledStoreGames = InstalledStoreGames.Count > 0;
+        InstalledStoreCountText = InstalledStoreGames.Count == 1
+            ? "1 installed game from your stores"
+            : $"{InstalledStoreGames.Count} installed games from your stores";
     }
 }

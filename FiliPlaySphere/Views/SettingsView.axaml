@@ -184,6 +184,16 @@
                     </Grid>
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Download store artwork" />
+                            <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="520"
+                                       Text="Fetches cover art for installed store games from public store CDNs (no account involved) and caches it in the app-data folder. Artwork already sitting in a game folder is used either way; without it games show generated placeholder art." />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding DownloadCoverArt}"
+                                      OnContent="" OffContent=""
+                                      AutomationProperties.Name="Download store artwork" />
+                    </Grid>
+                    <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Install location" />
                             <TextBlock Classes="caption" Text="{Binding StoreInstallPath}" />
                         </StackPanel>
@@ -249,7 +259,7 @@
                 <StackPanel Spacing="6">
                     <ctrl:SectionHeader Title="Developer"
                                         Subtitle="Preview screen states on the Library screen" />
-                    <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
+                    <Grid Classes="settingRow" ColumnDefinitions="*,Auto" IsVisible="{Binding IsDataTestBuild}">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Demo content" />
                             <TextBlock Classes="caption"

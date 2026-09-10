@@ -523,6 +523,7 @@ public class StoreService : IStoreService
                 BackendGameId = game.Id,
                 InstallPath = game.InstallPath,
                 LaunchTarget = game.LaunchTarget,
+                CoverImageUrl = game.CoverImageUrl,
                 InstallState = game.Installed ? InstallState.Installed : InstallState.NotInstalled,
                 LastPlayed = game.LastPlayed,
             });

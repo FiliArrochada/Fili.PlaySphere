@@ -36,6 +36,21 @@ public partial class StoreGame : ObservableObject
     /// <summary>Backend-specific launch payload (steam appid, legendary app name, exe path…).</summary>
     public string? LaunchTarget { get; init; }
 
+    /// <summary>
+    /// Store artwork for this game (http(s) URL or a local file path), the way
+    /// Heroic uses art_square/art_cover from store metadata. Null for demo and
+    /// folder-imported games, which keep the generated placeholder art.
+    /// </summary>
+    public string? CoverImageUrl { get; init; }
+
+    /// <summary>Resolved artwork, filled in asynchronously by CoverImageService.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCoverImage))]
+    private IImage? _coverImage;
+
+    public bool HasCoverImage => CoverImage != null;
+
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FavouriteLabel))]
     private bool _isFavourite;

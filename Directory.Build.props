@@ -1,0 +1,41 @@
+<Project>
+
+  <!-- =====================================================================================
+       SHARED BLOCK - identical in every repo in this workspace. Source of truth: the
+       "Anatomy of a service repo" recipe in the workspace CLAUDE.md. Copy it verbatim; put
+       this repo's own settings below the separator, in this same file.
+       ===================================================================================== -->
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!-- Binding redirects for projects that carry an app.config or a web.config.
+       GenerateBindingRedirectsOutputType extends the generation to library and test outputs,
+       which are skipped otherwise. -->
+  <PropertyGroup Condition="Exists('$(MSBuildProjectDirectory)/app.config') Or Exists('$(MSBuildProjectDirectory)/web.config')">
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+  </PropertyGroup>
+
+  <!-- ================================ end of shared block ================================ -->
+
+  <PropertyGroup>
+    <!-- Every project in the repo offers the same three configurations.
+         Debug_DataTest is a Debug-equivalent build that runs against an isolated
+         set of on-disk data, so exercising test data never disturbs the state of
+         a normal Debug (or Release) install. -->
+    <Configurations>Debug;Release;Debug_DataTest</Configurations>
+  </PropertyGroup>
+
+  <!-- The .NET SDK only applies its debug defaults to a configuration literally
+       named "Debug", so Debug_DataTest has to restate them, plus the DATATEST
+       constant that redirects the app-data folder (see AppConfig.AppDataFolderName). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug_DataTest'">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>portable</DebugType>
+    <Optimize>false</Optimize>
+    <DefineConstants>$(DefineConstants);DEBUG;TRACE;DATATEST</DefineConstants>
+  </PropertyGroup>
+
+</Project>

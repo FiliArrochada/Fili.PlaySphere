@@ -35,6 +35,7 @@ public partial class SettingsViewModel : PageViewModel
         _selectedDevState = services.Library.DevState.ToString();
         _loadDemoContent = services.Config.LoadDemoContent;
         _autoSyncStores = services.Config.AutoSyncStoresOnLaunch;
+        _downloadCoverArt = services.Config.DownloadCoverArt;
 
         // Real emulator cores first, then the demo universe's fictional cores.
         Cores = new ObservableCollection<CoreInfo>(
@@ -122,6 +123,14 @@ public partial class SettingsViewModel : PageViewModel
         _services.Config.Save();
     }
 
+    [ObservableProperty] private bool _downloadCoverArt;
+
+    partial void OnDownloadCoverArtChanged(bool value)
+    {
+        _services.Config.DownloadCoverArt = value;
+        _services.Config.Save();
+    }
+
     public string StoreInstallPath => "~/Games/FiliPlaySphere/<store>/<game>";
 
     [RelayCommand]
@@ -146,6 +155,12 @@ public partial class SettingsViewModel : PageViewModel
         _services.Settings.ShowHiddenAchievementHints = value;
 
     // ---- Content packs ----
+    /// <summary>
+    /// The demo universe only loads in Debug_DataTest builds, so the toggle below
+    /// is hidden in Debug/Release where flipping it would do nothing.
+    /// </summary>
+    public bool IsDataTestBuild => AppConfig.IsDataTest;
+
     [ObservableProperty] private bool _loadDemoContent;
 
     partial void OnLoadDemoContentChanged(bool value)

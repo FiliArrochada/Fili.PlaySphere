@@ -19,12 +19,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- GOG API client SDK. Lives in its own repo (H:\Workspace\Gog.NET) per the
+         workspace SDK guideline; referenced by path until GogNet is published to NuGet. -->
+    <ProjectReference Include="..\..\Gog.NET\src\GogNet\GogNet.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
-      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
-      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug' and '$(Configuration)' != 'Debug_DataTest'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug' and '$(Configuration)' != 'Debug_DataTest'">All</PrivateAssets>
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>

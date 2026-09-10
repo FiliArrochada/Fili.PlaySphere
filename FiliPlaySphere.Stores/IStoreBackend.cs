@@ -52,6 +52,13 @@ public sealed record BackendGame
     /// <summary>Backend-specific launch payload (exe path, app name, …).</summary>
     public string? LaunchTarget { get; init; }
 
+    /// <summary>
+    /// Store artwork URL (or local file path) for this game, when the backend
+    /// knows one: Steam library art from the CDN, Epic keyImages from
+    /// legendary metadata, or an image sitting in the install folder.
+    /// </summary>
+    public string? CoverImageUrl { get; init; }
+
     /// <summary>True when the entry came from a plain folder import rather than the store.</summary>
     public bool IsOffline { get; init; }
 }
