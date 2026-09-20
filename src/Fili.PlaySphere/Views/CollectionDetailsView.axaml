@@ -1,0 +1,101 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Fili.PlaySphere.ViewModels"
+             xmlns:m="using:Fili.PlaySphere.Models"
+             xmlns:s="using:Fili.PlaySphere.Services"
+             xmlns:conv="using:Fili.PlaySphere.Converters"
+             xmlns:ctrl="using:Fili.PlaySphere.Controls"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="800"
+             x:Class="Fili.PlaySphere.Views.CollectionDetailsView"
+             x:DataType="vm:CollectionDetailsViewModel">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,20" Spacing="18" MaxWidth="1100">
+
+            <!-- ===== Header ===== -->
+            <Border Classes="panel" Padding="20">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Data="{StaticResource IconStack}"
+                                          Foreground="{DynamicResource Accent3Brush}" />
+                                <TextBlock Classes="h1" Text="{Binding Collection.Name}"
+                                           TextWrapping="Wrap" />
+                                <Border Classes="badge" VerticalAlignment="Center"
+                                        IsVisible="{Binding Collection.IsBuiltIn}">
+                                    <TextBlock Text="Built-in" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Classes="muted" TextWrapping="Wrap"
+                                       Text="{Binding Collection.Description}" />
+                            <TextBlock Classes="caption">
+                                <Run Text="{Binding CountText}" /><Run Text=" · " /><Run Text="{Binding Collection.LastUpdatedText}" />
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                                    VerticalAlignment="Top" IsVisible="{Binding IsEditable}">
+                            <Button Classes="ghost" Command="{Binding EditMetadataCommand}"
+                                    AutomationProperties.Name="Edit collection details">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Classes="sm" Data="{StaticResource IconEdit}" />
+                                    <TextBlock Text="Edit" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="primary" Command="{Binding AddGamesCommand}"
+                                    AutomationProperties.Name="Add games to collection">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Classes="sm" Data="{StaticResource IconPlus}"
+                                              Foreground="{DynamicResource OnAccentBrush}" />
+                                    <TextBlock Text="Add games" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Sort ===== -->
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="caption" Text="{Binding CountText}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" MinWidth="160"
+                          ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
+                          AutomationProperties.Name="Sort collection" />
+            </Grid>
+
+            <!-- ===== Games ===== -->
+            <ItemsControl ItemsSource="{Binding Games}" IsVisible="{Binding !IsEmpty}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="m:Game">
+                        <Border Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <ContentControl Content="{Binding}"
+                                                ContentTemplate="{StaticResource GameRowTemplate}" />
+                                <Button Grid.Column="1" Classes="icon" Margin="8,0,0,8"
+                                        VerticalAlignment="Center"
+                                        IsVisible="{Binding $parent[UserControl].((vm:CollectionDetailsViewModel)DataContext).IsEditable}"
+                                        Command="{Binding $parent[UserControl].((vm:CollectionDetailsViewModel)DataContext).RemoveGameCommand}"
+                                        CommandParameter="{Binding}"
+                                        AutomationProperties.Name="Remove from collection"
+                                        ToolTip.Tip="Remove from collection">
+                                    <PathIcon Classes="sm" Data="{StaticResource IconClose}"
+                                              Foreground="{DynamicResource DangerBrush}" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- ===== Empty ===== -->
+            <ctrl:EmptyStateView IsVisible="{Binding IsEmpty}"
+                                 IconKey="IconStack"
+                                 Title="This collection is empty"
+                                 Message="Add games to start building this shelf."
+                                 ActionText="Add games"
+                                 ActionCommand="{Binding AddGamesCommand}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

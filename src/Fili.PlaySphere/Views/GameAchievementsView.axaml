@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Fili.PlaySphere.ViewModels"
+             xmlns:s="using:Fili.PlaySphere.Services"
+             xmlns:ctrl="using:Fili.PlaySphere.Controls"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="800"
+             x:Class="Fili.PlaySphere.Views.GameAchievementsView"
+             x:DataType="vm:GameAchievementsViewModel">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,20" Spacing="16" MaxWidth="900">
+
+            <!-- ===== Game summary ===== -->
+            <Border Classes="panel" Padding="16">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <ctrl:CoverArtView Width="96" Height="64" InitialsFontSize="18"
+                                       CoverBrush="{Binding Game.CoverBrush}"
+                                       Initials="{Binding Game.Initials}" />
+                    <StackPanel Grid.Column="1" Margin="14,0" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock Classes="h2" Text="{Binding Game.Title}" TextWrapping="Wrap" />
+                        <TextBlock Classes="caption">
+                            <Run Text="{Binding Game.ConsoleName}" /><Run Text=" · " /><Run Text="{Binding SummaryText}" />
+                        </TextBlock>
+                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="ghost" VerticalAlignment="Center"
+                            Command="{x:Static s:AppCommands.OpenGame}" CommandParameter="{Binding Game}"
+                            AutomationProperties.Name="Open game details">
+                        <TextBlock Text="Game details" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- ===== Filters ===== -->
+            <WrapPanel>
+                <ToggleButton Classes="chip" Margin="0,0,8,8" Content="All"
+                              IsChecked="{Binding IsAllFilter, Mode=OneWay}"
+                              Command="{Binding SetFilterCommand}" CommandParameter="All" />
+                <ToggleButton Classes="chip" Margin="0,0,8,8" Content="Unlocked"
+                              IsChecked="{Binding IsUnlockedFilter, Mode=OneWay}"
+                              Command="{Binding SetFilterCommand}" CommandParameter="Unlocked" />
+                <ToggleButton Classes="chip" Margin="0,0,8,8" Content="Locked"
+                              IsChecked="{Binding IsLockedFilter, Mode=OneWay}"
+                              Command="{Binding SetFilterCommand}" CommandParameter="Locked" />
+                <ToggleButton Classes="chip" Margin="0,0,8,8" Content="Hidden"
+                              IsChecked="{Binding IsHiddenFilter, Mode=OneWay}"
+                              Command="{Binding SetFilterCommand}" CommandParameter="Hidden" />
+            </WrapPanel>
+
+            <!-- ===== Cards ===== -->
+            <ItemsControl ItemsSource="{Binding Achievements}"
+                          ItemTemplate="{StaticResource AchievementCardTemplate}" />
+
+            <ctrl:EmptyStateView IsVisible="{Binding !HasAchievements}"
+                                 IconKey="IconTrophy"
+                                 Title="No achievements"
+                                 Message="This game doesn't have achievements yet. Play it anyway — glory is optional." />
+
+            <ctrl:EmptyStateView IsVisible="{Binding HasNoFilterResults}"
+                                 IconKey="IconTrophy"
+                                 Title="Nothing in this filter"
+                                 Message="Try another filter to see the rest." />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

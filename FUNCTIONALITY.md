@@ -1,4 +1,4 @@
-# FiliPlaySphere — Functionality Registry
+# Fili.PlaySphere — Functionality Registry
 
 > **Keep this file current.** Whenever functionality is **added, removed or changed**, update this registry in the same change. It is the single source of truth for what the app can do and how real each capability is.
 
@@ -22,7 +22,7 @@ Last updated: 2026-08-19 (GOG v2 box art through the new GogNet SDK repo)
 | Overlay dialog system (keyboard/touch/mouse dismissable) | ✅ | Confirm, message, collection edit, select games, download options, save details, welcome |
 | Heroic-style grouped sidebar | ✅ | Account block at top, then LIBRARY / STORES / MANAGE groups and pinned footer utilities; rows are shared templates driven by `AppCommands` (no ancestor bindings) |
 | Sidebar store links (one row per storefront), collapsible under a chevron | ✅ | Steam / Epic / GOG / Amazon straight to their store page, status in the tooltip; the list is `StoreService.Stores`, so it follows detection; the chevron on the Stores row folds it away like Heroic’s store submenu |
-| Sidebar community/support menus after the last separator | ✅ | Documentation, Community, Report a problem, Support the project, then Quit — the same set Heroic puts there. Targets live in `AppLinks` and currently point at the reference project (Heroic) until FiliPlaySphere has its own pages; opening is fail-soft (shows the address if no browser) |
+| Sidebar community/support menus after the last separator | ✅ | Documentation, Community, Report a problem, Support the project, then Quit — the same set Heroic puts there. Targets live in `AppLinks` and currently point at the reference project (Heroic) until Fili.PlaySphere has its own pages; opening is fail-soft (shows the address if no browser) |
 | Sidebar footer: version line + collapse toggle | ✅ | Version click opens the About/what-is-new dialog (Heroic uses the version line for its changelog); Quit only on desktop lifetimes; the line carries the "Data Test" marker in Debug_DataTest builds |
 | Manual sidebar collapse (rail on any width) | ✅ | Toggle in the sidebar footer; independent of the width classes, arrow flips direction |
 
@@ -36,7 +36,7 @@ Last updated: 2026-08-19 (GOG v2 box art through the new GogNet SDK repo)
 | **Installed store games listed in the library** | ✅ | Library shows an "Installed" section with every installed/local store game (Steam, Epic, GOG, Amazon, folder imports) above the console games, the way Heroic keeps one library; search and the favourites chip apply, console/genre/year filters hide it rather than pretend to match |
 | **Real store artwork on cards** | ✅ | Steam library art from the public CDN by appid, Epic keyImages from legendary metadata, GOG **portrait box art** via the v2 games API using the `GogNet` SDK (`gog:<productId>` token resolved outside the offline backends, v1 tile logo as fallback), plus any artwork already in the install folder. Generated gradient+initials stays as the fallback. Store cards use a portrait cover area, since box art is portrait |
 | Artwork cache + toggle | ✅ | Decoded to 360px, cached under `<app-data>/covers`, 4 concurrent fetches, every failure soft. Settings → Stores → "Download store artwork" (`DownloadCoverArt`, default on); anonymous CDN/metadata requests only, never an account endpoint |
-| GOG API client (`GogNet`) | ✅ | Separate repo `H:\Workspace\Gog.NET` following the workspace Refit-SDK guideline: Refit + STJ, hand-maintained, 11 tests on net10/net8/net48, no auth (public endpoints only). Referenced by path until published to NuGet |
+| GOG API client (`GogNet`) | ✅ | Separate sibling repo `Gog.NET/` following the workspace Refit-SDK guideline: Refit + STJ, hand-maintained, 11 tests on net10/net8/net48, no auth (public endpoints only). Referenced by path until published to NuGet |
 | Store backends detected at startup | ✅ | `AppServices` kicks off the idempotent, offline-only `DetectBackendsAsync`, so the library lists installed games without visiting Stores first; account libraries stay gated on `AutoSyncStoresOnLaunch` |
 | Filters: console, genre, release period, favourites, installed, recently played | ✅ UI | |
 | Favourites + automatic Favourites/Recently Played collections | ✅ | In-memory |
@@ -58,7 +58,7 @@ Last updated: 2026-08-19 (GOG v2 box art through the new GogNet SDK repo)
 | Functionality | Status | Notes |
 |---|---|---|
 | Store integrations: Steam, Epic Games Store, GOG, Amazon Games | ✅/🔶 | Real backends when detected; simulated fallback otherwise |
-| Backend detection (probed on Stores screen; status shown per store) | ✅ | `FiliPlaySphere.Stores` project |
+| Backend detection (probed on Stores screen; status shown per store) | ✅ | `Fili.PlaySphere.Stores` project |
 | **Steam: local client integration** | ✅ | Parses libraryfolders.vdf / appmanifest_*.acf / loginusers.vdf (own VDF parser); installed games, sizes, last-played, account |
 | **Steam: launching** | ✅ | `steam://rungameid/<appid>` protocol |
 | Steam: full (not-installed) library listing | ❌ planned | Needs Steam Web API key |
@@ -96,7 +96,7 @@ Last updated: 2026-08-19 (GOG v2 box art through the new GogNet SDK repo)
 
 | Functionality | Status | Notes |
 |---|---|---|
-| Core abstraction (`IEmulatorCore`): frames, framebuffer, input, battery RAM | ✅ | `FiliPlaySphere.Emulation` |
+| Core abstraction (`IEmulatorCore`): frames, framebuffer, input, battery RAM | ✅ | `Fili.PlaySphere.Emulation` |
 | Game Boy / Game Boy Color core (SM83, MBC1/2/3/5, scanline PPU, timer, joypad, HDMA, double speed) | ✅ | Not yet validated against hardware test ROMs |
 | Game Boy APU (sound) | 🚧 | Registers stubbed, no synthesis |
 | MBC3 real-time clock | 🚧 | Stubbed (reads zero) |
@@ -148,8 +148,8 @@ Last updated: 2026-08-19 (GOG v2 box art through the new GogNet SDK repo)
 
 | Functionality | Status | Notes |
 |---|---|---|
-| `ILibraryContentSource` interface (games, consoles, collections, achievements, saves, downloads, notifications, store games/accounts) | ✅ | `FiliPlaySphere.Domain` |
-| Demo universe pack (22 console games, 6 consoles, 15 store games, …) | ✅ | `FiliPlaySphere.DemoContent`; loads **only in Debug_DataTest builds**, then config-gated |
+| `ILibraryContentSource` interface (games, consoles, collections, achievements, saves, downloads, notifications, store games/accounts) | ✅ | `Fili.PlaySphere.Domain` |
+| Demo universe pack (22 console games, 6 consoles, 15 store games, …) | ✅ | `Fili.PlaySphere.DemoContent`; loads **only in Debug_DataTest builds**, then config-gated |
 
 ## Platform targets
 

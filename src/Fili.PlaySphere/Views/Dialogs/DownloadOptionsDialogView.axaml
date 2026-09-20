@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Fili.PlaySphere.ViewModels.Dialogs"
+             xmlns:ctrl="using:Fili.PlaySphere.Controls"
+             x:Class="Fili.PlaySphere.Views.Dialogs.DownloadOptionsDialogView"
+             x:DataType="vm:DownloadOptionsDialogViewModel">
+    <Border Classes="dialog" Width="440" MaxWidth="440">
+        <StackPanel Spacing="14">
+            <TextBlock Classes="h2" Text="Download options" />
+
+            <Grid ColumnDefinitions="Auto,*">
+                <ctrl:CoverArtView Width="76" Height="50" InitialsFontSize="14"
+                                   CoverBrush="{Binding Game.CoverBrush}"
+                                   Initials="{Binding Game.Initials}" />
+                <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Game.Title}" FontWeight="SemiBold" />
+                    <TextBlock Classes="caption">
+                        <Run Text="{Binding Game.ConsoleName}" /><Run Text=" · " /><Run Text="{Binding Game.SizeText}" />
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto" MinHeight="40">
+                <TextBlock Text="Region" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" MinWidth="130"
+                          ItemsSource="{Binding Regions}" SelectedItem="{Binding SelectedRegion}"
+                          AutomationProperties.Name="Download region" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" MinHeight="40">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Wi-Fi only" />
+                    <TextBlock Classes="caption" Text="Wait for an unmetered connection." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding WifiOnly}"
+                              OnContent="" OffContent=""
+                              AutomationProperties.Name="Wi-Fi only" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" MinHeight="40">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Install when finished" />
+                    <TextBlock Classes="caption" Text="Unpack and add to your library automatically." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoInstall}"
+                              OnContent="" OffContent=""
+                              AutomationProperties.Name="Install when finished" />
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Classes="ghost" Command="{Binding CancelCommand}" IsCancel="True"
+                        Content="Cancel" />
+                <Button Classes="primary" Command="{Binding StartDownloadCommand}" IsDefault="True">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Classes="sm" Data="{StaticResource IconDownload}"
+                                  Foreground="{DynamicResource OnAccentBrush}" />
+                        <TextBlock Text="Start download" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

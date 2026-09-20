@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Fili.PlaySphere.Domain\Fili.PlaySphere.Domain.csproj" />
+    <ProjectReference Include="..\Fili.PlaySphere.DemoContent\Fili.PlaySphere.DemoContent.csproj" />
+    <ProjectReference Include="..\Fili.PlaySphere.Stores\Fili.PlaySphere.Stores.csproj" />
+    <ProjectReference Include="..\Fili.PlaySphere.Emulation\Fili.PlaySphere.Emulation.csproj" />
+    <ProjectReference Include="..\Fili.PlaySphere.Emulation.GameBoy\Fili.PlaySphere.Emulation.GameBoy.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- GOG API client SDK. Lives in its own sibling repo per the
+         workspace SDK guideline; referenced by path until GogNet is published to NuGet. -->
+    <ProjectReference Include="..\..\..\Gog.NET\src\GogNet\GogNet.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug' and '$(Configuration)' != 'Debug_DataTest'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug' and '$(Configuration)' != 'Debug_DataTest'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+</Project>

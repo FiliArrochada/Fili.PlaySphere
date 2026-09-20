@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Fili.PlaySphere.Emulation</RootNamespace>
+    <Description>Emulator-core abstractions shared by all Fili.PlaySphere console cores.</Description>
+  </PropertyGroup>
+</Project>

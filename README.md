@@ -1,4 +1,4 @@
-# FiliPlaySphere
+# Fili.PlaySphere
 
 A cross-platform, retro-arcade-inspired **multi-console emulator frontend prototype** built with [Avalonia UI 12](https://avaloniaui.net/). Browse, organise, download and launch games from a fictional universe of consoles — arcade cabinets to disc-based machines — in one unified interface.
 
@@ -26,19 +26,19 @@ The desktop/shared projects reference **GogNet** — the GOG API client SDK in t
 
 ```powershell
 # Build everything
-dotnet build FiliPlaySphere.sln
+dotnet build Fili.PlaySphere.sln
 
 # Desktop (Windows, macOS, Linux) — the usual dev loop
-dotnet run --project FiliPlaySphere.Desktop
+dotnet run --project Fili.PlaySphere.Desktop
 
 # Browser (WebAssembly) — serves on https://localhost:7169
-dotnet run --project FiliPlaySphere.Browser
+dotnet run --project Fili.PlaySphere.Browser
 
 # Android (requires the API 36 platform; see note below)
-dotnet build FiliPlaySphere.Android
+dotnet build Fili.PlaySphere.Android
 
 # iOS (compiles anywhere; deploying requires a Mac)
-dotnet build FiliPlaySphere.iOS
+dotnet build Fili.PlaySphere.iOS
 ```
 
 ### Build configurations
@@ -46,14 +46,14 @@ dotnet build FiliPlaySphere.iOS
 Besides `Debug` and `Release` there is **`Debug_DataTest`** — the same debugging experience as `Debug`, but every bit of persisted state lives in a separate app-data folder, so you can throw test data at the app without disturbing your normal install:
 
 ```powershell
-dotnet run --project FiliPlaySphere.Desktop -c Debug_DataTest
+dotnet run --project Fili.PlaySphere.Desktop -c Debug_DataTest
 ```
 
 | | `Debug` / `Release` | `Debug_DataTest` |
 |---|---|---|
 | App-data folder | `%AppData%\FiliPlaySphere` | `%AppData%\FiliPlaySphere.DataTest` |
 | Contents affected | config.json, battery saves, store sessions | same, isolated (safe to delete wholesale) |
-| Demo universe (FiliPlaySphere.DemoContent) | never loaded | loaded (22 games, 6 consoles, mock downloads) |
+| Demo universe (Fili.PlaySphere.DemoContent) | never loaded | loaded (22 games, 6 consoles, mock downloads) |
 | Window title | `FiliPlaySphere` | `FiliPlaySphere — Data Test` |
 | Build output | `bin\Debug` / `bin\Release` | `bin\Debug_DataTest` |
 
@@ -62,7 +62,7 @@ The demo universe is part of what makes this a *data* test: only this configurat
 **Android SDK note:** .NET 10 Android targets API 36. If your Android SDK lacks it, install it with:
 
 ```powershell
-dotnet build FiliPlaySphere.Android -t:InstallAndroidDependencies -f net10.0-android `
+dotnet build Fili.PlaySphere.Android -t:InstallAndroidDependencies -f net10.0-android `
   "-p:AndroidSdkDirectory=$env:LOCALAPPDATA\Android\Sdk" -p:AcceptAndroidSDKLicenses=true
 ```
 
@@ -74,8 +74,8 @@ The Android project automatically prefers `%LOCALAPPDATA%\Android\Sdk` when the 
 
 Real emulation is arriving core by core, starting with the Game Boy family:
 
-- **FiliPlaySphere.Emulation** — core abstractions every console core implements (`IEmulatorCore`: frame stepping, 0xAARRGGBB framebuffer, buttons, battery-RAM persistence)
-- **FiliPlaySphere.Emulation.GameBoy** — Game Boy / Game Boy Color (DMG + CGB) core: full SM83 interpreter, MBC1/2/3/5 mappers, scanline PPU with CGB palettes/VRAM banks, timer, joypad, OAM DMA + CGB HDMA and double-speed mode. Audio is register-stubbed (no synthesis yet), and the core has not yet been validated against hardware test ROMs. Game Boy Advance is different (ARM) hardware and will be a separate core.
+- **Fili.PlaySphere.Emulation** — core abstractions every console core implements (`IEmulatorCore`: frame stepping, 0xAARRGGBB framebuffer, buttons, battery-RAM persistence)
+- **Fili.PlaySphere.Emulation.GameBoy** — Game Boy / Game Boy Color (DMG + CGB) core: full SM83 interpreter, MBC1/2/3/5 mappers, scanline PPU with CGB palettes/VRAM banks, timer, joypad, OAM DMA + CGB HDMA and double-speed mode. Audio is register-stubbed (no synthesis yet), and the core has not yet been validated against hardware test ROMs. Game Boy Advance is different (ARM) hardware and will be a separate core.
 
 **Playing:** hit **Play a ROM…** on Home (or in the Consoles empty state) and pick a `.gb`/`.gbc` file. The player screen runs the core at ~59.7 fps with pixel-perfect scaling, keyboard controls (arrows, `Z` = B, `X` = A, `Enter` = Start, `Space` = Select, `P` = pause, `R` = reset) and an on-screen touch pad for mobile. Battery-backed cartridge saves persist to the app-data folder automatically.
 
@@ -90,7 +90,7 @@ Heroic-style store integration — plus Steam. The **Stores** section manages fo
 | GOG.com (DRM-free) | `gogdl` |
 | Amazon Games | `nile` |
 
-**Real backends are wired in** (`FiliPlaySphere.Stores`). When a backend is detected on your machine, connecting a store imports your actual games:
+**Real backends are wired in** (`Fili.PlaySphere.Stores`). When a backend is detected on your machine, connecting a store imports your actual games:
 
 - **Steam** — reads the local client's `libraryfolders.vdf` / `appmanifest_*.acf` / `loginusers.vdf` (installed games, sizes, last played, account) and launches via `steam://rungameid/…`
 - **Epic** — reads legendary's config (account, owned + installed games) and launches via `legendary launch`; sign in once with `legendary auth`
@@ -119,14 +119,14 @@ A complete capability list with real-vs-simulated status lives in **[FUNCTIONALI
 
 ## Demo content
 
-The fictional sample universe (22 games, 6 consoles, collections, achievements…) lives in its own content pack, **FiliPlaySphere.DemoContent**, behind the `ILibraryContentSource` interface. It is **test data, and only a `Debug_DataTest` build loads it** — `Debug` and `Release` start with an empty library and show real content only: stores you connect, folders you import, ROMs you open.
+The fictional sample universe (22 games, 6 consoles, collections, achievements…) lives in its own content pack, **Fili.PlaySphere.DemoContent**, behind the `ILibraryContentSource` interface. It is **test data, and only a `Debug_DataTest` build loads it** — `Debug` and `Release` start with an empty library and show real content only: stores you connect, folders you import, ROMs you open.
 
 Inside a data-test build the `LoadDemoContent` flag in that build’s own `config.json` still applies (default `true`) and can be flipped in **Settings → Developer → Demo content** (takes effect on restart). That toggle is hidden in `Debug`/`Release`, where flipping it would do nothing.
 
 ## Project structure
 
 ```
-FiliPlaySphere/            Shared UI project — all features live here
+Fili.PlaySphere/            Shared UI project — all features live here
   Models/                  Observable domain models + generated placeholder art
   Services/                Interfaces + mocks, composition root, navigation,
                            dialogs, theming, static app-wide commands
@@ -136,14 +136,14 @@ FiliPlaySphere/            Shared UI project — all features live here
                            empty state, stat tile, loading skeletons)
   Styles/                  Palettes, tokens, icons, control styles, motion,
                            shared card templates
-FiliPlaySphere.Domain/             Domain models shared by frontend and content packs
-FiliPlaySphere.DemoContent/        Fictional demo universe (loaded via config.json)
-FiliPlaySphere.Emulation/          Emulator-core abstractions (IEmulatorCore)
-FiliPlaySphere.Emulation.GameBoy/  Game Boy / Game Boy Color core
-FiliPlaySphere.Desktop/    Windows / macOS / Linux bootstrap
-FiliPlaySphere.Browser/    WebAssembly bootstrap
-FiliPlaySphere.Android/    Android bootstrap
-FiliPlaySphere.iOS/        iOS bootstrap
+Fili.PlaySphere.Domain/             Domain models shared by frontend and content packs
+Fili.PlaySphere.DemoContent/        Fictional demo universe (loaded via config.json)
+Fili.PlaySphere.Emulation/          Emulator-core abstractions (IEmulatorCore)
+Fili.PlaySphere.Emulation.GameBoy/  Game Boy / Game Boy Color core
+Fili.PlaySphere.Desktop/    Windows / macOS / Linux bootstrap
+Fili.PlaySphere.Browser/    WebAssembly bootstrap
+Fili.PlaySphere.Android/    Android bootstrap
+Fili.PlaySphere.iOS/        iOS bootstrap
 ```
 
 ## Architecture in brief

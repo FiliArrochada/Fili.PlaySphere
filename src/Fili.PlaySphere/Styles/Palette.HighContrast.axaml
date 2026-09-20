@@ -1,0 +1,51 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Fili.PlaySphere — High-contrast palette (same keys as Palette.Dark). -->
+
+    <SolidColorBrush x:Key="AppBgBrush" Color="#000000" />
+    <SolidColorBrush x:Key="AppBgDeepBrush" Color="#000000" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#0A0A0A" />
+    <SolidColorBrush x:Key="SurfaceHighBrush" Color="#141414" />
+    <SolidColorBrush x:Key="CardBrush" Color="#0D0D0D" />
+    <SolidColorBrush x:Key="CardHoverBrush" Color="#1F1F1F" />
+    <SolidColorBrush x:Key="SubtleBorderBrush" Color="#9C9CA8" />
+    <SolidColorBrush x:Key="HairlineBrush" Color="#5A5A66" />
+
+    <SolidColorBrush x:Key="AccentBrush" Color="#FFD400" />
+    <SolidColorBrush x:Key="AccentDimBrush" Color="#B29500" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#33FFD400" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#000000" />
+    <SolidColorBrush x:Key="Accent2Brush" Color="#FF9DDB" />
+    <SolidColorBrush x:Key="Accent2SoftBrush" Color="#33FF9DDB" />
+    <SolidColorBrush x:Key="Accent3Brush" Color="#C8B4FF" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFE066" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF9AA8" />
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#33FF9AA8" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#9CFFC0" />
+    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#339CFFC0" />
+
+    <SolidColorBrush x:Key="TextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#E8E8EE" />
+    <SolidColorBrush x:Key="TextFaintBrush" Color="#CFCFDA" />
+    <SolidColorBrush x:Key="FocusBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ScrimBrush" Color="#E6000000" />
+    <SolidColorBrush x:Key="NavBgBrush" Color="#000000" />
+    <SolidColorBrush x:Key="SkeletonBrush" Color="#2A2A2A" />
+
+    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#FFD400" Offset="0" />
+        <GradientStop Color="#FFB300" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="HeroGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#101010" Offset="0" />
+        <GradientStop Color="#1C1C1C" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PageGlowBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+        <GradientStop Color="#00000000" Offset="0" />
+        <GradientStop Color="#00000000" Offset="1" />
+    </LinearGradientBrush>
+
+    <x:Boolean x:Key="IsHighContrast">True</x:Boolean>
+</ResourceDictionary>

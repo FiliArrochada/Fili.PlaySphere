@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Fili.PlaySphere.ViewModels.Dialogs"
+             x:Class="Fili.PlaySphere.Views.Dialogs.ConfirmDialogView"
+             x:DataType="vm:ConfirmDialogViewModel">
+    <Border Classes="dialog" MaxWidth="420">
+        <StackPanel Spacing="14">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border Width="38" Height="38" CornerRadius="19"
+                        Background="{DynamicResource DangerSoftBrush}"
+                        IsVisible="{Binding IsDestructive}">
+                    <PathIcon Classes="sm" Data="{StaticResource IconWarning}"
+                              Foreground="{DynamicResource DangerBrush}" />
+                </Border>
+                <TextBlock Classes="h2" Text="{Binding Title}" VerticalAlignment="Center"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+            <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Classes="ghost" Command="{Binding CancelCommand}" IsCancel="True"
+                        Content="Cancel" />
+                <Button Classes="danger" Command="{Binding ConfirmCommand}" IsDefault="True"
+                        IsVisible="{Binding IsDestructive}"
+                        Content="{Binding ConfirmLabel}" />
+                <Button Classes="primary" Command="{Binding ConfirmCommand}"
+                        IsVisible="{Binding !IsDestructive}"
+                        Content="{Binding ConfirmLabel}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>
