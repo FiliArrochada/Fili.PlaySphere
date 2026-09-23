@@ -7,6 +7,19 @@
     <CornerRadius x:Key="ChipRadius">20</CornerRadius>
     <CornerRadius x:Key="CoverRadius">10</CornerRadius>
 
+    <!-- App type scale. This is an APPLICATION scale, not Material's: a UI ramp topping out at
+         30px, where Fili.MudAvalonia.Theme's h1/h2/h3 are 96/60/48 because those are Material's
+         *display* sizes. The two ramps genuinely disagree, so these stay literal rather than
+         aliasing theme tokens.
+
+         Four of them happen to coincide with a theme token, noted so the relationship is not
+         re-derived every time: H1 = FiliH5FontSize, H3 = FiliSubtitle1FontSize,
+         Body = FiliBody2FontSize, Caption = FiliCaptionFontSize. Display (30) and H2 (19) have
+         no equivalent at all.
+
+         Consequence worth knowing: Styles/Controls.axaml must keep defining TextBlock.h1/.h2/.h3,
+         because the theme defines those same class names at Material's display sizes. Delete them
+         and every heading in the app becomes roughly four times larger. -->
     <x:Double x:Key="FontSizeDisplay">30</x:Double>
     <x:Double x:Key="FontSizeH1">24</x:Double>
     <x:Double x:Key="FontSizeH2">19</x:Double>
@@ -14,11 +27,10 @@
     <x:Double x:Key="FontSizeBody">14</x:Double>
     <x:Double x:Key="FontSizeCaption">12</x:Double>
 
-    <x:Double x:Key="SpaceXS">4</x:Double>
-    <x:Double x:Key="SpaceS">8</x:Double>
-    <x:Double x:Key="SpaceM">16</x:Double>
-    <x:Double x:Key="SpaceL">24</x:Double>
-    <x:Double x:Key="SpaceXL">32</x:Double>
+    <!-- The SpaceXS..SpaceXL scale that used to live here was removed: it had zero consumers in
+         the whole repo, and duplicated the theme's FiliSpacing1..8. Use those if a spacing token
+         is ever wanted. -->
+
 
     <!-- Minimum comfortable touch target. -->
     <x:Double x:Key="TouchTarget">44</x:Double>

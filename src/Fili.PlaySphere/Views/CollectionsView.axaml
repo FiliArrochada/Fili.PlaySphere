@@ -70,7 +70,7 @@
         <StackPanel Margin="24,20" Spacing="20" MaxWidth="1360">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
-                    <TextBlock Classes="h1" Text="Collections" />
+                    <TextBlock Classes="title" Text="Collections" />
                     <TextBlock Classes="muted" Text="Curate your library into shelves worth browsing." />
                 </StackPanel>
                 <Button Grid.Column="1" Classes="primary" VerticalAlignment="Center"

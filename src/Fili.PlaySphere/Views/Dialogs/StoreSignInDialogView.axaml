@@ -5,7 +5,7 @@
              x:DataType="vm:StoreSignInDialogViewModel">
     <Border Classes="dialog" Width="500" MaxWidth="500">
         <StackPanel Spacing="14">
-            <TextBlock Classes="h2" Text="{Binding Title}" />
+            <TextBlock Classes="subtitle" Text="{Binding Title}" />
 
             <TextBlock Classes="muted" TextWrapping="Wrap"
                        Text="You sign in on the store's own website — this app never sees your password." />

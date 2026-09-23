@@ -29,7 +29,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="22" MaxWidth="1200">
-            <TextBlock Classes="h1" Text="Achievements" />
+            <TextBlock Classes="title" Text="Achievements" />
 
             <!-- ===== Overview ===== -->
             <Border Classes="panel" Padding="20">

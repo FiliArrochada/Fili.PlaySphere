@@ -17,7 +17,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="16" MaxWidth="860">
-            <TextBlock Classes="h1" Text="Settings" />
+            <TextBlock Classes="title" Text="Settings" />
 
             <!-- ===== Appearance ===== -->
             <Border Classes="panel">

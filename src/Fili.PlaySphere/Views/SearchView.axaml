@@ -14,7 +14,7 @@
 
         <!-- ===== Search input ===== -->
         <StackPanel Grid.Row="0" Spacing="10">
-            <TextBlock Classes="h1" Text="Search" />
+            <TextBlock Classes="title" Text="Search" />
             <TextBox Name="SearchBox" PlaceholderText="Search games, consoles, collections, achievements…"
                      Text="{Binding Query}" FontSize="16" MinHeight="46"
                      AutomationProperties.Name="Global search">

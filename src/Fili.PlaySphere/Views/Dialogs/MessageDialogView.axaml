@@ -13,7 +13,7 @@
                               Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}"
                               Foreground="{DynamicResource AccentBrush}" />
                 </Border>
-                <TextBlock Classes="h2" Text="{Binding Title}" VerticalAlignment="Center"
+                <TextBlock Classes="subtitle" Text="{Binding Title}" VerticalAlignment="Center"
                            TextWrapping="Wrap" />
             </StackPanel>
             <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" />

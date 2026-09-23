@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
@@ -22,11 +22,17 @@
     <!-- GOG API client SDK. Lives in its own sibling repo per the
          workspace SDK guideline; referenced by path until GogNet is published to NuGet. -->
     <ProjectReference Include="..\..\..\Gog.NET\src\GogNet\GogNet.csproj" />
+
+    <!-- Fili.MudAvalonia.Theme - the workspace design-system theme. Sibling repo under the same
+         workspace folder, referenced by path until it is published to NuGet, exactly as GogNet
+         above. It supplies control STRUCTURE (templates, elevation, typography, states); colour
+         stays this app's own Arcade Dark palette, which overrides the theme's tokens in
+         Styles/Palette.*.axaml. It also replaces FluentTheme - the theme carries its own base. -->
+    <ProjectReference Include="..\..\..\Fili.MudAvalonia.Theme\src\Fili.MudAvalonia.Theme\Fili.MudAvalonia.Theme.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" />
-    <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
       <IncludeAssets Condition="'$(Configuration)' != 'Debug' and '$(Configuration)' != 'Debug_DataTest'">None</IncludeAssets>

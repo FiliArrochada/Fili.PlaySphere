@@ -124,7 +124,7 @@
                                 <Border Grid.Row="1" Grid.Column="1" Background="{Binding FeaturedCollection.Brush4, FallbackValue={x:Null}}" CornerRadius="0,0,8,0" Margin="1,1,0,0" />
                             </Grid>
                             <StackPanel Grid.Column="1" Margin="16,0" Spacing="6" VerticalAlignment="Center">
-                                <TextBlock Classes="h2" Text="{Binding FeaturedCollection.Collection.Name, FallbackValue=''}" />
+                                <TextBlock Classes="subtitle" Text="{Binding FeaturedCollection.Collection.Name, FallbackValue=''}" />
                                 <TextBlock Classes="muted" TextWrapping="Wrap"
                                            Text="{Binding FeaturedCollection.Collection.Description, FallbackValue=''}" />
                                 <TextBlock Classes="caption" Text="{Binding FeaturedCollection.CountText, FallbackValue=''}" />

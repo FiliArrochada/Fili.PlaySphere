@@ -6,7 +6,7 @@
         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
             <Rectangle Width="4" Height="18" RadiusX="2" RadiusY="2"
                        Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-            <TextBlock Classes="h2" Text="{Binding #Root.Title}" VerticalAlignment="Center" />
+            <TextBlock Classes="subtitle" Text="{Binding #Root.Title}" VerticalAlignment="Center" />
             <TextBlock Classes="faint" Text="{Binding #Root.Subtitle}" VerticalAlignment="Center"
                        IsVisible="{Binding #Root.Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>

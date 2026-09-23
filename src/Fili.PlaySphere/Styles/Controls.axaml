@@ -50,22 +50,33 @@
     </Styles.Resources>
 
     <!-- ============ Typography ============ -->
+    <!-- App type classes: title / subtitle / heading, NOT h1 / h2 / h3.
+
+         The h-names were given up deliberately. Fili.MudAvalonia.Theme defines TextBlock.h1/.h2/.h3
+         at Material's DISPLAY sizes (96/60/48) where this app means 24/19/16 - same class names,
+         four times the size. It only rendered correctly because these styles come later in
+         Application.Styles and win. Reorder the includes, or drop one of these styles as apparent
+         duplication, and every heading in the app quadruples.
+
+         Names the theme does not claim cannot be shadowed, so the hazard is gone rather than
+         merely avoided. caption/muted/faint/accent/danger/success stay as they are - the theme
+         either does not define them or agrees exactly (caption is 12px in both). -->
     <Style Selector="TextBlock.display">
         <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplay}" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
-    <Style Selector="TextBlock.h1">
+    <Style Selector="TextBlock.title">
         <Setter Property="FontSize" Value="{DynamicResource FontSizeH1}" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
-    <Style Selector="TextBlock.h2">
+    <Style Selector="TextBlock.subtitle">
         <Setter Property="FontSize" Value="{DynamicResource FontSizeH2}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
-    <Style Selector="TextBlock.h3">
+    <Style Selector="TextBlock.heading">
         <Setter Property="FontSize" Value="{DynamicResource FontSizeH3}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
@@ -97,6 +108,20 @@
     </Style>
 
     <!-- ============ Buttons ============ -->
+    <!-- `primary` is MudBlazor's vocabulary (Color.Primary), so Fili.MudAvalonia.Theme claims
+         Button.primary and retemplates it as a Material contained button. That is deliberate,
+         not a clash to work around: the theme owns the SHAPE and the interaction states
+         (elevation 2 -> 4 -> 8 plus a tinted state layer), this app owns the COLOUR.
+
+         Background/Foreground below are therefore belt-and-braces - AccentBrush and
+         OnAccentBrush are the same values Palette.Dark already writes into FiliPrimaryColor
+         and FiliPrimaryContrastTextColor, so the theme fills arcade cyan on its own. They are
+         kept because reading this file should not require knowing that.
+
+         What is NOT here any more: the two `:pointerover` / `:pressed` rules that set a
+         Background on PART_ContentPresenter. They still matched by name against the theme's
+         template, so nothing looked broken - but hover and press were being driven by two
+         systems at once, the theme's state layer underneath and a flat fill over the top. -->
     <Style Selector="Button.primary">
         <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
@@ -104,14 +129,6 @@
         <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}" />
         <Setter Property="Padding" Value="18,10" />
         <Setter Property="MinHeight" Value="40" />
-    </Style>
-    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource FocusBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
-    </Style>
-    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AccentDimBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
     </Style>
 
     <Style Selector="Button.ghost">
@@ -291,9 +308,14 @@
     </Style>
 
     <!-- ============ Progress ============ -->
+    <!-- Background is the TRACK, and the shared theme paints it at 20% opacity: MudBlazor derives
+         a progress track from the bar's own colour rather than from a surface
+         (_progresslinear.scss, `::before { opacity: 0.2 }`). Handing it SurfaceHighBrush made the
+         track 20% of an already-subtle dark surface, i.e. invisible - the bar looked like a line
+         with no length to it. Accent at 20% is both visible and what MudBlazor would render. -->
     <Style Selector="ProgressBar">
         <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-        <Setter Property="Background" Value="{DynamicResource SurfaceHighBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
         <Setter Property="CornerRadius" Value="4" />
         <Setter Property="MinHeight" Value="6" />
     </Style>
@@ -310,7 +332,16 @@
         <Setter Property="MinHeight" Value="38" />
     </Style>
 
-    <!-- ============ Focus visibility on standard controls ============ -->
+    <!-- ============ Focus visibility on standard controls ============
+
+         These reach into the TEMPLATE, so they only work while the template has the part they
+         name and that part draws a border. Under the shared theme a Button's PART_ContentPresenter
+         draws nothing - the border lives on PART_Root - so setting BorderBrush here is a no-op.
+
+         They are kept rather than deleted because they still fire for any control the theme does
+         not template, and because the theme supplies its own focus affordance for the ones it
+         does: a state layer on :focus-visible, which is what MudBlazor uses. If a focus RING is
+         wanted on themed controls specifically, it belongs in the theme, not here. -->
     <Style Selector="Button:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
     </Style>

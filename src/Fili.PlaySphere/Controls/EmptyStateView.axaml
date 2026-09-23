@@ -13,7 +13,7 @@
                           Foreground="{DynamicResource AccentBrush}"
                           Data="{Binding #Root.IconKey, Converter={x:Static conv:Conv.Icon}}" />
             </Border>
-            <TextBlock Classes="h3" Text="{Binding #Root.Title}"
+            <TextBlock Classes="heading" Text="{Binding #Root.Title}"
                        HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
             <TextBlock Classes="muted" Text="{Binding #Root.Message}"
                        HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />

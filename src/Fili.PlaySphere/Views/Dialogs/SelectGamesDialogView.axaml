@@ -6,7 +6,7 @@
              x:DataType="vm:SelectGamesDialogViewModel">
     <Border Classes="dialog" Width="480" MaxWidth="480">
         <Grid RowDefinitions="Auto,Auto,*,Auto" MaxHeight="560">
-            <TextBlock Grid.Row="0" Classes="h2" Text="Add games" Margin="0,0,0,12" />
+            <TextBlock Grid.Row="0" Classes="subtitle" Text="Add games" Margin="0,0,0,12" />
 
             <TextBox Grid.Row="1" Text="{Binding Filter}" PlaceholderText="Filter games…"
                      Margin="0,0,0,10" AutomationProperties.Name="Filter games">

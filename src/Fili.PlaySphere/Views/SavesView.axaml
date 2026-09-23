@@ -13,7 +13,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="16" MaxWidth="1100">
             <StackPanel Spacing="2">
-                <TextBlock Classes="h1" Text="Saves" />
+                <TextBlock Classes="title" Text="Saves" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <PathIcon Classes="sm" Data="{StaticResource IconCloud}"
                               Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />

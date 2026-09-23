@@ -99,7 +99,7 @@
         <!-- Header + global actions -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
             <StackPanel Spacing="2">
-                <TextBlock Classes="h1" Text="Downloads" />
+                <TextBlock Classes="title" Text="Downloads" />
                 <TextBlock Classes="caption" Text="{Binding StorageText}" />
             </StackPanel>
             <WrapPanel Grid.Column="1" VerticalAlignment="Center">

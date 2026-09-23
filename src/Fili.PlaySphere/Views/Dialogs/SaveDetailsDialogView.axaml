@@ -6,7 +6,7 @@
     <Border Classes="dialog" Width="460" MaxWidth="460">
         <StackPanel Spacing="14">
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="h2" Text="Save details" />
+                <TextBlock Classes="subtitle" Text="Save details" />
                 <Button Grid.Column="1" Classes="icon" Command="{Binding CloseDialogCommand}"
                         AutomationProperties.Name="Close dialog">
                     <PathIcon Classes="sm" Data="{StaticResource IconClose}" />

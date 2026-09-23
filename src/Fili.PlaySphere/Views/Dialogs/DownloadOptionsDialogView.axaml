@@ -6,7 +6,7 @@
              x:DataType="vm:DownloadOptionsDialogViewModel">
     <Border Classes="dialog" Width="440" MaxWidth="440">
         <StackPanel Spacing="14">
-            <TextBlock Classes="h2" Text="Download options" />
+            <TextBlock Classes="subtitle" Text="Download options" />
 
             <Grid ColumnDefinitions="Auto,*">
                 <ctrl:CoverArtView Width="76" Height="50" InitialsFontSize="14"

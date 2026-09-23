@@ -19,7 +19,7 @@
                                        CoverBrush="{Binding Game.CoverBrush}"
                                        Initials="{Binding Game.Initials}" />
                     <StackPanel Grid.Column="1" Margin="14,0" Spacing="6" VerticalAlignment="Center">
-                        <TextBlock Classes="h2" Text="{Binding Game.Title}" TextWrapping="Wrap" />
+                        <TextBlock Classes="subtitle" Text="{Binding Game.Title}" TextWrapping="Wrap" />
                         <TextBlock Classes="caption">
                             <Run Text="{Binding Game.ConsoleName}" /><Run Text=" · " /><Run Text="{Binding SummaryText}" />
                         </TextBlock>

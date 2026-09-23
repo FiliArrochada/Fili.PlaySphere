@@ -28,7 +28,7 @@
             </Border>
 
             <StackPanel Margin="24,20" Spacing="14">
-                <TextBlock Classes="h2" Text="Welcome to your gaming universe" TextWrapping="Wrap" />
+                <TextBlock Classes="subtitle" Text="Welcome to your gaming universe" TextWrapping="Wrap" />
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <PathIcon Classes="sm" Data="{StaticResource IconLibrary}"

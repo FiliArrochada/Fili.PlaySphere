@@ -11,7 +11,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="18" MaxWidth="1360">
             <StackPanel Spacing="2">
-                <TextBlock Classes="h1" Text="Stores" />
+                <TextBlock Classes="title" Text="Stores" />
                 <TextBlock Classes="muted"
                            Text="Link your store accounts and bring every launcher's library into the sphere. Auth and sync are simulated in this prototype." />
             </StackPanel>

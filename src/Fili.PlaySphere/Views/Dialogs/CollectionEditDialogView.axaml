@@ -5,7 +5,7 @@
              x:DataType="vm:CollectionEditDialogViewModel">
     <Border Classes="dialog" Width="440" MaxWidth="440">
         <StackPanel Spacing="14">
-            <TextBlock Classes="h2" Text="{Binding Title}" />
+            <TextBlock Classes="subtitle" Text="{Binding Title}" />
             <StackPanel Spacing="6">
                 <TextBlock Classes="caption" Text="Name" />
                 <TextBox Name="NameBox" Text="{Binding Name}" PlaceholderText="e.g. Rainy Sunday RPGs"

@@ -22,7 +22,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <PathIcon Data="{StaticResource IconStack}"
                                           Foreground="{DynamicResource Accent3Brush}" />
-                                <TextBlock Classes="h1" Text="{Binding Collection.Name}"
+                                <TextBlock Classes="title" Text="{Binding Collection.Name}"
                                            TextWrapping="Wrap" />
                                 <Border Classes="badge" VerticalAlignment="Center"
                                         IsVisible="{Binding Collection.IsBuiltIn}">

@@ -48,4 +48,48 @@
     </LinearGradientBrush>
 
     <x:Boolean x:Key="IsHighContrast">True</x:Boolean>
+
+    <!-- Fili.MudAvalonia.Theme token overrides - High Contrast.
+         The theme's controls must follow this palette too, or an accessible run
+         would keep cyan chrome around high-contrast content. Same keys as
+         Palette.Dark, different values; ThemeManager swapping this dictionary is
+         what makes the theme switch with it. -->
+
+    <Color x:Key="FiliPrimaryColor">#FFD400</Color>
+    <Color x:Key="FiliPrimaryContrastTextColor">#000000</Color>
+    <Color x:Key="FiliSecondaryColor">#FF9DDB</Color>
+    <Color x:Key="FiliSecondaryContrastTextColor">#000000</Color>
+    <Color x:Key="FiliTertiaryColor">#C8B4FF</Color>
+    <Color x:Key="FiliTertiaryContrastTextColor">#000000</Color>
+
+    <Color x:Key="FiliInfoColor">#9CD4FF</Color>
+    <Color x:Key="FiliSuccessColor">#9CFFC0</Color>
+    <Color x:Key="FiliWarningColor">#FFE066</Color>
+    <Color x:Key="FiliErrorColor">#FF9AA8</Color>
+    <Color x:Key="FiliDarkColor">#000000</Color>
+
+    <Color x:Key="FiliBackgroundColor">#000000</Color>
+    <Color x:Key="FiliBackgroundGrayColor">#000000</Color>
+    <Color x:Key="FiliSurfaceColor">#0D0D0D</Color>
+
+    <Color x:Key="FiliAppbarBackgroundColor">#000000</Color>
+    <Color x:Key="FiliAppbarTextColor">#FFFFFF</Color>
+    <Color x:Key="FiliDrawerBackgroundColor">#000000</Color>
+    <Color x:Key="FiliDrawerTextColor">#E8E8EE</Color>
+    <Color x:Key="FiliDrawerIconColor">#E8E8EE</Color>
+
+    <Color x:Key="FiliTextPrimaryColor">#FFFFFF</Color>
+    <Color x:Key="FiliTextSecondaryColor">#E8E8EE</Color>
+    <Color x:Key="FiliTextDisabledColor">#CFCFDA</Color>
+    <Color x:Key="FiliActionDefaultColor">#E8E8EE</Color>
+    <Color x:Key="FiliActionDisabledColor">#CFCFDA</Color>
+    <Color x:Key="FiliActionDisabledBackgroundColor">#5A5A66</Color>
+
+    <Color x:Key="FiliLinesDefaultColor">#9C9CA8</Color>
+    <Color x:Key="FiliLinesInputsColor">#9C9CA8</Color>
+    <Color x:Key="FiliDividerColor">#5A5A66</Color>
+    <Color x:Key="FiliTableLinesColor">#5A5A66</Color>
+    <Color x:Key="FiliSkeletonColor">#2A2A2A</Color>
+
+    <Color x:Key="FiliInputFilledColor">#26FFFFFF</Color>
 </ResourceDictionary>

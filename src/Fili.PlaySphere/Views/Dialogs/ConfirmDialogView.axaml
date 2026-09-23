@@ -12,7 +12,7 @@
                     <PathIcon Classes="sm" Data="{StaticResource IconWarning}"
                               Foreground="{DynamicResource DangerBrush}" />
                 </Border>
-                <TextBlock Classes="h2" Text="{Binding Title}" VerticalAlignment="Center"
+                <TextBlock Classes="subtitle" Text="{Binding Title}" VerticalAlignment="Center"
                            TextWrapping="Wrap" />
             </StackPanel>
             <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" />
