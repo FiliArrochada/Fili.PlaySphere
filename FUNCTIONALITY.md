@@ -4,7 +4,7 @@
 
 **Legend:** ✅ real · 🔶 simulated / mock (interface-first, real backend pluggable) · 🚧 partial
 
-Last updated: 2026-08-19 (GOG v2 box art through the new GogNet SDK repo)
+Last updated: 2026-09-21 (net10.0 + Avalonia 12.1.2; adopted Fili.MudAvalonia.Theme for control structure, kept the Arcade Dark palette)
 
 ---
 
@@ -128,7 +128,8 @@ Last updated: 2026-08-19 (GOG v2 box art through the new GogNet SDK repo)
 
 | Functionality | Status | Notes |
 |---|---|---|
-| Themes: arcade dark + high contrast, live swap | ✅ | |
+| Themes: arcade dark + high contrast, live swap | ✅ | Both palettes also override the `Fili*` tokens of **Fili.MudAvalonia.Theme**, so the shared control themes follow the swap instead of staying cyan in an accessible run |
+| Control structure from `Fili.MudAvalonia.Theme` | ✅ | The workspace design-system theme supplies control templates, elevation, typography and states, and replaces `FluentTheme` (it carries its own forked base). Colour stays this app's Arcade Dark palette — structure is shared, identity is not |
 | Reduced-motion preference (detaches all animations) | ✅ | |
 | Language selector | 🔶 | UI only, no localisation |
 | Emulator core list (real cores + demo cores) | ✅ | |
@@ -143,6 +144,7 @@ Last updated: 2026-08-19 (GOG v2 box art through the new GogNet SDK repo)
 | `Debug_DataTest` | ✅ | Debug-equivalent build (DEBUG/TRACE, no optimisation, DevTools) that isolates **all** persisted data in `%AppData%\FiliPlaySphere.DataTest` — config.json, battery saves, store sessions. Also the only configuration that loads the demo universe. Desktop window title gets a "— Data Test" suffix. Own `bin`/`obj` folders, so it never overwrites Debug output |
 | Shared config properties in `Directory.Build.props` | ✅ | Declares `Configurations` for every project and restates the SDK's debug defaults + the `DATATEST` constant (the SDK only applies them to a configuration literally named `Debug`) |
 | Data-test isolation is compile-time | ✅ | `AppConfig.AppDataFolderName` / `AppConfig.IsDataTest` and `TokenStore.AppDataFolderName` switch on `#if DATATEST`; browser head has no persistent filesystem, so isolation is a no-op there |
+| Headless screenshot mode | ✅ | `dotnet run --project src/Fili.PlaySphere.Desktop -c Debug_DataTest -- --capture <dir>` renders **every** sidebar section to PNG with no display and exits. Drives `MainViewModel.OpenSectionByTitle` directly, so it needs no window, no interactive session and no input injection — the reason it exists is that synthetic clicks and `SendKeys` fail outright in a non-interactive session. Overlaps the `PFS_START_SECTION` override below, which does the same job one section at a time in a real window; prefer this for sweeping every screen, especially when diffing the UI across a bump of the shared theme, which restyles controls here without this repo changing at all |
 
 ## Content packs
 
@@ -155,7 +157,7 @@ Last updated: 2026-08-19 (GOG v2 box art through the new GogNet SDK repo)
 
 | Target | Status | Notes |
 |---|---|---|
-| Desktop (Windows/macOS/Linux) | ✅ | net8.0 |
+| Desktop (Windows/macOS/Linux) | ✅ | net10.0 |
 | Browser (WebAssembly) | ✅ builds | net10.0-browser; no persistent filesystem |
 | Android | ✅ builds | net10.0-android (API 36) |
 | iOS | ✅ compiles | net10.0-ios; deploy needs a Mac |
