@@ -54,7 +54,7 @@
     <x:Boolean x:Key="IsHighContrast">False</x:Boolean>
 
     <!-- ==========================================================================
-         Fili.MudAvalonia.Theme token overrides.
+         Fili.Theme.MudAvalonia token overrides.
 
          The theme supplies STRUCTURE - control templates, elevation, typography,
          spacing, states. This palette supplies COLOUR. Arcade Dark is the product

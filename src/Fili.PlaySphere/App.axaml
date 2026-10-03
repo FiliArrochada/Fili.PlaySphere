@@ -24,8 +24,8 @@
     <Application.Styles>
         <!-- Structure from the workspace theme; colour from Styles/Palette.*.axaml, which
              override its tokens in Application.Resources above. Order matters: base first. -->
-        <StyleInclude Source="avares://Fili.MudAvalonia.Theme/Themes/Base/FiliBaseTheme.axaml" />
-        <StyleInclude Source="avares://Fili.MudAvalonia.Theme/FiliTheme.axaml" />
+        <StyleInclude Source="avares://Fili.Theme.MudAvalonia/Themes/Base/FiliBaseTheme.axaml" />
+        <StyleInclude Source="avares://Fili.Theme.MudAvalonia/FiliTheme.axaml" />
         <StyleInclude Source="avares://Fili.PlaySphere/Styles/Controls.axaml" />
         <StyleInclude Source="avares://Fili.PlaySphere/Styles/Motion.axaml" />
     </Application.Styles>

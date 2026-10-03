@@ -52,7 +52,7 @@
     <!-- ============ Typography ============ -->
     <!-- App type classes: title / subtitle / heading, NOT h1 / h2 / h3.
 
-         The h-names were given up deliberately. Fili.MudAvalonia.Theme defines TextBlock.h1/.h2/.h3
+         The h-names were given up deliberately. Fili.Theme.MudAvalonia defines TextBlock.h1/.h2/.h3
          at Material's DISPLAY sizes (96/60/48) where this app means 24/19/16 - same class names,
          four times the size. It only rendered correctly because these styles come later in
          Application.Styles and win. Reorder the includes, or drop one of these styles as apparent
@@ -108,7 +108,7 @@
     </Style>
 
     <!-- ============ Buttons ============ -->
-    <!-- `primary` is MudBlazor's vocabulary (Color.Primary), so Fili.MudAvalonia.Theme claims
+    <!-- `primary` is MudBlazor's vocabulary (Color.Primary), so Fili.Theme.MudAvalonia claims
          Button.primary and retemplates it as a Material contained button. That is deliberate,
          not a clash to work around: the theme owns the SHAPE and the interaction states
          (elevation 2 -> 4 -> 8 plus a tinted state layer), this app owns the COLOUR.

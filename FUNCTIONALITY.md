@@ -4,7 +4,7 @@
 
 **Legend:** ✅ real · 🔶 simulated / mock (interface-first, real backend pluggable) · 🚧 partial
 
-Last updated: 2026-09-21 (net10.0 + Avalonia 12.1.2; adopted Fili.MudAvalonia.Theme for control structure, kept the Arcade Dark palette)
+Last updated: 2026-09-21 (net10.0 + Avalonia 12.1.2; adopted Fili.Theme.MudAvalonia for control structure, kept the Arcade Dark palette)
 
 ---
 
@@ -128,8 +128,8 @@ Last updated: 2026-09-21 (net10.0 + Avalonia 12.1.2; adopted Fili.MudAvalonia.Th
 
 | Functionality | Status | Notes |
 |---|---|---|
-| Themes: arcade dark + high contrast, live swap | ✅ | Both palettes also override the `Fili*` tokens of **Fili.MudAvalonia.Theme**, so the shared control themes follow the swap instead of staying cyan in an accessible run |
-| Control structure from `Fili.MudAvalonia.Theme` | ✅ | The workspace design-system theme supplies control templates, elevation, typography and states, and replaces `FluentTheme` (it carries its own forked base). Colour stays this app's Arcade Dark palette — structure is shared, identity is not |
+| Themes: arcade dark + high contrast, live swap | ✅ | Both palettes also override the `Fili*` tokens of **Fili.Theme.MudAvalonia**, so the shared control themes follow the swap instead of staying cyan in an accessible run |
+| Control structure from `Fili.Theme.MudAvalonia` | ✅ | The workspace design-system theme supplies control templates, elevation, typography and states, and replaces `FluentTheme` (it carries its own forked base). Colour stays this app's Arcade Dark palette — structure is shared, identity is not |
 | Reduced-motion preference (detaches all animations) | ✅ | |
 | Language selector | 🔶 | UI only, no localisation |
 | Emulator core list (real cores + demo cores) | ✅ | |

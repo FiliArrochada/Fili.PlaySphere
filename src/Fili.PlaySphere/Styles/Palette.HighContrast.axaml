@@ -49,7 +49,7 @@
 
     <x:Boolean x:Key="IsHighContrast">True</x:Boolean>
 
-    <!-- Fili.MudAvalonia.Theme token overrides - High Contrast.
+    <!-- Fili.Theme.MudAvalonia token overrides - High Contrast.
          The theme's controls must follow this palette too, or an accessible run
          would keep cyan chrome around high-contrast content. Same keys as
          Palette.Dark, different values; ThemeManager swapping this dictionary is

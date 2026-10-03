@@ -21,7 +21,7 @@ namespace Fili.PlaySphere.Desktop;
 /// </para>
 ///
 /// <para>
-/// It matters most when the shared theme moves. Fili.MudAvalonia.Theme keys its control themes by
+/// It matters most when the shared theme moves. Fili.Theme.MudAvalonia keys its control themes by
 /// TYPE, so a plain ComboBox or ProgressBar here is restyled by a theme bump with no change to
 /// this repo at all — which is exactly the kind of change nobody notices until a screen looks
 /// wrong. Run this before and after taking a new version.

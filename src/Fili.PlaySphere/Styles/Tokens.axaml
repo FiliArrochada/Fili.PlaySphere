@@ -8,7 +8,7 @@
     <CornerRadius x:Key="CoverRadius">10</CornerRadius>
 
     <!-- App type scale. This is an APPLICATION scale, not Material's: a UI ramp topping out at
-         30px, where Fili.MudAvalonia.Theme's h1/h2/h3 are 96/60/48 because those are Material's
+         30px, where Fili.Theme.MudAvalonia's h1/h2/h3 are 96/60/48 because those are Material's
          *display* sizes. The two ramps genuinely disagree, so these stay literal rather than
          aliasing theme tokens.
 
