@@ -20,7 +20,7 @@
                                        Initials="{Binding Initials}"
                                        CoverCornerRadius="0" />
                     <!-- Favourite toggle -->
-                    <Button Classes="icon" HorizontalAlignment="Right" VerticalAlignment="Top"
+                    <Button Classes="iconButton" HorizontalAlignment="Right" VerticalAlignment="Top"
                             Margin="0,4,4,0" Background="#6607070F" CornerRadius="16"
                             MinWidth="32" MinHeight="32" Width="32" Height="32"
                             Command="{x:Static s:AppCommands.ToggleFavourite}"
@@ -56,7 +56,7 @@
                                  Value="{Binding DownloadProgress}"
                                  IsVisible="{Binding IsBusy}" />
                     <!-- Quick action: play / download -->
-                    <Button Classes="icon" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    <Button Classes="iconButton" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                             Margin="0,0,6,6" Width="34" Height="34" MinWidth="34" MinHeight="34"
                             CornerRadius="17" Background="{DynamicResource AccentBrush}"
                             Foreground="{DynamicResource OnAccentBrush}"
@@ -67,7 +67,7 @@
                         <PathIcon Classes="sm" Data="{StaticResource IconPlay}"
                                   Foreground="{DynamicResource OnAccentBrush}" />
                     </Button>
-                    <Button Classes="icon" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    <Button Classes="iconButton" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                             Margin="0,0,6,6" Width="34" Height="34" MinWidth="34" MinHeight="34"
                             CornerRadius="17" Background="#8C07070F"
                             Command="{x:Static s:AppCommands.DownloadGame}" CommandParameter="{Binding}"
@@ -122,7 +122,7 @@
                                    VerticalAlignment="Center" />
                     </StackPanel>
                 </StackPanel>
-                <Button Grid.Column="2" Classes="icon"
+                <Button Grid.Column="2" Classes="iconButton"
                         Command="{x:Static s:AppCommands.ToggleFavourite}" CommandParameter="{Binding}"
                         AutomationProperties.Name="{Binding FavouriteLabel}"
                         ToolTip.Tip="{Binding FavouriteLabel}">
@@ -134,7 +134,7 @@
                                   IsVisible="{Binding !IsFavourite}" />
                     </Panel>
                 </Button>
-                <Button Grid.Column="3" Classes="primary" MinHeight="34" Padding="14,6"
+                <Button Grid.Column="3" Classes="filled primary" MinHeight="34" Padding="14,6"
                         Command="{x:Static s:AppCommands.PlayGame}" CommandParameter="{Binding}"
                         IsVisible="{Binding IsInstalled}"
                         AutomationProperties.Name="Play">
@@ -178,7 +178,7 @@
                     </Border>
                     <PathIcon Width="44" Height="44" Foreground="#E6FFFFFF"
                               Data="{Binding Console.IconKey, Converter={x:Static conv:Conv.Icon}}" />
-                    <Button Classes="icon" HorizontalAlignment="Right" VerticalAlignment="Top"
+                    <Button Classes="iconButton" HorizontalAlignment="Right" VerticalAlignment="Top"
                             Margin="0,4,4,0" Background="#6607070F" CornerRadius="16"
                             MinWidth="32" MinHeight="32" Width="32" Height="32"
                             Command="{x:Static s:AppCommands.ToggleFavouriteConsole}"

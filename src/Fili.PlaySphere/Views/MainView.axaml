@@ -211,7 +211,7 @@
                     BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1">
                 <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" Height="58" Margin="10,0">
                     <!-- Back -->
-                    <Button Grid.Column="0" Classes="icon" Command="{Binding GoBackCommand}"
+                    <Button Grid.Column="0" Classes="iconButton" Command="{Binding GoBackCommand}"
                             IsVisible="{Binding Navigation.CanGoBack}"
                             AutomationProperties.Name="Go back"
                             ToolTip.Tip="Back">
@@ -254,7 +254,7 @@
                         </Button>
                     </Border>
 
-                    <Button Name="TopSearchIcon" Grid.Column="3" Classes="icon"
+                    <Button Name="TopSearchIcon" Grid.Column="3" Classes="iconButton"
                             Command="{Binding OpenSearchCommand}"
                             AutomationProperties.Name="Search"
                             ToolTip.Tip="Search">
@@ -262,7 +262,7 @@
                     </Button>
 
                     <!-- Downloads indicator -->
-                    <Button Grid.Column="4" Classes="icon" Command="{Binding OpenDownloadsCommand}"
+                    <Button Grid.Column="4" Classes="iconButton" Command="{Binding OpenDownloadsCommand}"
                             AutomationProperties.Name="Downloads"
                             ToolTip.Tip="Downloads">
                         <Panel>
@@ -281,14 +281,14 @@
                     </Button>
 
                     <!-- Notifications -->
-                    <Button Grid.Column="5" Classes="icon" Command="{Binding ToggleNotificationsCommand}"
+                    <Button Grid.Column="5" Classes="iconButton" Command="{Binding ToggleNotificationsCommand}"
                             AutomationProperties.Name="Notifications and activity"
                             ToolTip.Tip="Notifications">
                         <PathIcon Data="{StaticResource IconBell}" />
                     </Button>
 
                     <!-- Profile -->
-                    <Button Grid.Column="6" Classes="icon" Command="{Binding OpenProfileCommand}"
+                    <Button Grid.Column="6" Classes="iconButton" Command="{Binding OpenProfileCommand}"
                             AutomationProperties.Name="Profile: Player One"
                             ToolTip.Tip="Profile">
                         <Border Width="30" Height="30" CornerRadius="15"
@@ -346,7 +346,7 @@
                                 <Grid ColumnDefinitions="*,Auto">
                                     <ContentControl Grid.Column="0" Content="{Binding StoresNavItem}"
                                                     ContentTemplate="{StaticResource SidebarNavItem}" />
-                                    <Button Grid.Column="1" Classes="icon chevron"
+                                    <Button Grid.Column="1" Classes="iconButton chevron"
                                             Command="{Binding ToggleStoreListCommand}"
                                             AutomationProperties.Name="Show or hide the store list"
                                             ToolTip.Tip="Show / hide the store list">
@@ -463,7 +463,7 @@
                                     <TextBlock Classes="caption sidebarWide" Text="{Binding VersionText}"
                                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                 </Button>
-                                <Button Grid.Column="1" Name="SidebarToggle" Classes="icon"
+                                <Button Grid.Column="1" Name="SidebarToggle" Classes="iconButton"
                                         Command="{Binding ToggleSidebarCommand}"
                                         AutomationProperties.Name="Collapse or expand the sidebar"
                                         ToolTip.Tip="Collapse / expand sidebar">
@@ -577,7 +577,7 @@
                 <Grid RowDefinitions="Auto,*,Auto">
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
                         <TextBlock Classes="heading" Text="Activity" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Classes="icon" Command="{Binding ToggleNotificationsCommand}"
+                        <Button Grid.Column="1" Classes="iconButton" Command="{Binding ToggleNotificationsCommand}"
                                 AutomationProperties.Name="Close notifications">
                             <PathIcon Classes="sm" Data="{StaticResource IconClose}" />
                         </Button>

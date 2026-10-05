@@ -104,13 +104,13 @@
                     </TextBox.InnerLeftContent>
                 </TextBox>
                 <WrapPanel>
-                    <ToggleButton Classes="chip" Margin="0,0,8,8" Content="All"
+                    <ToggleButton Classes="filterChip" Margin="0,0,8,8" Content="All"
                                   IsChecked="{Binding IsAllFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="All" />
-                    <ToggleButton Classes="chip" Margin="0,0,8,8" Content="Unlocked"
+                    <ToggleButton Classes="filterChip" Margin="0,0,8,8" Content="Unlocked"
                                   IsChecked="{Binding IsUnlockedFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="Unlocked" />
-                    <ToggleButton Classes="chip" Margin="0,0,8,8" Content="Locked"
+                    <ToggleButton Classes="filterChip" Margin="0,0,8,8" Content="Locked"
                                   IsChecked="{Binding IsLockedFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="Locked" />
                 </WrapPanel>

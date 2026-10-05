@@ -44,7 +44,7 @@
                                     <TextBlock Text="Edit" />
                                 </StackPanel>
                             </Button>
-                            <Button Classes="primary" Command="{Binding AddGamesCommand}"
+                            <Button Classes="filled primary" Command="{Binding AddGamesCommand}"
                                     AutomationProperties.Name="Add games to collection">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <PathIcon Classes="sm" Data="{StaticResource IconPlus}"
@@ -73,7 +73,7 @@
                             <Grid ColumnDefinitions="*,Auto">
                                 <ContentControl Content="{Binding}"
                                                 ContentTemplate="{StaticResource GameRowTemplate}" />
-                                <Button Grid.Column="1" Classes="icon" Margin="8,0,0,8"
+                                <Button Grid.Column="1" Classes="iconButton" Margin="8,0,0,8"
                                         VerticalAlignment="Center"
                                         IsVisible="{Binding $parent[UserControl].((vm:CollectionDetailsViewModel)DataContext).IsEditable}"
                                         Command="{Binding $parent[UserControl].((vm:CollectionDetailsViewModel)DataContext).RemoveGameCommand}"

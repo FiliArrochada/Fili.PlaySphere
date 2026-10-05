@@ -24,7 +24,7 @@
         </Setter>
     </Style>
 
-    <Style Selector="Border.skeleton">
+    <Style Selector="Border.skeletonBlock">
         <Style.Animations>
             <Animation Duration="0:0:1.4" IterationCount="INFINITE" Easing="SineEaseInOut">
                 <KeyFrame Cue="0%">

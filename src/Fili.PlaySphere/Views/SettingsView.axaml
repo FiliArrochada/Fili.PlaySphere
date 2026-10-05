@@ -38,7 +38,7 @@
                             <TextBlock Text="Reduce motion" />
                             <TextBlock Classes="caption" Text="Disables animations and pulsing effects." />
                         </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding ReducedMotion}"
+                        <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding ReducedMotion}"
                                       OnContent="" OffContent=""
                                       AutomationProperties.Name="Reduce motion" />
                     </Grid>
@@ -159,7 +159,7 @@
                             <TextBlock Text="Wi-Fi only" />
                             <TextBlock Classes="caption" Text="Pause downloads on metered connections (placeholder)." />
                         </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding WifiOnly}"
+                        <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding WifiOnly}"
                                       OnContent="" OffContent=""
                                       AutomationProperties.Name="Download on Wi-Fi only" />
                     </Grid>
@@ -178,7 +178,7 @@
                             <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="520"
                                        Text="When off (the default), nothing reaches out to a signed-in store account until you press “Refresh library”. Local installs and folder imports always load either way." />
                         </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoSyncStores}"
+                        <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding AutoSyncStores}"
                                       OnContent="" OffContent=""
                                       AutomationProperties.Name="Auto-sync store libraries" />
                     </Grid>
@@ -188,7 +188,7 @@
                             <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="520"
                                        Text="Fetches cover art for installed store games from public store CDNs (no account involved) and caches it in the app-data folder. Artwork already sitting in a game folder is used either way; without it games show generated placeholder art." />
                         </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding DownloadCoverArt}"
+                        <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding DownloadCoverArt}"
                                       OnContent="" OffContent=""
                                       AutomationProperties.Name="Download store artwork" />
                     </Grid>
@@ -212,7 +212,7 @@
                             <TextBlock Text="Auto-sync saves" />
                             <TextBlock Classes="caption" Text="Cloud sync is mocked in this prototype." />
                         </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoSyncSaves}"
+                        <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding AutoSyncSaves}"
                                       OnContent="" OffContent=""
                                       AutomationProperties.Name="Auto-sync saves" />
                     </Grid>
@@ -238,7 +238,7 @@
                             <TextBlock Text="Reduce motion" />
                             <TextBlock Classes="caption" Text="Turns off pulsing skeletons and press animations." />
                         </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding ReducedMotion}"
+                        <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding ReducedMotion}"
                                       OnContent="" OffContent=""
                                       AutomationProperties.Name="Reduce motion (accessibility)" />
                     </Grid>
@@ -247,7 +247,7 @@
                             <TextBlock Text="Hint at hidden achievements" />
                             <TextBlock Classes="caption" Text="Shows a subtle hint instead of fully masking them." />
                         </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowHiddenAchievementHints}"
+                        <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding ShowHiddenAchievementHints}"
                                       OnContent="" OffContent=""
                                       AutomationProperties.Name="Hint at hidden achievements" />
                     </Grid>
@@ -265,7 +265,7 @@
                             <TextBlock Classes="caption"
                                        Text="Loads the fictional sample universe from Fili.PlaySphere.DemoContent. Restart to apply." />
                         </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding LoadDemoContent}"
+                        <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding LoadDemoContent}"
                                       OnContent="" OffContent=""
                                       AutomationProperties.Name="Load demo content" />
                     </Grid>

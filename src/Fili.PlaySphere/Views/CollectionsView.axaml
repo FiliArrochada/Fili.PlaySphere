@@ -36,7 +36,7 @@
                             <TextBlock Text="{Binding Collection.Name}" FontWeight="Bold"
                                        FontSize="{DynamicResource FontSizeH3}"
                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Classes="icon" MinWidth="34" MinHeight="34"
+                            <Button Grid.Column="1" Classes="iconButton" MinWidth="34" MinHeight="34"
                                     IsVisible="{Binding !Collection.IsBuiltIn}"
                                     Command="{Binding $parent[ItemsControl].((vm:CollectionsViewModel)DataContext).RenameCommand}"
                                     CommandParameter="{Binding}"
@@ -44,7 +44,7 @@
                                     ToolTip.Tip="Rename">
                                 <PathIcon Classes="sm" Data="{StaticResource IconEdit}" />
                             </Button>
-                            <Button Grid.Column="2" Classes="icon" MinWidth="34" MinHeight="34"
+                            <Button Grid.Column="2" Classes="iconButton" MinWidth="34" MinHeight="34"
                                     IsVisible="{Binding !Collection.IsBuiltIn}"
                                     Command="{Binding $parent[ItemsControl].((vm:CollectionsViewModel)DataContext).DeleteCommand}"
                                     CommandParameter="{Binding}"
@@ -73,7 +73,7 @@
                     <TextBlock Classes="title" Text="Collections" />
                     <TextBlock Classes="muted" Text="Curate your library into shelves worth browsing." />
                 </StackPanel>
-                <Button Grid.Column="1" Classes="primary" VerticalAlignment="Center"
+                <Button Grid.Column="1" Classes="filled primary" VerticalAlignment="Center"
                         Command="{Binding CreateCollectionCommand}"
                         AutomationProperties.Name="Create a collection">
                     <StackPanel Orientation="Horizontal" Spacing="8">

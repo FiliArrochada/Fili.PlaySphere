@@ -19,6 +19,11 @@
 
         <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />
 
+        <!-- The workspace design-system theme. Package id Fili.MudAvalonia.Theme, assembly
+             Fili.Theme.MudAvalonia. 0.2 made a colour class only a colour and 0.4 changed the
+             slider's default; docs/versions.md in the theme repo lists what each upgrade moves. -->
+        <PackageVersion Include="Fili.MudAvalonia.Theme" Version="0.5.0" />
+
         <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
     </ItemGroup>
 </Project>

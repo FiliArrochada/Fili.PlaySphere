@@ -25,7 +25,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:SelectableGame">
-                            <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Stretch"
+                            <CheckBox Classes="primary" IsChecked="{Binding IsSelected}" HorizontalAlignment="Stretch"
                                       MinHeight="44"
                                       AutomationProperties.Name="{Binding Game.Title}">
                                 <Grid ColumnDefinitions="Auto,*">
@@ -48,7 +48,7 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
                     <Button Classes="ghost" Command="{Binding CancelCommand}" IsCancel="True"
                             Content="Cancel" />
-                    <Button Classes="primary" Command="{Binding AddCommand}" IsDefault="True"
+                    <Button Classes="filled primary" Command="{Binding AddCommand}" IsDefault="True"
                             Content="Add selected" />
                 </StackPanel>
             </Grid>

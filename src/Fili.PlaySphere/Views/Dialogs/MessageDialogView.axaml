@@ -17,7 +17,7 @@
                            TextWrapping="Wrap" />
             </StackPanel>
             <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" />
-            <Button Classes="primary" HorizontalAlignment="Right" IsDefault="True" IsCancel="True"
+            <Button Classes="filled primary" HorizontalAlignment="Right" IsDefault="True" IsCancel="True"
                     Command="{Binding OkCommand}" Content="OK" />
         </StackPanel>
     </Border>

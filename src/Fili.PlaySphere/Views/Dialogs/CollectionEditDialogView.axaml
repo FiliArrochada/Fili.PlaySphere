@@ -20,7 +20,7 @@
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
                 <Button Classes="ghost" Command="{Binding CancelCommand}" IsCancel="True"
                         Content="Cancel" />
-                <Button Classes="primary" Command="{Binding ConfirmCommand}" IsDefault="True"
+                <Button Classes="filled primary" Command="{Binding ConfirmCommand}" IsDefault="True"
                         Content="{Binding ConfirmLabel}" />
             </StackPanel>
         </StackPanel>

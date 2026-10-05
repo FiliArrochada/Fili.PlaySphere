@@ -7,7 +7,7 @@
         <StackPanel Spacing="14">
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Classes="subtitle" Text="Save details" />
-                <Button Grid.Column="1" Classes="icon" Command="{Binding CloseDialogCommand}"
+                <Button Grid.Column="1" Classes="iconButton" Command="{Binding CloseDialogCommand}"
                         AutomationProperties.Name="Close dialog">
                     <PathIcon Classes="sm" Data="{StaticResource IconClose}" />
                 </Button>
@@ -66,7 +66,7 @@
                         Content="Export…" />
                 <Button Classes="danger" Margin="0,0,8,8" Command="{Binding DeleteCommand}"
                         Content="Delete" />
-                <Button Classes="primary" Margin="0,0,0,8" Command="{Binding RestoreCommand}"
+                <Button Classes="filled primary" Margin="0,0,0,8" Command="{Binding RestoreCommand}"
                         IsDefault="True" Content="Restore" />
             </WrapPanel>
         </StackPanel>

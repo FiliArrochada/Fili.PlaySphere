@@ -44,7 +44,7 @@
                                      Value="{Binding DownloadProgress}"
                                      IsVisible="{Binding IsInstalling}" />
                     </StackPanel>
-                    <Button Grid.Column="2" Classes="icon"
+                    <Button Grid.Column="2" Classes="iconButton"
                             Command="{x:Static s:AppCommands.ToggleFavouriteStoreGame}"
                             CommandParameter="{Binding}"
                             AutomationProperties.Name="{Binding FavouriteLabel}"
@@ -58,7 +58,7 @@
                         </Panel>
                     </Button>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
-                        <Button Classes="primary" MinHeight="34" Padding="14,6"
+                        <Button Classes="filled primary" MinHeight="34" Padding="14,6"
                                 IsVisible="{Binding IsInstalled}"
                                 Command="{x:Static s:AppCommands.LaunchStoreGame}"
                                 CommandParameter="{Binding}"
@@ -79,7 +79,7 @@
                                 <TextBlock Text="Install" />
                             </StackPanel>
                         </Button>
-                        <Button Classes="icon" IsVisible="{Binding IsInstalling}"
+                        <Button Classes="iconButton" IsVisible="{Binding IsInstalling}"
                                 Command="{x:Static s:AppCommands.CancelStoreInstall}"
                                 CommandParameter="{Binding}"
                                 AutomationProperties.Name="Cancel install" ToolTip.Tip="Cancel install">
@@ -139,7 +139,7 @@
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
                                     VerticalAlignment="Bottom">
-                            <Button Classes="primary" IsVisible="{Binding Store.IsDisconnected}"
+                            <Button Classes="filled primary" IsVisible="{Binding Store.IsDisconnected}"
                                     Command="{x:Static s:AppCommands.ConnectStore}"
                                     CommandParameter="{Binding Store}"
                                     AutomationProperties.Name="{Binding Store.ConnectActionText}"
@@ -262,7 +262,7 @@
                                         <Border Grid.Column="2" Classes="badge" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding CountText}" />
                                         </Border>
-                                        <Button Grid.Column="3" Classes="icon" Margin="6,0,0,0"
+                                        <Button Grid.Column="3" Classes="iconButton" Margin="6,0,0,0"
                                                 Command="{x:Static s:AppCommands.RemoveStoreFolder}"
                                                 CommandParameter="{Binding}"
                                                 AutomationProperties.Name="Remove folder"
@@ -304,13 +304,13 @@
                               AutomationProperties.Name="Sort this store's games" />
                 </Grid>
                 <WrapPanel>
-                    <ToggleButton Classes="chip" Margin="0,0,8,8" Content="All"
+                    <ToggleButton Classes="filterChip" Margin="0,0,8,8" Content="All"
                                   IsChecked="{Binding IsAllFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="All" />
-                    <ToggleButton Classes="chip" Margin="0,0,8,8" Content="Installed"
+                    <ToggleButton Classes="filterChip" Margin="0,0,8,8" Content="Installed"
                                   IsChecked="{Binding IsInstalledFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="Installed" />
-                    <ToggleButton Classes="chip" Margin="0,0,8,8" Content="Favourites"
+                    <ToggleButton Classes="filterChip" Margin="0,0,8,8" Content="Favourites"
                                   IsChecked="{Binding IsFavouritesFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="Favourites" />
                 </WrapPanel>

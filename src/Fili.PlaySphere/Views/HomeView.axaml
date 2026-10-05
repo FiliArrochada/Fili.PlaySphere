@@ -15,7 +15,7 @@
 
             <!-- ===== Loading skeleton ===== -->
             <StackPanel IsVisible="{Binding IsLoading}" Spacing="16">
-                <Border Classes="skeleton" Height="120" />
+                <Border Classes="skeletonBlock" Height="120" />
                 <ctrl:SkeletonCards />
             </StackPanel>
 
@@ -33,7 +33,7 @@
                         <TextBlock Classes="muted" TextWrapping="Wrap"
                                    Text="Your whole gaming universe — every console, every save, one sphere." />
                         <WrapPanel>
-                            <Button Classes="primary" Margin="0,0,10,8"
+                            <Button Classes="filled primary" Margin="0,0,10,8"
                                     Command="{x:Static s:AppCommands.OpenRom}"
                                     AutomationProperties.Name="Play a ROM file">
                                 <StackPanel Orientation="Horizontal" Spacing="10">

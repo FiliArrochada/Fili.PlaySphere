@@ -70,7 +70,7 @@
 
                             <!-- Actions -->
                             <WrapPanel>
-                                <Button Classes="primary" Margin="0,4,10,0"
+                                <Button Classes="filled primary" Margin="0,4,10,0"
                                         IsVisible="{Binding Game.IsInstalled}"
                                         Command="{x:Static s:AppCommands.PlayGame}"
                                         CommandParameter="{Binding Game}"
@@ -81,7 +81,7 @@
                                         <TextBlock Text="Play" />
                                     </StackPanel>
                                 </Button>
-                                <Button Classes="primary" Margin="0,4,10,0"
+                                <Button Classes="filled primary" Margin="0,4,10,0"
                                         IsVisible="{Binding Game.IsNotInstalled}"
                                         Command="{x:Static s:AppCommands.DownloadGame}"
                                         CommandParameter="{Binding Game}"

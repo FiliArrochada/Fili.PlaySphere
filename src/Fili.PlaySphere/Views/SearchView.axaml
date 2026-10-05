@@ -23,7 +23,7 @@
                               Foreground="{DynamicResource AccentBrush}" />
                 </TextBox.InnerLeftContent>
                 <TextBox.InnerRightContent>
-                    <Button Classes="icon" Command="{Binding ClearQueryCommand}"
+                    <Button Classes="iconButton" Command="{Binding ClearQueryCommand}"
                             IsVisible="{Binding Query, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                             AutomationProperties.Name="Clear search">
                         <PathIcon Classes="sm" Data="{StaticResource IconClose}" />
@@ -44,7 +44,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:SearchCategory">
-                    <ToggleButton Classes="chip" Margin="0,0,8,8"
+                    <ToggleButton Classes="filterChip" Margin="0,0,8,8"
                                   IsChecked="{Binding IsSelected, Mode=OneWay}"
                                   Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).SelectCategoryCommand}"
                                   CommandParameter="{Binding}"

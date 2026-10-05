@@ -22,7 +22,7 @@
                 <Button Classes="danger" Command="{Binding ConfirmCommand}" IsDefault="True"
                         IsVisible="{Binding IsDestructive}"
                         Content="{Binding ConfirmLabel}" />
-                <Button Classes="primary" Command="{Binding ConfirmCommand}"
+                <Button Classes="filled primary" Command="{Binding ConfirmCommand}"
                         IsVisible="{Binding !IsDestructive}"
                         Content="{Binding ConfirmLabel}" />
             </StackPanel>

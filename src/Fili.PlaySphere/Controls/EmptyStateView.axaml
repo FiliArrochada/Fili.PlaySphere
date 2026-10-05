@@ -17,7 +17,7 @@
                        HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
             <TextBlock Classes="muted" Text="{Binding #Root.Message}"
                        HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
-            <Button Classes="primary" HorizontalAlignment="Center" Margin="0,8,0,0"
+            <Button Classes="filled primary" HorizontalAlignment="Center" Margin="0,8,0,0"
                     Command="{Binding #Root.ActionCommand}"
                     CommandParameter="{Binding #Root.ActionCommandParameter}"
                     IsVisible="{Binding #Root.ActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"

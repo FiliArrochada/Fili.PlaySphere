@@ -51,7 +51,7 @@
                 </StackPanel>
                 <TextBlock Classes="faint" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap"
                            Text="This is an interactive prototype — emulation and downloads are simulated." />
-                <Button Classes="primary" HorizontalAlignment="Stretch"
+                <Button Classes="filled primary" HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center" IsDefault="True"
                         Command="{Binding StartCommand}"
                         AutomationProperties.Name="Start exploring">

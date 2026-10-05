@@ -68,22 +68,22 @@
                     <!-- Actions -->
                     <StackPanel Grid.Column="2" Grid.RowSpan="3" Orientation="Horizontal" Spacing="4"
                                 VerticalAlignment="Center">
-                        <Button Classes="icon" IsVisible="{Binding CanPause}"
+                        <Button Classes="iconButton" IsVisible="{Binding CanPause}"
                                 Command="{x:Static s:AppCommands.PauseDownload}" CommandParameter="{Binding}"
                                 AutomationProperties.Name="Pause download" ToolTip.Tip="Pause">
                             <PathIcon Data="{StaticResource IconPause}" />
                         </Button>
-                        <Button Classes="icon" IsVisible="{Binding CanResume}"
+                        <Button Classes="iconButton" IsVisible="{Binding CanResume}"
                                 Command="{x:Static s:AppCommands.ResumeDownload}" CommandParameter="{Binding}"
                                 AutomationProperties.Name="Resume download" ToolTip.Tip="Resume">
                             <PathIcon Data="{StaticResource IconPlay}" />
                         </Button>
-                        <Button Classes="icon" IsVisible="{Binding IsFailed}"
+                        <Button Classes="iconButton" IsVisible="{Binding IsFailed}"
                                 Command="{x:Static s:AppCommands.RetryDownload}" CommandParameter="{Binding}"
                                 AutomationProperties.Name="Retry download" ToolTip.Tip="Retry">
                             <PathIcon Data="{StaticResource IconRetry}" />
                         </Button>
-                        <Button Classes="icon" IsVisible="{Binding CanCancel}"
+                        <Button Classes="iconButton" IsVisible="{Binding CanCancel}"
                                 Command="{x:Static s:AppCommands.CancelDownload}" CommandParameter="{Binding}"
                                 AutomationProperties.Name="Cancel download" ToolTip.Tip="Cancel">
                             <PathIcon Data="{StaticResource IconClose}"
@@ -132,7 +132,7 @@
                     <PathIcon Classes="sm" Data="{StaticResource IconWifi}"
                               Foreground="{DynamicResource TextMutedBrush}" />
                     <TextBlock Classes="muted" Text="Wi-Fi only" VerticalAlignment="Center" />
-                    <ToggleSwitch IsChecked="{Binding Downloads.WifiOnly}"
+                    <ToggleSwitch Classes="primary" IsChecked="{Binding Downloads.WifiOnly}"
                                   AutomationProperties.Name="Download on Wi-Fi only"
                                   OnContent="" OffContent="" />
                 </StackPanel>
@@ -141,16 +141,16 @@
 
         <!-- Tabs -->
         <WrapPanel Grid.Row="2" Margin="0,0,0,8">
-            <ToggleButton Classes="chip" Margin="0,0,8,8" IsChecked="{Binding IsActiveTab, Mode=OneWay}"
+            <ToggleButton Classes="filterChip" Margin="0,0,8,8" IsChecked="{Binding IsActiveTab, Mode=OneWay}"
                           Command="{Binding SelectTabCommand}" CommandParameter="Active"
                           Content="{Binding ActiveTabLabel}" />
-            <ToggleButton Classes="chip" Margin="0,0,8,8" IsChecked="{Binding IsQueuedTab, Mode=OneWay}"
+            <ToggleButton Classes="filterChip" Margin="0,0,8,8" IsChecked="{Binding IsQueuedTab, Mode=OneWay}"
                           Command="{Binding SelectTabCommand}" CommandParameter="Queued"
                           Content="{Binding QueuedTabLabel}" />
-            <ToggleButton Classes="chip" Margin="0,0,8,8" IsChecked="{Binding IsCompletedTab, Mode=OneWay}"
+            <ToggleButton Classes="filterChip" Margin="0,0,8,8" IsChecked="{Binding IsCompletedTab, Mode=OneWay}"
                           Command="{Binding SelectTabCommand}" CommandParameter="Completed"
                           Content="{Binding CompletedTabLabel}" />
-            <ToggleButton Classes="chip" Margin="0,0,8,8" IsChecked="{Binding IsFailedTab, Mode=OneWay}"
+            <ToggleButton Classes="filterChip" Margin="0,0,8,8" IsChecked="{Binding IsFailedTab, Mode=OneWay}"
                           Command="{Binding SelectTabCommand}" CommandParameter="Failed"
                           Content="{Binding FailedTabLabel}" />
         </WrapPanel>

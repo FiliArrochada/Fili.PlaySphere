@@ -108,10 +108,11 @@
     </Style>
 
     <!-- ============ Buttons ============ -->
-    <!-- `primary` is MudBlazor's vocabulary (Color.Primary), so Fili.Theme.MudAvalonia claims
-         Button.primary and retemplates it as a Material contained button. That is deliberate,
-         not a clash to work around: the theme owns the SHAPE and the interaction states
-         (elevation 2 -> 4 -> 8 plus a tinted state layer), this app owns the COLOUR.
+    <!-- `primary` is MudBlazor's vocabulary (Color.Primary), and since theme 0.2 it is ONLY a
+         colour: `primary` alone is a primary TEXT button, and the contained shape is
+         `filled primary` - which is what every primary button here says. That pairing is
+         deliberate, not a clash to work around: the theme owns the SHAPE and the interaction
+         states (elevation 2 -> 4 -> 8 plus a tinted state layer), this app owns the COLOUR.
 
          Background/Foreground below are therefore belt-and-braces - AccentBrush and
          OnAccentBrush are the same values Palette.Dark already writes into FiliPrimaryColor
@@ -158,8 +159,10 @@
         <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
     </Style>
 
-    <!-- Square icon-only button; MinWidth/Height keep touch targets ≥40px. -->
-    <Style Selector="Button.icon">
+    <!-- Square icon-only button; MinWidth/Height keep touch targets ≥40px. `iconButton`, not
+         `icon`: theme 0.2 claimed `Button.icon` for MudIconButton, and its padding, round
+         corners and 24px PathIcon sizing leaked into these through every setter not set here. -->
+    <Style Selector="Button.iconButton">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         <Setter Property="BorderThickness" Value="0" />
@@ -170,13 +173,15 @@
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.iconButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
 
     <!-- ============ Filter chips ============ -->
-    <Style Selector="ToggleButton.chip">
+    <!-- `filterChip`, not `chip`: theme 0.2 claimed `ToggleButton.chip` for MudChip, which swaps in
+         a whole control theme of its own. -->
+    <Style Selector="ToggleButton.filterChip">
         <Setter Property="Background" Value="{DynamicResource SurfaceHighBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
@@ -187,15 +192,15 @@
         <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style Selector="ToggleButton.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="ToggleButton.filterChip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
-    <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="ToggleButton.filterChip:checked /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     </Style>
-    <Style Selector="ToggleButton.chip:checked">
+    <Style Selector="ToggleButton.filterChip:checked">
         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     </Style>
 
@@ -302,7 +307,9 @@
     </Style>
 
     <!-- ============ Skeleton (pulse animation lives in Motion.axaml) ============ -->
-    <Style Selector="Border.skeleton">
+    <!-- `skeletonBlock`, not `skeleton`: theme 0.2 claimed `Border.skeleton` for MudSkeleton, whose
+         20px height, scaleY(0.6) and own pulse leaked into these. -->
+    <Style Selector="Border.skeletonBlock">
         <Setter Property="Background" Value="{DynamicResource SkeletonBrush}" />
         <Setter Property="CornerRadius" Value="8" />
     </Style>
