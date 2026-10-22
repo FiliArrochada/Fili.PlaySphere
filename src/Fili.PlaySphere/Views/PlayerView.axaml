@@ -41,13 +41,13 @@
             <StackPanel Spacing="4">
                 <TextBlock Classes="title" Text="{Binding GameTitle}" TextTrimming="CharacterEllipsis" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Border Classes="badge accent">
+                    <Border Classes="tag accent">
                         <TextBlock Text="{Binding SystemLabel}" />
                     </Border>
-                    <Border Classes="badge">
+                    <Border Classes="tag">
                         <TextBlock Text="{Binding CoreLabel}" />
                     </Border>
-                    <Border Classes="badge magenta" IsVisible="{Binding IsPaused}">
+                    <Border Classes="tag magenta" IsVisible="{Binding IsPaused}">
                         <TextBlock Text="Paused" />
                     </Border>
                     <TextBlock Classes="faint" FontSize="{DynamicResource FontSizeCaption}"

@@ -24,7 +24,7 @@
                                            Initials="{Binding Initials}"
                                            CoverImage="{Binding CoverImage}"
                                            CoverCornerRadius="0" />
-                        <Border Classes="badge success" HorizontalAlignment="Left"
+                        <Border Classes="tag success" HorizontalAlignment="Left"
                                 VerticalAlignment="Top" Margin="6,6,0,0">
                             <TextBlock Text="Installed" />
                         </Border>

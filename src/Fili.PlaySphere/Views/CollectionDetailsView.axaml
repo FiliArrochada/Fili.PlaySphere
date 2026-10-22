@@ -24,7 +24,7 @@
                                           Foreground="{DynamicResource Accent3Brush}" />
                                 <TextBlock Classes="title" Text="{Binding Collection.Name}"
                                            TextWrapping="Wrap" />
-                                <Border Classes="badge" VerticalAlignment="Center"
+                                <Border Classes="tag" VerticalAlignment="Center"
                                         IsVisible="{Binding Collection.IsBuiltIn}">
                                     <TextBlock Text="Built-in" />
                                 </Border>

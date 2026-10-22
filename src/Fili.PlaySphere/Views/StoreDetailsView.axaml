@@ -27,13 +27,13 @@
                             <Run Text="{Binding Developer}" /><Run Text=" · " /><Run Text="{Binding YearText}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
                         </TextBlock>
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Border Classes="badge success" IsVisible="{Binding IsInstalled}">
+                            <Border Classes="tag success" IsVisible="{Binding IsInstalled}">
                                 <TextBlock Text="Installed" />
                             </Border>
-                            <Border Classes="badge accent" IsVisible="{Binding IsInstalling}">
+                            <Border Classes="tag accent" IsVisible="{Binding IsInstalling}">
                                 <TextBlock Text="{Binding StatusText}" />
                             </Border>
-                            <Border Classes="badge magenta" IsVisible="{Binding IsOffline}">
+                            <Border Classes="tag magenta" IsVisible="{Binding IsOffline}">
                                 <TextBlock Text="Offline folder" />
                             </Border>
                             <TextBlock Classes="faint" FontSize="11" Text="{Binding PlaytimeText}"
@@ -119,16 +119,16 @@
                         </Border>
                         <StackPanel Grid.Column="1" Margin="16,0" Spacing="6" VerticalAlignment="Bottom">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Border Classes="badge">
+                                <Border Classes="tag">
                                     <TextBlock Text="{Binding Store.Backend}" />
                                 </Border>
-                                <Border Classes="badge success" IsVisible="{Binding Store.IsSteadyConnected}">
+                                <Border Classes="tag success" IsVisible="{Binding Store.IsSteadyConnected}">
                                     <TextBlock Text="{Binding Store.StatusText}" />
                                 </Border>
-                                <Border Classes="badge accent" IsVisible="{Binding Store.IsBusy}">
+                                <Border Classes="tag accent" IsVisible="{Binding Store.IsBusy}">
                                     <TextBlock Text="{Binding Store.StatusText}" />
                                 </Border>
-                                <Border Classes="badge magenta" IsVisible="{Binding Store.DrmFree}">
+                                <Border Classes="tag magenta" IsVisible="{Binding Store.DrmFree}">
                                     <TextBlock Text="DRM-free" />
                                 </Border>
                             </StackPanel>
@@ -178,10 +178,10 @@
                     <StackPanel Spacing="2" MaxWidth="800">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <TextBlock FontWeight="SemiBold" Text="Backend" />
-                            <Border Classes="badge success" IsVisible="{Binding Store.HasRealBackend}">
+                            <Border Classes="tag success" IsVisible="{Binding Store.HasRealBackend}">
                                 <TextBlock Text="Real" />
                             </Border>
-                            <Border Classes="badge" IsVisible="{Binding !Store.HasRealBackend}">
+                            <Border Classes="tag" IsVisible="{Binding !Store.HasRealBackend}">
                                 <TextBlock Text="Simulated" />
                             </Border>
                         </StackPanel>
@@ -252,14 +252,14 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:StoreFolderItem">
-                                <Border Classes="card" Padding="12,10">
+                                <Border Classes="card outlined" Padding="12,10">
                                     <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                                         <PathIcon Classes="sm" Data="{StaticResource IconFolder}"
                                                   Foreground="{DynamicResource AccentBrush}"
                                                   VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center"
                                                    Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
-                                        <Border Grid.Column="2" Classes="badge" VerticalAlignment="Center">
+                                        <Border Grid.Column="2" Classes="tag" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding CountText}" />
                                         </Border>
                                         <Button Grid.Column="3" Classes="iconButton" Margin="6,0,0,0"

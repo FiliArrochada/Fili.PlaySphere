@@ -12,7 +12,7 @@
 
     <UserControl.Resources>
         <DataTemplate x:Key="DownloadItemTemplate" x:DataType="m:DownloadTask">
-            <Border Classes="card" Margin="0,0,0,10" Padding="14">
+            <Border Classes="card outlined" Margin="0,0,0,10" Padding="14">
                 <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto">
                     <!-- Cover thumbnail; opens the game -->
                     <Button Grid.RowSpan="3" Theme="{StaticResource CardButtonTheme}"
@@ -32,19 +32,19 @@
                             <TextBlock Classes="caption" Text="{Binding Game.ConsoleName}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
-                            <Border Classes="badge accent" IsVisible="{Binding IsActive}">
+                            <Border Classes="tag accent" IsVisible="{Binding IsActive}">
                                 <TextBlock Text="Downloading" />
                             </Border>
-                            <Border Classes="badge" IsVisible="{Binding IsQueued}">
+                            <Border Classes="tag" IsVisible="{Binding IsQueued}">
                                 <TextBlock Text="Queued" />
                             </Border>
-                            <Border Classes="badge" IsVisible="{Binding IsPaused}">
+                            <Border Classes="tag" IsVisible="{Binding IsPaused}">
                                 <TextBlock Text="Paused" />
                             </Border>
-                            <Border Classes="badge success" IsVisible="{Binding IsCompleted}">
+                            <Border Classes="tag success" IsVisible="{Binding IsCompleted}">
                                 <TextBlock Text="Completed" />
                             </Border>
-                            <Border Classes="badge danger" IsVisible="{Binding IsFailed}">
+                            <Border Classes="tag danger" IsVisible="{Binding IsFailed}">
                                 <TextBlock Text="Failed" />
                             </Border>
                         </StackPanel>

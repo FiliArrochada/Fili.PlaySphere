@@ -67,7 +67,7 @@
                 </WrapPanel>
 
                 <!-- ===== Active download summary ===== -->
-                <Border Classes="card" IsVisible="{Binding ActiveDownload, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Border Classes="card outlined" IsVisible="{Binding ActiveDownload, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
                         <ctrl:CoverArtView Grid.RowSpan="2" Width="64" Height="44"
                                            InitialsFontSize="14"

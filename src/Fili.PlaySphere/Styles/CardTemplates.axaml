@@ -37,15 +37,15 @@
                         </Panel>
                     </Button>
                     <!-- Install/download status chip -->
-                    <Border Classes="badge success" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    <Border Classes="tag success" HorizontalAlignment="Left" VerticalAlignment="Top"
                             Margin="6,6,0,0" IsVisible="{Binding IsInstalled}">
                         <TextBlock Text="Installed" />
                     </Border>
-                    <Border Classes="badge accent" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    <Border Classes="tag accent" HorizontalAlignment="Left" VerticalAlignment="Top"
                             Margin="6,6,0,0" IsVisible="{Binding IsBusy}">
                         <TextBlock Text="{Binding StatusText}" />
                     </Border>
-                    <Border Classes="badge danger" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    <Border Classes="tag danger" HorizontalAlignment="Left" VerticalAlignment="Top"
                             Margin="6,6,0,0"
                             IsVisible="{Binding InstallState, Converter={x:Static conv:Conv.IsFailedState}}">
                         <TextBlock Text="Failed" />
@@ -108,13 +108,13 @@
                         <Run Text="{Binding ConsoleName}" /><Run Text=" · " /><Run Text="{Binding ReleaseYear}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
                     </TextBlock>
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Border Classes="badge success" IsVisible="{Binding IsInstalled}">
+                        <Border Classes="tag success" IsVisible="{Binding IsInstalled}">
                             <TextBlock Text="Installed" />
                         </Border>
-                        <Border Classes="badge accent" IsVisible="{Binding IsBusy}">
+                        <Border Classes="tag accent" IsVisible="{Binding IsBusy}">
                             <TextBlock Text="{Binding StatusText}" />
                         </Border>
-                        <Border Classes="badge danger"
+                        <Border Classes="tag danger"
                                 IsVisible="{Binding InstallState, Converter={x:Static conv:Conv.IsFailedState}}">
                             <TextBlock Text="Failed" />
                         </Border>
@@ -234,16 +234,16 @@
                     <!-- Status badges: wrap so several never overflow the card. -->
                     <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Top"
                                Margin="60,8,8,0" ItemSpacing="6" LineSpacing="4">
-                        <Border Classes="badge success" IsVisible="{Binding Store.IsSteadyConnected}">
+                        <Border Classes="tag success" IsVisible="{Binding Store.IsSteadyConnected}">
                             <TextBlock Text="{Binding Store.StatusText}" />
                         </Border>
-                        <Border Classes="badge accent" IsVisible="{Binding Store.IsBusy}">
+                        <Border Classes="tag accent" IsVisible="{Binding Store.IsBusy}">
                             <TextBlock Text="{Binding Store.StatusText}" />
                         </Border>
-                        <Border Classes="badge success" IsVisible="{Binding Store.HasLocalOnlyLibrary}">
+                        <Border Classes="tag success" IsVisible="{Binding Store.HasLocalOnlyLibrary}">
                             <TextBlock Text="{Binding Store.StatusText}" />
                         </Border>
-                        <Border Classes="badge" IsVisible="{Binding Store.ShowNotConnectedBadge}">
+                        <Border Classes="tag" IsVisible="{Binding Store.ShowNotConnectedBadge}">
                             <TextBlock Text="{Binding Store.StatusText}" />
                         </Border>
                     </WrapPanel>
@@ -253,7 +253,7 @@
                         <TextBlock Text="{Binding Store.Name}" FontWeight="Bold"
                                    FontSize="{DynamicResource FontSizeH3}" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
-                        <Border Grid.Column="1" Classes="badge" VerticalAlignment="Center">
+                        <Border Grid.Column="1" Classes="tag" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Store.Backend}" />
                         </Border>
                     </Grid>
@@ -355,7 +355,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="4" HorizontalAlignment="Right"
                             VerticalAlignment="Center">
-                    <Border Classes="badge magenta" HorizontalAlignment="Right">
+                    <Border Classes="tag magenta" HorizontalAlignment="Right">
                         <TextBlock Text="{Binding Achievement.RarityText}" />
                     </Border>
                     <TextBlock Classes="faint" FontSize="11" HorizontalAlignment="Right"

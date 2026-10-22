@@ -49,7 +49,11 @@ Foreground, and the theme's `h2` supplied `LineHeight` 72 and `LetterSpacing` -0
 - `Button.primary` is the one deliberate exception, where the theme's shape is wanted — and since
   theme 0.2 a colour class is only a colour, so the contained shape is `filled primary`.
 - The 0.2 names collided too and were renamed the same way: `Button.icon` → `iconButton`,
-  `ToggleButton.chip` → `filterChip`, `Border.skeleton` → `skeletonBlock`.
+  `ToggleButton.chip` → `filterChip`, `Border.skeleton` → `skeletonBlock`. Later ones likewise:
+  `Border.badge` → `tag` (0.7's `badge` is MudBadge) and `Button.nav` → `navItem` (0.9's `nav` is
+  MudNavMenu).
+- `Border.card` is the other deliberate adoption: since 0.7 it is MudCard, and every card here is
+  `card outlined` (no elevation, a hairline), with the app's radius, padding and colours on top.
 - Switches and checkboxes carry `primary`, because the theme's default became MudBlazor's grey
   `Color.Default`.
 

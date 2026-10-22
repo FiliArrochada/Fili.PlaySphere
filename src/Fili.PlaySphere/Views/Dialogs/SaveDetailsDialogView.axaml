@@ -13,17 +13,17 @@
                 </Button>
             </Grid>
 
-            <Border Classes="card" Padding="14">
+            <Border Classes="card outlined" Padding="14">
                 <StackPanel Spacing="8">
                     <TextBlock Text="{Binding Save.Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Border Classes="badge accent">
+                        <Border Classes="tag accent">
                             <TextBlock Text="{Binding Save.KindText}" />
                         </Border>
-                        <Border Classes="badge">
+                        <Border Classes="tag">
                             <TextBlock Text="{Binding Save.SyncText}" />
                         </Border>
-                        <Border Classes="badge danger" IsVisible="{Binding Save.HasConflict}">
+                        <Border Classes="tag danger" IsVisible="{Binding Save.HasConflict}">
                             <TextBlock Text="Conflict" />
                         </Border>
                     </StackPanel>

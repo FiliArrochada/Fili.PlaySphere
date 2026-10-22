@@ -205,6 +205,10 @@
     </Style>
 
     <!-- ============ Cards / panels ============ -->
+    <!-- `card` is the theme's MudCard (since theme 0.7), and every card here is `card outlined`:
+         MudCard's Outlined variant, a hairline and no elevation, which is the flat bordered card
+         this app always drew. Without `outlined` the theme adds MudCard's elevation-1 shadow. The
+         setters below keep the arcade radius, padding and colours on top of the theme's card. -->
     <Style Selector="Border.card">
         <Setter Property="Background" Value="{DynamicResource CardBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
@@ -270,39 +274,41 @@
         <Setter Property="BoxShadow" Value="0 12 48 0 #B307070F" />
     </Style>
 
-    <!-- ============ Badges ============ -->
-    <Style Selector="Border.badge">
+    <!-- ============ Status tags ============ -->
+    <!-- `tag`, not `badge`: theme 0.7 claimed `badge` for MudBadge, a HeaderedContentControl that
+         decorates another control. These are standalone status labels, which MudBadge is not. -->
+    <Style Selector="Border.tag">
         <Setter Property="Background" Value="{DynamicResource SurfaceHighBrush}" />
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Padding" Value="7,3" />
     </Style>
-    <Style Selector="Border.badge > TextBlock">
+    <Style Selector="Border.tag > TextBlock">
         <Setter Property="FontSize" Value="11" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
-    <Style Selector="Border.badge.accent">
+    <Style Selector="Border.tag.accent">
         <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
     </Style>
-    <Style Selector="Border.badge.accent > TextBlock">
+    <Style Selector="Border.tag.accent > TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     </Style>
-    <Style Selector="Border.badge.success">
+    <Style Selector="Border.tag.success">
         <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
     </Style>
-    <Style Selector="Border.badge.success > TextBlock">
+    <Style Selector="Border.tag.success > TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
     </Style>
-    <Style Selector="Border.badge.danger">
+    <Style Selector="Border.tag.danger">
         <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
     </Style>
-    <Style Selector="Border.badge.danger > TextBlock">
+    <Style Selector="Border.tag.danger > TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
-    <Style Selector="Border.badge.magenta">
+    <Style Selector="Border.tag.magenta">
         <Setter Property="Background" Value="{DynamicResource Accent2SoftBrush}" />
     </Style>
-    <Style Selector="Border.badge.magenta > TextBlock">
+    <Style Selector="Border.tag.magenta > TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource Accent2Brush}" />
     </Style>
 

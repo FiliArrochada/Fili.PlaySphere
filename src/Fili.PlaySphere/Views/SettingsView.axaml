@@ -73,7 +73,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
-                                <Border Classes="card" Padding="12,10">
+                                <Border Classes="card outlined" Padding="12,10">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
                                         <PathIcon Classes="sm" Data="{StaticResource IconFolder}"
                                                   Foreground="{DynamicResource AccentBrush}" />
@@ -100,7 +100,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:CoreInfo">
-                                <Border Classes="card" Padding="12,10">
+                                <Border Classes="card outlined" Padding="12,10">
                                     <Grid ColumnDefinitions="Auto,*,Auto">
                                         <PathIcon Classes="sm" Data="{StaticResource IconChip}"
                                                   Foreground="{DynamicResource Accent3Brush}"
@@ -130,7 +130,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
-                                <Border Classes="card" Padding="12,10">
+                                <Border Classes="card outlined" Padding="12,10">
                                     <Grid ColumnDefinitions="Auto,*,Auto">
                                         <PathIcon Classes="sm" Data="{StaticResource IconGamepad}"
                                                   Foreground="{DynamicResource AccentBrush}"

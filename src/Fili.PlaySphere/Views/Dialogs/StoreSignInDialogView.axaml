@@ -11,7 +11,7 @@
                        Text="You sign in on the store's own website — this app never sees your password." />
 
             <!-- Step 1 -->
-            <Border Classes="card" Padding="14">
+            <Border Classes="card outlined" Padding="14">
                 <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Border Width="22" Height="22" CornerRadius="11"
@@ -22,7 +22,7 @@
                         </Border>
                         <TextBlock FontWeight="SemiBold" Text="Open the store's login page"
                                    VerticalAlignment="Center" />
-                        <Border Classes="badge success" IsVisible="{Binding BrowserOpened}"
+                        <Border Classes="tag success" IsVisible="{Binding BrowserOpened}"
                                 VerticalAlignment="Center">
                             <TextBlock Text="Opened" />
                         </Border>
@@ -43,7 +43,7 @@
             </Border>
 
             <!-- Step 2 -->
-            <Border Classes="card" Padding="14">
+            <Border Classes="card outlined" Padding="14">
                 <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Border Width="22" Height="22" CornerRadius="11"

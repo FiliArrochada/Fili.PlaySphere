@@ -18,11 +18,11 @@
                     <PathIcon Classes="sm" Data="{StaticResource IconCloud}"
                               Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
                     <TextBlock Classes="muted" Text="{Binding SyncSummary}" VerticalAlignment="Center" />
-                    <Border Classes="badge accent" IsVisible="{Binding IsSyncInProgress}"
+                    <Border Classes="tag accent" IsVisible="{Binding IsSyncInProgress}"
                             VerticalAlignment="Center">
                         <TextBlock Text="Sync in progress…" />
                     </Border>
-                    <Border Classes="badge danger" IsVisible="{Binding HasConflicts}"
+                    <Border Classes="tag danger" IsVisible="{Binding HasConflicts}"
                             VerticalAlignment="Center">
                         <TextBlock Text="Conflicts need attention" />
                     </Border>
@@ -82,7 +82,7 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="m:SaveFile">
-                                            <Border Classes="card" Padding="12">
+                                            <Border Classes="card outlined" Padding="12">
                                                 <Grid ColumnDefinitions="Auto,*,Auto">
                                                     <Border Width="38" Height="38" CornerRadius="10"
                                                             Background="{DynamicResource SurfaceHighBrush}"
@@ -98,11 +98,11 @@
                                                             <Run Text="{Binding KindText}" /><Run Text=" · " /><Run Text="{Binding SizeText}" /><Run Text=" · " /><Run Text="{Binding ModifiedText}" />
                                                         </TextBlock>
                                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                                            <Border Classes="badge"
+                                                            <Border Classes="tag"
                                                                     IsVisible="{Binding !HasConflict}">
                                                                 <TextBlock Text="{Binding SyncText}" />
                                                             </Border>
-                                                            <Border Classes="badge danger"
+                                                            <Border Classes="tag danger"
                                                                     IsVisible="{Binding HasConflict}">
                                                                 <TextBlock Text="Sync conflict" />
                                                             </Border>

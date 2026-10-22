@@ -153,7 +153,7 @@
                                                     <Run Text="{Binding StoreName}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
                                                 </TextBlock>
                                             </StackPanel>
-                                            <Border Grid.Column="2" Classes="badge success" VerticalAlignment="Center"
+                                            <Border Grid.Column="2" Classes="tag success" VerticalAlignment="Center"
                                                     IsVisible="{Binding IsInstalled}">
                                                 <TextBlock Text="Installed" />
                                             </Border>

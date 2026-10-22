@@ -44,7 +44,10 @@
         </Style>
 
         <!-- ===== Sidebar nav buttons ===== -->
-        <Style Selector="Button.nav">
+        <!-- `navItem`, not `nav`: theme 0.9 claimed `nav` for MudNavMenu on a TreeView. The sidebar
+             stays this app's own grouped Heroic-style list of buttons (badges, store submenu,
+             collapse), which a nav TreeView does not draw. -->
+        <Style Selector="Button.navItem">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
             <Setter Property="BorderThickness" Value="0" />
@@ -54,21 +57,21 @@
             <Setter Property="Padding" Value="12,0" />
             <Setter Property="MinHeight" Value="40" />
         </Style>
-        <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button.navItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         </Style>
-        <Style Selector="Button.nav.selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button.navItem.selected /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
         </Style>
-        <Style Selector="Button.nav.selected">
+        <Style Selector="Button.navItem.selected">
             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
         </Style>
-        <Style Selector="Button.nav Rectangle.navIndicator">
+        <Style Selector="Button.navItem Rectangle.navIndicator">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="Button.nav.selected Rectangle.navIndicator">
+        <Style Selector="Button.navItem.selected Rectangle.navIndicator">
             <Setter Property="IsVisible" Value="True" />
         </Style>
 
@@ -99,7 +102,7 @@
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
             <Setter Property="Margin" Value="12,10,12,2" />
         </Style>
-        <Style Selector="Button.nav.storeLink">
+        <Style Selector="Button.navItem.storeLink">
             <Setter Property="MinHeight" Value="40" />
         </Style>
         <Style Selector="Border.sidebarDivider">
@@ -148,7 +151,7 @@
         <!-- Shared sidebar row, used by every group and by the single store entry;
              the command comes from AppCommands so no ancestor lookup is needed. -->
         <DataTemplate x:Key="SidebarNavItem" x:DataType="vm:NavItem">
-            <Button Classes="nav"
+            <Button Classes="navItem"
                     Classes.selected="{Binding IsSelected}"
                     Command="{x:Static s:AppCommands.OpenSection}"
                     CommandParameter="{Binding Title}"
@@ -165,7 +168,7 @@
                     <TextBlock Grid.Column="2" Classes="navLabel"
                                Text="{Binding Title}" Margin="12,0,0,0"
                                FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <Border Grid.Column="3" Classes="badge magenta"
+                    <Border Grid.Column="3" Classes="tag magenta"
                             IsVisible="{Binding HasBadge}" VerticalAlignment="Center">
                         <TextBlock Text="{Binding BadgeText}" />
                     </Border>
@@ -175,7 +178,7 @@
 
         <!-- One row per storefront; status is spelled out, never colour alone. -->
         <DataTemplate x:Key="SidebarStoreItem" x:DataType="m:GameStore">
-            <Button Classes="nav storeLink"
+            <Button Classes="navItem storeLink"
                     Command="{x:Static s:AppCommands.OpenStore}"
                     CommandParameter="{Binding}"
                     AutomationProperties.Name="{Binding Name}"
@@ -247,7 +250,7 @@
                                           Foreground="{DynamicResource TextFaintBrush}" />
                                 <TextBlock Grid.Column="1" Margin="10,0,0,0" Classes="faint"
                                            Text="Search games, consoles, collections…" />
-                                <Border Grid.Column="2" Classes="badge">
+                                <Border Grid.Column="2" Classes="tag">
                                     <TextBlock Text="Ctrl+K" />
                                 </Border>
                             </Grid>
@@ -309,7 +312,7 @@
                         BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,1,0">
                     <Grid RowDefinitions="Auto,*,Auto">
                         <!-- Account block: Heroic shows the signed-in user at the top -->
-                        <Button Grid.Row="0" Classes="nav" Margin="10,12,10,0"
+                        <Button Grid.Row="0" Classes="navItem" Margin="10,12,10,0"
                                 Command="{Binding OpenProfileCommand}"
                                 AutomationProperties.Name="Player profile"
                                 ToolTip.Tip="Player One — local profile">
@@ -379,7 +382,7 @@
                                     </ItemsControl.ItemsPanel>
                                 </ItemsControl>
                                 <!-- Our extra, in the slot where Heroic offers Add Game -->
-                                <Button Classes="nav" Command="{x:Static s:AppCommands.OpenRom}"
+                                <Button Classes="navItem" Command="{x:Static s:AppCommands.OpenRom}"
                                         AutomationProperties.Name="Play a ROM"
                                         ToolTip.Tip="Open a ROM file and play it">
                                     <Grid ColumnDefinitions="Auto,Auto,*" Height="40">
@@ -394,7 +397,7 @@
                                 <!-- After the last separator, mirroring Heroic: docs, community,
                                      support, then Quit. Version + changelog live in the footer. -->
                                 <Border Classes="sidebarDivider" />
-                                <Button Classes="nav" Command="{Binding OpenLinkCommand}"
+                                <Button Classes="navItem" Command="{Binding OpenLinkCommand}"
                                         CommandParameter="{x:Static s:AppLinks.Documentation}"
                                         AutomationProperties.Name="Documentation"
                                         ToolTip.Tip="Documentation (opens in your browser)">
@@ -405,7 +408,7 @@
                                                    Margin="12,0,0,0" VerticalAlignment="Center" />
                                     </Grid>
                                 </Button>
-                                <Button Classes="nav" Command="{Binding OpenLinkCommand}"
+                                <Button Classes="navItem" Command="{Binding OpenLinkCommand}"
                                         CommandParameter="{x:Static s:AppLinks.Community}"
                                         AutomationProperties.Name="Community"
                                         ToolTip.Tip="Community (opens in your browser)">
@@ -416,7 +419,7 @@
                                                    Margin="12,0,0,0" VerticalAlignment="Center" />
                                     </Grid>
                                 </Button>
-                                <Button Classes="nav" Command="{Binding OpenLinkCommand}"
+                                <Button Classes="navItem" Command="{Binding OpenLinkCommand}"
                                         CommandParameter="{x:Static s:AppLinks.ReportProblem}"
                                         AutomationProperties.Name="Report a problem"
                                         ToolTip.Tip="Report a problem (opens in your browser)">
@@ -427,7 +430,7 @@
                                                    Margin="12,0,0,0" VerticalAlignment="Center" />
                                     </Grid>
                                 </Button>
-                                <Button Classes="nav" Command="{Binding OpenLinkCommand}"
+                                <Button Classes="navItem" Command="{Binding OpenLinkCommand}"
                                         CommandParameter="{x:Static s:AppLinks.Support}"
                                         AutomationProperties.Name="Support the project"
                                         ToolTip.Tip="Support the project (opens in your browser)">
@@ -438,7 +441,7 @@
                                                    Margin="12,0,0,0" VerticalAlignment="Center" />
                                     </Grid>
                                 </Button>
-                                <Button Classes="nav" Command="{Binding QuitCommand}"
+                                <Button Classes="navItem" Command="{Binding QuitCommand}"
                                         IsVisible="{Binding CanQuit}"
                                         AutomationProperties.Name="Quit Fili.PlaySphere"
                                         ToolTip.Tip="Quit">
@@ -456,7 +459,7 @@
                         <StackPanel Grid.Row="2" Margin="10,0,10,8" Spacing="2">
                             <Border Classes="sidebarDivider" />
                             <Grid ColumnDefinitions="*,Auto">
-                                <Button Grid.Column="0" Classes="nav"
+                                <Button Grid.Column="0" Classes="navItem"
                                         Command="{Binding ShowAboutCommand}"
                                         AutomationProperties.Name="Version and what is new"
                                         ToolTip.Tip="Version — what is new in this build">
@@ -545,7 +548,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:NavItem">
-                                <Button Classes="nav"
+                                <Button Classes="navItem"
                                         Classes.selected="{Binding IsSelected}"
                                         Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectSectionCommand}"
                                         CommandParameter="{Binding}"
@@ -555,7 +558,7 @@
                                                   VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold"
                                                    Margin="12,0,0,0" VerticalAlignment="Center" />
-                                        <Border Grid.Column="2" Classes="badge magenta"
+                                        <Border Grid.Column="2" Classes="tag magenta"
                                                 IsVisible="{Binding HasBadge}" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding BadgeText}" />
                                         </Border>
@@ -591,7 +594,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="m:AppNotification">
-                                    <Border Classes="card" Padding="12">
+                                    <Border Classes="card outlined" Padding="12">
                                         <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
                                             <PathIcon Grid.RowSpan="3" Classes="sm" Margin="0,2,10,0"
                                                       VerticalAlignment="Top"
