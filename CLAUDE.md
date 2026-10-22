@@ -100,10 +100,10 @@ All frontend features live in **Fili.PlaySphere**:
 
 ## Conventions
 
-- **GogNet** comes from the sibling `Gog.NET/` repo (follows `guidelines/refit-api-client-sdk.md`),
-  referenced by the relative path `..\..\..\Gog.NET\src\GogNet\GogNet.csproj`, so that repo must be
-  checked out next to this one to build; swap for a `PackageReference` once GogNet is on NuGet. It
-  wraps only GOG's **public, anonymous** endpoints — account OAuth stays in `Fili.PlaySphere.Stores/Auth`.
+- **GogNet** comes from the sibling `Gog.NET/` repo, referenced by the relative path
+  `..\..\..\Gog.NET\src\GogNet\GogNet.csproj`, so that repo must be checked out next to this one to
+  build; swap for a `PackageReference` once GogNet is on NuGet. It wraps only GOG's **public,
+  anonymous** endpoints — account OAuth stays in `Fili.PlaySphere.Stores/Auth`.
 - Keep all Avalonia packages on the same version (in `Directory.Packages.props`).
 - Compiled bindings are on: every view and DataTemplate needs `x:DataType`. `TextBox.Watermark` is
   obsolete in Avalonia 12 — use `PlaceholderText`.
