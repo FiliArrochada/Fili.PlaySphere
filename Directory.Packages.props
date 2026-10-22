@@ -19,7 +19,7 @@
 
         <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />
 
-        <!-- The workspace design-system theme. Package id Fili.MudAvalonia.Theme, assembly
+        <!-- The theme. Package id Fili.MudAvalonia.Theme, assembly
              Fili.Theme.MudAvalonia. It needs the Avalonia version above (12.1.3 or later) and
              themes controls by type, so a bump can restyle a screen this repo never touched:
              docs/versions.md in the theme repo lists what each upgrade moves, and the Desktop

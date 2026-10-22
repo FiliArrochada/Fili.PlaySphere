@@ -36,7 +36,7 @@ Last updated: 2026-10-16 (Avalonia 12.1.3 and Fili.Theme.MudAvalonia 0.9.4; net1
 | **Installed store games listed in the library** | ✅ | Library shows an "Installed" section with every installed/local store game (Steam, Epic, GOG, Amazon, folder imports) above the console games, the way Heroic keeps one library; search and the favourites chip apply, console/genre/year filters hide it rather than pretend to match |
 | **Real store artwork on cards** | ✅ | Steam library art from the public CDN by appid, Epic keyImages from legendary metadata, GOG **portrait box art** via the v2 games API using the `GogNet` SDK (`gog:<productId>` token resolved outside the offline backends, v1 tile logo as fallback), plus any artwork already in the install folder. Generated gradient+initials stays as the fallback. Store cards use a portrait cover area, since box art is portrait |
 | Artwork cache + toggle | ✅ | Decoded to 360px, cached under `<app-data>/covers`, 4 concurrent fetches, every failure soft. Settings → Stores → "Download store artwork" (`DownloadCoverArt`, default on); anonymous CDN/metadata requests only, never an account endpoint |
-| GOG API client (`GogNet`) | ✅ | Separate sibling repo `Gog.NET/` following the workspace Refit-SDK guideline: Refit + STJ, hand-maintained, 11 tests on net10/net8/net48, no auth (public endpoints only). Referenced by path until published to NuGet |
+| GOG API client (`GogNet`) | ✅ | The `GogNet` package: public, anonymous endpoints only. Referenced by path until published to NuGet |
 | Store backends detected at startup | ✅ | `AppServices` kicks off the idempotent, offline-only `DetectBackendsAsync`, so the library lists installed games without visiting Stores first; account libraries stay gated on `AutoSyncStoresOnLaunch` |
 | Filters: console, genre, release period, favourites, installed, recently played | ✅ UI | |
 | Favourites + automatic Favourites/Recently Played collections | ✅ | In-memory |
@@ -129,7 +129,7 @@ Last updated: 2026-10-16 (Avalonia 12.1.3 and Fili.Theme.MudAvalonia 0.9.4; net1
 | Functionality | Status | Notes |
 |---|---|---|
 | Themes: arcade dark + high contrast, live swap | ✅ | Both palettes also override the `Fili*` tokens of **Fili.Theme.MudAvalonia**, so the shared control themes follow the swap instead of staying cyan in an accessible run |
-| Control structure from `Fili.Theme.MudAvalonia` | ✅ | The workspace design-system theme, from nuget.org as the `Fili.MudAvalonia.Theme` package (0.9.4, pinned in `Directory.Packages.props`), supplies control templates, elevation, typography and states, and replaces `FluentTheme` (it carries its own forked base). Colour stays this app's Arcade Dark palette — structure is shared, identity is not |
+| Control structure from `Fili.Theme.MudAvalonia` | ✅ | The theme, from nuget.org as the `Fili.MudAvalonia.Theme` package (0.9.4, pinned in `Directory.Packages.props`), supplies control templates, elevation, typography and states, and replaces `FluentTheme` (it carries its own forked base). Colour stays this app's Arcade Dark palette — structure is shared, identity is not |
 | Reduced-motion preference (detaches all animations) | ✅ | |
 | Language selector | 🔶 | UI only, no localisation |
 | Emulator core list (real cores + demo cores) | ✅ | |

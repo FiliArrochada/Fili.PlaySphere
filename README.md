@@ -22,7 +22,7 @@ A cross-platform, retro-arcade-inspired **multi-console emulator frontend protot
 
 Prerequisites: [.NET SDK](https://dotnet.microsoft.com/download) 8+ (net10 SDK required for the browser/mobile heads), plus the `wasm-tools` / `android` / `ios` workloads for those targets.
 
-The desktop/shared projects reference **GogNet** — the GOG API client SDK in the sibling repo `Gog.NET` — by relative path, so keep both repos checked out next to each other until GogNet ships on NuGet.
+The desktop/shared projects reference **GogNet**, the GOG API client, by relative path (`..\..\..\Gog.NET\src\GogNet\GogNet.csproj`), so that checkout must sit next to this repo until GogNet ships on NuGet.
 
 ```powershell
 # Build everything

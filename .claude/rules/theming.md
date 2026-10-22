@@ -19,7 +19,7 @@ paths:
 ## Fili.Theme.MudAvalonia
 
 - Control *structure* comes from **Fili.Theme.MudAvalonia**, NuGet package `Fili.MudAvalonia.Theme`
-  (the id predates the project's rename; the assembly and every `avares://` path are
+  (the assembly and every `avares://` path are
   `Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props`. It replaces `FluentTheme` and
   carries its own forked base, so there is no `Avalonia.Themes.*` reference here.
 - **Its control themes are keyed by TYPE:** a plain `<CheckBox>`, `<ComboBox>`, `<ListBox>`,

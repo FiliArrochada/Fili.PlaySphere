@@ -19,15 +19,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- GOG API client SDK. Lives in its own sibling repo per the
-         workspace SDK guideline; referenced by path until GogNet is published to NuGet. -->
+    <!-- GOG API client. Referenced by path until GogNet is published to NuGet. -->
     <ProjectReference Include="..\..\..\Gog.NET\src\GogNet\GogNet.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Fili.Theme.MudAvalonia - the workspace design-system theme, from nuget.org under its
-         package id Fili.MudAvalonia.Theme (the id predates the project's rename; the assembly,
-         and so every avares:// path, is Fili.Theme.MudAvalonia). It supplies control STRUCTURE
+    <!-- Fili.Theme.MudAvalonia - the theme, from nuget.org under its package id
+         Fili.MudAvalonia.Theme (the assembly, and so every avares:// path, is
+         Fili.Theme.MudAvalonia). It supplies control STRUCTURE
          (templates, elevation, typography, states); colour stays this app's own Arcade Dark
          palette, which overrides the theme's tokens in Styles/Palette.*.axaml. It also replaces
          FluentTheme - the theme carries its own base. -->
