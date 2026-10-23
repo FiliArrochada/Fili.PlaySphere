@@ -104,6 +104,10 @@
                     </TextBox.InnerLeftContent>
                 </TextBox>
                 <WrapPanel>
+                    <!-- Filter chips name a value to show, not an action: they keep their case. -->
+                    <WrapPanel.Resources>
+                        <x:String x:Key="FiliButtonTextTransform">none</x:String>
+                    </WrapPanel.Resources>
                     <ToggleButton Classes="filterChip" Margin="0,0,8,8" Content="All"
                                   IsChecked="{Binding IsAllFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="All" />

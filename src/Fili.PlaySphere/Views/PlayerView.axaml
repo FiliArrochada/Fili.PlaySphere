@@ -55,18 +55,18 @@
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
-                <Button Classes="iconButton" Command="{Binding TogglePauseCommand}"
+                <Button Classes="icon" Command="{Binding TogglePauseCommand}"
                         AutomationProperties.Name="Pause or resume" ToolTip.Tip="Pause / resume (P)">
                     <Panel>
                         <PathIcon Data="{StaticResource IconPause}" IsVisible="{Binding !IsPaused}" />
                         <PathIcon Data="{StaticResource IconPlay}" IsVisible="{Binding IsPaused}" />
                     </Panel>
                 </Button>
-                <Button Classes="iconButton" Command="{Binding ResetMachineCommand}"
+                <Button Classes="icon" Command="{Binding ResetMachineCommand}"
                         AutomationProperties.Name="Reset console" ToolTip.Tip="Reset (R)">
                     <PathIcon Data="{StaticResource IconRetry}" />
                 </Button>
-                <Button Classes="iconButton" Command="{Binding ToggleTouchControlsCommand}"
+                <Button Classes="icon" Command="{Binding ToggleTouchControlsCommand}"
                         AutomationProperties.Name="Toggle on-screen controls"
                         ToolTip.Tip="On-screen controls">
                     <PathIcon Data="{StaticResource IconGamepad}" />

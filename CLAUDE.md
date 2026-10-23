@@ -7,7 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Fili.PlaySphere is a cross-platform Avalonia 12 multi-console emulator **frontend prototype** (MVVM
 with CommunityToolkit.Mvvm) that also manages external game stores (Heroic-style:
 Steam/Epic/GOG/Amazon). Except for the Game Boy core, emulation, downloading, store auth and cloud
-sync are mocked behind service interfaces. There is no test project.
+sync are mocked behind service interfaces. `tst/Fili.PlaySphere.UnitTests` holds headless UI tests
+that run the real `App` (xunit v3, Avalonia.Headless).
 
 **MANDATORY: `FUNCTIONALITY.md` at the repo root is the functionality registry. Whenever you add,
 remove or change any functionality, update that file in the same change — no exceptions.**
@@ -19,6 +20,7 @@ app-data folder (moving it would orphan an install's config, saves and store ses
 
 ```powershell
 dotnet build Fili.PlaySphere.sln                               # all heads
+dotnet test Fili.PlaySphere.sln                                # headless UI tests (tst/)
 dotnet run --project src/Fili.PlaySphere.Desktop               # usual dev loop on Windows
 dotnet run --project src/Fili.PlaySphere.Browser               # WASM; https://localhost:7169 / http://localhost:5235
 dotnet build src/Fili.PlaySphere.Android                       # API 36 platform required; user-local SDK fallback wired in the csproj
@@ -95,8 +97,9 @@ All frontend features live in **Fili.PlaySphere**:
   and image files in an install folder (`LocalArtwork`). Downloads are anonymous and gated on
   `AppConfig.DownloadCoverArt`; never bundle imagery in the repo.
 - **Theming:** palettes swapped by `ThemeManager` (always `DynamicResource`; both palettes carry
-  the same keys), control structure from Fili.Theme.MudAvalonia, and **never name an app style class
-  something the theme already claims** — see `.claude/rules/theming.md`.
+  the same keys), control structure from Fili.Theme.MudAvalonia (the drawer is its MudDrawer and
+  MudNavMenu, icon buttons its `Button.icon`), and **never name an app style class something the
+  theme already claims** — see `.claude/rules/theming.md`.
 
 ## Conventions
 

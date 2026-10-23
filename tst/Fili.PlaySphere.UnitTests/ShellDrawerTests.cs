@@ -1,0 +1,196 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Fili.PlaySphere.Models;
+using Fili.PlaySphere.Services;
+using Fili.PlaySphere.ViewModels;
+using Fili.PlaySphere.Views;
+using Xunit;
+
+namespace Fili.PlaySphere.UnitTests;
+
+/// <summary>
+/// The shell's drawer is the theme's MudDrawer (a SplitView) holding MudNavMenus (`nav` on a
+/// TreeView). These pin what the app adds on top: which mode each width puts it in, that the
+/// active link is always the section on screen, and that a row runs only when activated.
+/// </summary>
+public class ShellDrawerTests
+{
+    private sealed record Shell(Window Window, MainView View, MainViewModel Model, AppServices Services)
+    {
+        public T Find<T>(string name) where T : Control => View.FindControl<T>(name)!;
+    }
+
+    private static Shell Show(double width)
+    {
+        var services = new AppServices();
+        AppCommands.Initialize(services);
+        var model = new MainViewModel(services);
+        AppCommands.AttachShell(model);
+        var view = new MainView { DataContext = model };
+        var window = new Window { Content = view, Width = width, Height = 900 };
+        window.Show();
+        Pump(window);
+        return new Shell(window, view, model, services);
+    }
+
+    private static void Pump(Window window)
+    {
+        for (var i = 0; i < 3; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            window.Measure(new Size(window.Width, window.Height));
+            window.Arrange(new Rect(0, 0, window.Width, window.Height));
+        }
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static NavItem Nav(Shell shell, string title) => shell.Model.NavItems.First(i => i.Title == title);
+
+    private static void PressEnter(Control row) =>
+        row.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter, Source = row });
+
+    [Theory]
+    [InlineData(1440, true, SplitViewDisplayMode.CompactInline)]
+    [InlineData(1000, false, SplitViewDisplayMode.CompactInline)]
+    [InlineData(400, false, SplitViewDisplayMode.Inline)]
+    public Task TheWidthPicksTheDrawersMode(double width, bool open, SplitViewDisplayMode mode) => UiThread.RunAsync(() =>
+    {
+        var shell = Show(width);
+        var drawer = shell.Find<SplitView>("Drawer");
+
+        Assert.Equal(open, drawer.IsPaneOpen);
+        Assert.Equal(mode, drawer.DisplayMode);
+        shell.Window.Close();
+    });
+
+    [Fact]
+    public Task CollapsingTheSidebarClosesTheDrawerOnAWideWindow() => UiThread.RunAsync(() =>
+    {
+        var shell = Show(1440);
+        shell.Model.IsSidebarCollapsed = true;
+        Pump(shell.Window);
+
+        var drawer = shell.Find<SplitView>("Drawer");
+        Assert.False(drawer.IsPaneOpen);
+        Assert.Equal(SplitViewDisplayMode.CompactInline, drawer.DisplayMode);
+        shell.Window.Close();
+    });
+
+    [Fact]
+    public Task TheProfileButtonFitsTheMiniDrawer() => UiThread.RunAsync(() =>
+    {
+        // MudButton's 64px minimum would push the avatar half out of the 56px rail.
+        var shell = Show(1000);
+        var drawer = shell.Find<SplitView>("Drawer");
+        var profile = drawer.GetVisualDescendants().OfType<Button>()
+            .First(b => AutomationProperties.GetName(b) == "Player profile");
+        var left = profile.TranslatePoint(new Point(0, 0), drawer)!.Value.X;
+
+        Assert.True(left >= 0, $"profile starts at {left}");
+        Assert.True(left + profile.Bounds.Width <= drawer.CompactPaneLength, $"profile ends at {left + profile.Bounds.Width}");
+        shell.Window.Close();
+    });
+
+    [Fact]
+    public Task TheActiveLinkIsTheSectionOnScreen() => UiThread.RunAsync(() =>
+    {
+        var shell = Show(1440);
+        Assert.Same(Nav(shell, "Home"), shell.Find<TreeView>("LibraryNav").SelectedItem);
+
+        shell.Model.OpenSectionByTitle("Settings");
+        Pump(shell.Window);
+
+        Assert.Same(Nav(shell, "Settings"), shell.Find<TreeView>("ManageNav").SelectedItem);
+        Assert.Null(shell.Find<TreeView>("LibraryNav").SelectedItem);
+        shell.Window.Close();
+    });
+
+    [Fact]
+    public Task TheAllStoresLinkIsActiveInsideItsGroup() => UiThread.RunAsync(() =>
+    {
+        var shell = Show(1440);
+        shell.Model.OpenSectionByTitle("Stores");
+        Pump(shell.Window);
+
+        Assert.Same(shell.Model.StoresNavItem, shell.Find<TreeView>("StoresNav").SelectedItem);
+        shell.Window.Close();
+    });
+
+    [Fact]
+    public Task SelectionThatWasNotAnActivationSnapsBack() => UiThread.RunAsync(() =>
+    {
+        // An arrow key moves a tree's selection; on a nav menu that must not open the section,
+        // or run a row such as Quit, so the active link returns to the section on screen.
+        var shell = Show(1440);
+        var home = shell.Services.Navigation.Current;
+        var library = shell.Find<TreeView>("LibraryNav");
+
+        library.SelectedItem = Nav(shell, "Library");
+        Pump(shell.Window);
+
+        Assert.Same(home, shell.Services.Navigation.Current);
+        Assert.Same(Nav(shell, "Home"), library.SelectedItem);
+        shell.Window.Close();
+    });
+
+    [Fact]
+    public Task EnterOnALinkOpensItsSection() => UiThread.RunAsync(() =>
+    {
+        var shell = Show(1440);
+        var library = shell.Find<TreeView>("LibraryNav");
+        var item = Nav(shell, "Library");
+
+        PressEnter(library.ContainerFromItem(item)!);
+        Pump(shell.Window);
+
+        Assert.Same(item.Page, shell.Services.Navigation.Current);
+        Assert.Same(item, library.SelectedItem);
+        shell.Window.Close();
+    });
+
+    [Fact]
+    public Task EnterOnAStoreLinkOpensThatStore() => UiThread.RunAsync(() =>
+    {
+        var shell = Show(1440);
+        var group = (TreeViewItem)shell.Find<TreeView>("StoresNav").ContainerFromIndex(0)!;
+        var store = shell.Services.Stores.Stores[0];
+
+        PressEnter(group.ContainerFromItem(store)!);
+        Pump(shell.Window);
+
+        var page = Assert.IsType<StoreDetailsViewModel>(shell.Services.Navigation.Current);
+        Assert.Same(store, page.Store);
+        shell.Window.Close();
+    });
+
+    [Fact]
+    public Task AFilterChipKeepsItsCaseWhereAnActionLabelIsUppercase() => UiThread.RunAsync(() =>
+    {
+        // Since theme 0.10 a button's label is uppercase, as MudButton's is. A chip that names
+        // the list on show is a value, not an action, and keeps the case it was written in.
+        var shell = Show(1440);
+        shell.Model.OpenSectionByTitle("Downloads");
+        Pump(shell.Window);
+
+        var chip = shell.View.GetVisualDescendants().OfType<ToggleButton>()
+            .First(t => t.Classes.Contains("filterChip"));
+        var label = chip.GetVisualDescendants().OfType<ContentPresenter>()
+            .First(p => p.Name == "PART_ContentPresenter").Content as string;
+        Assert.StartsWith("Active", label);
+
+        // The same theme does uppercase a plain action label, so the check above can fail.
+        var action = new Button { Content = "Save" };
+        shell.Window.Content = action;
+        Pump(shell.Window);
+        var actionLabel = action.GetVisualDescendants().OfType<ContentPresenter>()
+            .First(p => p.Name == "PART_ContentPresenter").Content as string;
+        Assert.Equal("SAVE", actionLabel);
+        shell.Window.Close();
+    });
+}

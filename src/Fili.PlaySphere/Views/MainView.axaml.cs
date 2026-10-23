@@ -1,18 +1,28 @@
+using System.Collections;
+using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Fili.PlaySphere.Models;
+using Fili.PlaySphere.Services;
 using Fili.PlaySphere.ViewModels;
 
 namespace Fili.PlaySphere.Views;
 
 /// <summary>
-/// View-only code-behind: responsive width classes, scrim dismissal and
-/// keyboard shortcuts. All business logic stays in MainViewModel.
+/// View-only code-behind: responsive width classes, scrim dismissal, keyboard shortcuts and the
+/// drawer's nav menus. All business logic stays in MainViewModel.
 /// </summary>
 public partial class MainView : UserControl
 {
     private const double CompactMax = 720;
     private const double MediumMax = 1160;
+
+    private MainViewModel? _subscribed;
+    private bool _syncingNav;
+    private bool _syncQueued;
 
     public MainView()
     {
@@ -23,16 +33,127 @@ public partial class MainView : UserControl
         MoreScrim.PointerPressed += (_, _) => ViewModel?.ToggleMoreMenuCommand.Execute(null);
         NotificationsScrim.PointerPressed += (_, _) => ViewModel?.ToggleNotificationsCommand.Execute(null);
         DialogScrim.PointerPressed += (_, _) => ViewModel?.Dialogs.DismissTop();
+
+        foreach (var tree in NavTrees)
+        {
+            tree.AddHandler(TappedEvent, OnNavTapped, RoutingStrategies.Bubble, handledEventsToo: true);
+            tree.AddHandler(KeyDownEvent, OnNavKeyDown, RoutingStrategies.Bubble, handledEventsToo: true);
+            tree.SelectionChanged += (_, _) => QueueNavSync();
+            tree.ContainerPrepared += (_, _) => QueueNavSync();
+        }
     }
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
+
+    private TreeView[] NavTrees => [LibraryNav, StoresNav, ManageNav, LinksNav, MoreNav];
 
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
         // File pickers need the TopLevel; it exists once we're in the tree.
         ViewModel?.AttachTopLevel(TopLevel.GetTopLevel(this));
+        QueueNavSync();
     }
+
+    protected override void OnDataContextChanged(System.EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (_subscribed != null)
+            foreach (var item in _subscribed.NavItems)
+                item.PropertyChanged -= OnNavItemChanged;
+        _subscribed = ViewModel;
+        if (_subscribed != null)
+            foreach (var item in _subscribed.NavItems)
+                item.PropertyChanged += OnNavItemChanged;
+        QueueNavSync();
+    }
+
+    private void OnNavItemChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(NavItem.IsSelected))
+            QueueNavSync();
+    }
+
+    // ===== Drawer nav menus =====
+    //
+    // The drawer is the theme's MudNavMenu (`nav` on a TreeView). A TreeView selects the row a
+    // pointer presses or an arrow key reaches, but a nav menu's active link is the section on
+    // screen, and a row such as Quit must not run because focus passed over it. So a row runs
+    // on a tap, Enter or Space, and the selection always snaps back to the section that is
+    // open: the NavItem whose IsSelected the view model set.
+
+    private void OnNavTapped(object? sender, TappedEventArgs e) => Activate(e.Source);
+
+    private void OnNavKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Enter or Key.Space && Activate(e.Source))
+            e.Handled = true;
+    }
+
+    private bool Activate(object? source)
+    {
+        if (ViewModel is not { } vm || source is not Control control)
+            return false;
+        var row = control as TreeViewItem ?? control.FindAncestorOfType<TreeViewItem>();
+        switch (row?.DataContext)
+        {
+            // A group's row (Stores) carries the shell's DataContext and only folds.
+            case NavItem item when row.ItemCount == 0:
+                vm.SelectSectionCommand.Execute(item);
+                break;
+            case GameStore store:
+                AppCommands.OpenStore.Execute(store);
+                break;
+            case SidebarAction action:
+                action.Execute();
+                break;
+            default:
+                return false;
+        }
+        QueueNavSync();
+        return true;
+    }
+
+    private void QueueNavSync()
+    {
+        if (_syncingNav || _syncQueued)
+            return;
+        _syncQueued = true;
+        Dispatcher.UIThread.Post(SyncNavSelection);
+    }
+
+    private void SyncNavSelection()
+    {
+        _syncQueued = false;
+        _syncingNav = true;
+        try
+        {
+            foreach (var tree in NavTrees)
+            {
+                var active = FindActive(tree.Items);
+                if (!Equals(tree.SelectedItem, active))
+                    tree.SelectedItem = active;
+            }
+        }
+        finally
+        {
+            _syncingNav = false;
+        }
+    }
+
+    private static object? FindActive(IEnumerable items)
+    {
+        foreach (var item in items)
+        {
+            if (item is NavItem { IsSelected: true })
+                return item;
+            if (item is TreeViewItem group && FindActive(group.Items) is { } nested)
+                return nested;
+        }
+        return null;
+    }
+
+    // ===== Shell =====
 
     private void OnShellSizeChanged(object? sender, SizeChangedEventArgs e)
     {

@@ -3,6 +3,7 @@ using System.IO;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Fili.PlaySphere.ViewModels;
 using Fili.PlaySphere.Views;
@@ -84,7 +85,7 @@ internal static class Capture
             var path = Path.Combine(outputDirectory, $"{section.ToLowerInvariant()}.png");
 
             using var frame = window.CaptureRenderedFrame();
-            frame?.Save(path);
+            frame?.Save(path, PngBitmapEncoderOptions.Default);
 
             Console.WriteLine(path);
         }

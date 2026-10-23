@@ -60,6 +60,16 @@ public partial class MainViewModel : ViewModelBase
         StoresNavItem = NavItems.First(i => i.Title == "Stores");
         ManageNavItems = Pick("Downloads", "Settings");
 
+        // The drawer's nav menus. Stores is a group: "All stores" (the section) and one link per
+        // storefront under it. MANAGE ends with Play a ROM, and the last group runs commands
+        // rather than opening sections.
+        StoreMenu = new ObservableCollection<object>();
+        RebuildStoreMenu();
+        services.Stores.Stores.CollectionChanged += (_, _) => RebuildStoreMenu();
+        ManageMenu = [.. ManageNavItems, new SidebarAction("Play a ROM…", "IconPlay",
+            "Open a ROM file and play it", new RelayCommand(() => AppCommands.OpenRom.Execute(null)))];
+        LinkMenu = BuildLinkMenu();
+
         // Compact bottom bar: first four destinations plus a "More" flyout.
         CompactNavItems = NavItems.Take(4).ToList();
         OverflowNavItems = NavItems.Skip(4).ToList();
@@ -99,6 +109,41 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>One sidebar link per store, the way Heroic lists its storefronts.</summary>
     public ObservableCollection<GameStore> StoreLinks => _services.Stores.Stores;
+
+    /// <summary>The drawer's Stores group: the "All stores" section, then <see cref="StoreLinks"/>.</summary>
+    public ObservableCollection<object> StoreMenu { get; }
+
+    /// <summary>The drawer's MANAGE group: <see cref="ManageNavItems"/>, then Play a ROM.</summary>
+    public IReadOnlyList<object> ManageMenu { get; }
+
+    /// <summary>The drawer's last group: community and support links, then Quit on desktop.</summary>
+    public IReadOnlyList<SidebarAction> LinkMenu { get; }
+
+    private void RebuildStoreMenu()
+    {
+        StoreMenu.Clear();
+        StoreMenu.Add(StoresNavItem);
+        foreach (var store in StoreLinks)
+            StoreMenu.Add(store);
+    }
+
+    private List<SidebarAction> BuildLinkMenu()
+    {
+        var links = new List<SidebarAction>
+        {
+            new("Documentation", "IconBook", "Documentation (opens in your browser)",
+                OpenLinkCommand, AppLinks.Documentation),
+            new("Community", "IconChat", "Community (opens in your browser)",
+                OpenLinkCommand, AppLinks.Community),
+            new("Report a problem", "IconWarning", "Report a problem (opens in your browser)",
+                OpenLinkCommand, AppLinks.ReportProblem),
+            new("Support the project", "IconHeart", "Support the project (opens in your browser)",
+                OpenLinkCommand, AppLinks.Support),
+        };
+        if (CanQuit)
+            links.Add(new SidebarAction("Quit", "IconSignOut", "Quit", QuitCommand));
+        return links;
+    }
 
     /// <summary>
     /// Manual rail toggle, independent of the width-driven layout classes: the
@@ -183,8 +228,6 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isStoreListExpanded = true;
 
-    [RelayCommand]
-    private void ToggleStoreList() => IsStoreListExpanded = !IsStoreListExpanded;
 
     /// <summary>
     /// Opens one of the sidebar community/support links in the system browser.

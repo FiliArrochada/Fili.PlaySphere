@@ -8,26 +8,37 @@ paths:
 ## Responsive shell
 
 - `MainView.axaml.cs` sets `compact` (<720), `medium` (<1160) or `wide` classes from the width;
-  XAML styles switch sidebar / rail / bottom-nav.
+  XAML styles switch the drawer and the bottom nav.
+- The drawer is the theme's MudDrawer, `SplitView#Drawer`: `CompactInline` and open on wide, the
+  56px mini drawer (closed `CompactInline`, icons only) on medium or when collapsed by hand,
+  `Inline` and closed (gone) on compact, where the bottom nav and "More" sheet take over.
 - Two gotchas those styles depend on:
   - selectors must be `:is(UserControl).compact …` — a bare `UserControl` type selector does not
     match the derived `MainView`;
-  - `Border#Sidebar` must get its width from a style — a local `Width=` on the element beats every style.
+  - the drawer's `DisplayMode` and `IsPaneOpen` come from styles only — a local value on the
+    element beats every style, and the width classes could no longer change it.
 - Screens use `WrapPanel` grids and horizontal scroll rows rather than fixed layouts.
 
 ## Sidebar
 
-- Grouped Heroic-style navigation built in `MainView.axaml` from `MainViewModel`'s
-  `LibraryNavItems` / `StoresNavItem` / `StoreLinks` / `ManageNavItems`, all reusing the `NavItems`
-  instances so selection and badges stay in sync with the rail and bottom nav.
-- Rows come from the shared `SidebarNavItem` / `SidebarStoreItem` templates and invoke
-  `AppCommands`, so the same template works inside an `ItemsControl` and a bare `ContentControl`.
-- The footer holds About/Quit/version plus a manual collapse toggle (`IsSidebarCollapsed`,
-  previewable with `PFS_COLLAPSE_SIDEBAR=1`). The store submenu folds under a chevron
-  (`IsStoreListExpanded`).
-- The community/support rows after the last separator open `AppLinks` URLs through
-  `TopLevel.Launcher` — those constants are placeholders pointing at the reference project (Heroic)
-  until Fili.PlaySphere has pages of its own.
+- Grouped Heroic-style navigation in the drawer's pane, one `TreeView.nav` (MudNavMenu) per group:
+  `LibraryNavItems`, the Stores group (`StoreMenu`: "All stores", then one link per store),
+  `ManageMenu` (Downloads, Settings, Play a ROM…) and `LinkMenu` (community links, Quit). The
+  NavItems are the same instances as the bottom nav's, so selection and badges stay in sync.
+- A row's header is a horizontal `StackPanel` of a `start-icon` and a `TextBlock`: the shape the
+  theme's mini drawer hides the label in. A store's initials take the icon's place (`storeMark`).
+  Anything else that must leave in the mini drawer carries `sidebarWide` (on a wrapper if the
+  element binds its own `IsVisible`).
+- Rows run on a tap, Enter or Space (`MainView.axaml.cs`), never on selection: a TreeView selects
+  what an arrow key reaches, and Quit must not run because focus passed over it. After any
+  selection change the active link snaps back to the section on screen. `ShellDrawerTests` pins
+  both.
+- The footer holds the version line plus a manual collapse toggle (`IsSidebarCollapsed`,
+  previewable with `PFS_COLLAPSE_SIDEBAR=1`). The store links fold under the Stores group's own
+  arrow (`IsStoreListExpanded`).
+- The community/support rows open `AppLinks` URLs through `TopLevel.Launcher` — those constants
+  are placeholders pointing at the reference project (Heroic) until Fili.PlaySphere has pages of
+  its own.
 
 ## Dialogs
 

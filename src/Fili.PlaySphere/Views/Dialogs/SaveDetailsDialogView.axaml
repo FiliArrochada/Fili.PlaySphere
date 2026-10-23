@@ -3,11 +3,12 @@
              xmlns:vm="using:Fili.PlaySphere.ViewModels.Dialogs"
              x:Class="Fili.PlaySphere.Views.Dialogs.SaveDetailsDialogView"
              x:DataType="vm:SaveDetailsDialogViewModel">
-    <Border Classes="dialog" Width="460" MaxWidth="460">
+    <!-- 500 wide: four uppercase action labels (MudButton's case) fit on one row. -->
+    <Border Classes="dialog" Width="500" MaxWidth="500">
         <StackPanel Spacing="14">
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Classes="subtitle" Text="Save details" />
-                <Button Grid.Column="1" Classes="iconButton" Command="{Binding CloseDialogCommand}"
+                <Button Grid.Column="1" Classes="icon" Command="{Binding CloseDialogCommand}"
                         AutomationProperties.Name="Close dialog">
                     <PathIcon Classes="sm" Data="{StaticResource IconClose}" />
                 </Button>

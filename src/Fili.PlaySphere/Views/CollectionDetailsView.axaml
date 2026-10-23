@@ -73,7 +73,7 @@
                             <Grid ColumnDefinitions="*,Auto">
                                 <ContentControl Content="{Binding}"
                                                 ContentTemplate="{StaticResource GameRowTemplate}" />
-                                <Button Grid.Column="1" Classes="iconButton" Margin="8,0,0,8"
+                                <Button Grid.Column="1" Classes="icon" Margin="8,0,0,8"
                                         VerticalAlignment="Center"
                                         IsVisible="{Binding $parent[UserControl].((vm:CollectionDetailsViewModel)DataContext).IsEditable}"
                                         Command="{Binding $parent[UserControl].((vm:CollectionDetailsViewModel)DataContext).RemoveGameCommand}"

@@ -4,7 +4,7 @@
 
 **Legend:** ✅ real · 🔶 simulated / mock (interface-first, real backend pluggable) · 🚧 partial
 
-Last updated: 2026-10-16 (Avalonia 12.1.3 and Fili.Theme.MudAvalonia 0.9.4; net10.0, theme for control structure, Arcade Dark palette kept)
+Last updated: 2026-10-23 (Avalonia 12.1.3 and Fili.Theme.MudAvalonia 0.16.0; net10.0, theme for control structure, Arcade Dark palette kept)
 
 ---
 
@@ -12,7 +12,7 @@ Last updated: 2026-10-16 (Avalonia 12.1.3 and Fili.Theme.MudAvalonia 0.9.4; net1
 
 | Functionality | Status | Notes |
 |---|---|---|
-| Responsive shell (sidebar / icon rail / bottom nav + "More" sheet) | ✅ | Width classes: compact <720, medium <1160, wide. Styles use `:is(UserControl)` and the sidebar width comes from a style, not a local value — both are required for the classes to take effect |
+| Responsive shell (drawer / mini drawer / bottom nav + "More" sheet) | ✅ | Width classes: compact <720, medium <1160, wide. The drawer is the theme's MudDrawer, a `SplitView`: open on wide, the 56px mini drawer (icons only) on medium, gone on compact. Styles use `:is(UserControl)` and set the drawer's mode and open state, never local values — both are required for the classes to take effect |
 | Back-stack navigation, cached top-level sections | ✅ | `NavigationService`; section state survives switching |
 | Global search entry (Ctrl+K), Escape to dismiss/back | ✅ | |
 | Downloads indicator with pending badge | ✅ | Counts simulated queue items |
@@ -20,11 +20,11 @@ Last updated: 2026-10-16 (Avalonia 12.1.3 and Fili.Theme.MudAvalonia 0.9.4; net1
 | Profile | 🔶 | Placeholder dialog, no accounts |
 | Directional (XY / gamepad-style) focus navigation | ✅ | Disabled inside the emulator player |
 | Overlay dialog system (keyboard/touch/mouse dismissable) | ✅ | Confirm, message, collection edit, select games, download options, save details, welcome |
-| Heroic-style grouped sidebar | ✅ | Account block at top, then LIBRARY / STORES / MANAGE groups and pinned footer utilities; rows are shared templates driven by `AppCommands` (no ancestor bindings) |
-| Sidebar store links (one row per storefront), collapsible under a chevron | ✅ | Steam / Epic / GOG / Amazon straight to their store page, status in the tooltip; the list is `StoreService.Stores`, so it follows detection; the chevron on the Stores row folds it away like Heroic’s store submenu |
+| Heroic-style grouped sidebar | ✅ | Account block at top, then LIBRARY / STORES / MANAGE groups and pinned footer utilities. Each group is the theme's MudNavMenu (`nav` on a `TreeView`) fed by `MainViewModel` (`LibraryNavItems`, `StoreMenu`, `ManageMenu`, `LinkMenu`); the active link is always the section on screen, and a row runs on a click, Enter or Space, never because an arrow key passed over it (`MainView.axaml.cs`, pinned by `ShellDrawerTests`) |
+| Sidebar store links (one row per storefront), folding under the Stores group | ✅ | Stores is a MudNavGroup: "All stores" (the Stores section), then Steam / Epic / GOG / Amazon straight to their store page, status in the tooltip; the list follows `StoreService.Stores`, so it follows detection; the group's own arrow folds it away like Heroic’s store submenu (`IsStoreListExpanded`) |
 | Sidebar community/support menus after the last separator | ✅ | Documentation, Community, Report a problem, Support the project, then Quit — the same set Heroic puts there. Targets live in `AppLinks` and currently point at the reference project (Heroic) until Fili.PlaySphere has its own pages; opening is fail-soft (shows the address if no browser) |
 | Sidebar footer: version line + collapse toggle | ✅ | Version click opens the About/what-is-new dialog (Heroic uses the version line for its changelog); Quit only on desktop lifetimes; the line carries the "Data Test" marker in Debug_DataTest builds |
-| Manual sidebar collapse (rail on any width) | ✅ | Toggle in the sidebar footer; independent of the width classes, arrow flips direction |
+| Manual sidebar collapse (mini drawer on any width) | ✅ | Toggle in the sidebar footer; independent of the width classes, arrow flips direction |
 
 ## Console library (fictional demo universe)
 
@@ -129,7 +129,7 @@ Last updated: 2026-10-16 (Avalonia 12.1.3 and Fili.Theme.MudAvalonia 0.9.4; net1
 | Functionality | Status | Notes |
 |---|---|---|
 | Themes: arcade dark + high contrast, live swap | ✅ | Both palettes also override the `Fili*` tokens of **Fili.Theme.MudAvalonia**, so the shared control themes follow the swap instead of staying cyan in an accessible run |
-| Control structure from `Fili.Theme.MudAvalonia` | ✅ | The theme, from nuget.org as the `Fili.MudAvalonia.Theme` package (0.9.4, pinned in `Directory.Packages.props`), supplies control templates, elevation, typography and states, and replaces `FluentTheme` (it carries its own forked base). Colour stays this app's Arcade Dark palette — structure is shared, identity is not |
+| Control structure from `Fili.Theme.MudAvalonia` | ✅ | The theme, from nuget.org as the `Fili.MudAvalonia.Theme` package (0.16.0, pinned in `Directory.Packages.props`), supplies control templates, elevation, typography and states, and replaces `FluentTheme` (it carries its own forked base). Colour stays this app's Arcade Dark palette — structure is shared, identity is not. The drawer menus are its MudNavMenu, icon-only buttons its MudIconButton (`Button.icon`); action labels are uppercase as MudButton's are, while buttons that show a value (filter chips and tabs, search terms, the search-field buttons, the profile, the version line, the bottom nav) keep their case through `FiliButtonTextTransform` |
 | Reduced-motion preference (detaches all animations) | ✅ | |
 | Language selector | 🔶 | UI only, no localisation |
 | Emulator core list (real cores + demo cores) | ✅ | |
@@ -144,6 +144,7 @@ Last updated: 2026-10-16 (Avalonia 12.1.3 and Fili.Theme.MudAvalonia 0.9.4; net1
 | `Debug_DataTest` | ✅ | Debug-equivalent build (DEBUG/TRACE, no optimisation, DevTools) that isolates **all** persisted data in `%AppData%\FiliPlaySphere.DataTest` — config.json, battery saves, store sessions. Also the only configuration that loads the demo universe. Desktop window title gets a "— Data Test" suffix. Own `bin`/`obj` folders, so it never overwrites Debug output |
 | Shared config properties in `Directory.Build.props` | ✅ | Declares `Configurations` for every project and restates the SDK's debug defaults + the `DATATEST` constant (the SDK only applies them to a configuration literally named `Debug`) |
 | Data-test isolation is compile-time | ✅ | `AppConfig.AppDataFolderName` / `AppConfig.IsDataTest` and `TokenStore.AppDataFolderName` switch on `#if DATATEST`; browser head has no persistent filesystem, so isolation is a no-op there |
+| Headless UI tests | ✅ | `tst/Fili.PlaySphere.UnitTests` (xunit v3, Avalonia.Headless) runs the real `App` without a display: the drawer's mode per width, the active link, activation versus selection, and value buttons keeping their case. `dotnet test Fili.PlaySphere.sln` |
 | Headless screenshot mode | ✅ | `dotnet run --project src/Fili.PlaySphere.Desktop -c Debug_DataTest -- --capture <dir>` renders **every** sidebar section to PNG with no display and exits. Drives `MainViewModel.OpenSectionByTitle` directly, so it needs no window, no interactive session and no input injection — the reason it exists is that synthetic clicks and `SendKeys` fail outright in a non-interactive session. Overlaps the `PFS_START_SECTION` override below, which does the same job one section at a time in a real window; prefer this for sweeping every screen, especially when diffing the UI across a bump of the shared theme, which restyles controls here without this repo changing at all |
 
 ## Content packs

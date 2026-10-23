@@ -68,22 +68,22 @@
                     <!-- Actions -->
                     <StackPanel Grid.Column="2" Grid.RowSpan="3" Orientation="Horizontal" Spacing="4"
                                 VerticalAlignment="Center">
-                        <Button Classes="iconButton" IsVisible="{Binding CanPause}"
+                        <Button Classes="icon" IsVisible="{Binding CanPause}"
                                 Command="{x:Static s:AppCommands.PauseDownload}" CommandParameter="{Binding}"
                                 AutomationProperties.Name="Pause download" ToolTip.Tip="Pause">
                             <PathIcon Data="{StaticResource IconPause}" />
                         </Button>
-                        <Button Classes="iconButton" IsVisible="{Binding CanResume}"
+                        <Button Classes="icon" IsVisible="{Binding CanResume}"
                                 Command="{x:Static s:AppCommands.ResumeDownload}" CommandParameter="{Binding}"
                                 AutomationProperties.Name="Resume download" ToolTip.Tip="Resume">
                             <PathIcon Data="{StaticResource IconPlay}" />
                         </Button>
-                        <Button Classes="iconButton" IsVisible="{Binding IsFailed}"
+                        <Button Classes="icon" IsVisible="{Binding IsFailed}"
                                 Command="{x:Static s:AppCommands.RetryDownload}" CommandParameter="{Binding}"
                                 AutomationProperties.Name="Retry download" ToolTip.Tip="Retry">
                             <PathIcon Data="{StaticResource IconRetry}" />
                         </Button>
-                        <Button Classes="iconButton" IsVisible="{Binding CanCancel}"
+                        <Button Classes="icon" IsVisible="{Binding CanCancel}"
                                 Command="{x:Static s:AppCommands.CancelDownload}" CommandParameter="{Binding}"
                                 AutomationProperties.Name="Cancel download" ToolTip.Tip="Cancel">
                             <PathIcon Data="{StaticResource IconClose}"
@@ -141,6 +141,10 @@
 
         <!-- Tabs -->
         <WrapPanel Grid.Row="2" Margin="0,0,0,8">
+            <!-- Tabs name the list on show, not an action: they keep their case. -->
+            <WrapPanel.Resources>
+                <x:String x:Key="FiliButtonTextTransform">none</x:String>
+            </WrapPanel.Resources>
             <ToggleButton Classes="filterChip" Margin="0,0,8,8" IsChecked="{Binding IsActiveTab, Mode=OneWay}"
                           Command="{Binding SelectTabCommand}" CommandParameter="Active"
                           Content="{Binding ActiveTabLabel}" />

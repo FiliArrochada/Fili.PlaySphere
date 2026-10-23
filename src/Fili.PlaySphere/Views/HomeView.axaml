@@ -47,6 +47,10 @@
                                     HorizontalContentAlignment="Stretch"
                                     Command="{x:Static s:AppCommands.OpenSearch}"
                                     AutomationProperties.Name="Search your library">
+                                <!-- A button dressed as a search field: its text is a placeholder, so it keeps its case. -->
+                                <Button.Resources>
+                                    <x:String x:Key="FiliButtonTextTransform">none</x:String>
+                                </Button.Resources>
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <PathIcon Classes="sm" Data="{StaticResource IconSearch}"
                                               Foreground="{DynamicResource AccentBrush}" />

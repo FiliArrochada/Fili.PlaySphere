@@ -23,7 +23,7 @@
                               Foreground="{DynamicResource AccentBrush}" />
                 </TextBox.InnerLeftContent>
                 <TextBox.InnerRightContent>
-                    <Button Classes="iconButton" Command="{Binding ClearQueryCommand}"
+                    <Button Classes="icon" Command="{Binding ClearQueryCommand}"
                             IsVisible="{Binding Query, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                             AutomationProperties.Name="Clear search">
                         <PathIcon Classes="sm" Data="{StaticResource IconClose}" />
@@ -37,6 +37,10 @@
 
         <!-- ===== Category filter chips ===== -->
         <ItemsControl Grid.Row="1" ItemsSource="{Binding Categories}" Margin="0,12,0,4">
+            <!-- Category chips name a value to show, not an action: they keep their case. -->
+            <ItemsControl.Resources>
+                <x:String x:Key="FiliButtonTextTransform">none</x:String>
+            </ItemsControl.Resources>
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <WrapPanel />
@@ -63,6 +67,10 @@
                     <StackPanel Spacing="8" IsVisible="{Binding HasRecentSearches}">
                         <ctrl:SectionHeader Title="Recent searches" />
                         <ItemsControl ItemsSource="{Binding RecentSearches}">
+                            <!-- A search term is a value the user typed: it keeps its case. -->
+                            <ItemsControl.Resources>
+                                <x:String x:Key="FiliButtonTextTransform">none</x:String>
+                            </ItemsControl.Resources>
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -87,6 +95,10 @@
                     <StackPanel Spacing="8">
                         <ctrl:SectionHeader Title="Try searching for" />
                         <ItemsControl ItemsSource="{Binding SuggestedSearches}">
+                            <!-- A search term is a value, not an action: it keeps its case. -->
+                            <ItemsControl.Resources>
+                                <x:String x:Key="FiliButtonTextTransform">none</x:String>
+                            </ItemsControl.Resources>
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />

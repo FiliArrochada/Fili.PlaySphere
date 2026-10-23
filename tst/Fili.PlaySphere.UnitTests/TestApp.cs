@@ -1,0 +1,30 @@
+using Avalonia;
+using Avalonia.Headless;
+using Fili.PlaySphere.UnitTests;
+
+// The real application, headless: App.axaml loads the theme and the palettes exactly as the
+// heads do, so a test measures what the app renders.
+[assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]
+// One application for the whole run; per-test isolation tears the app down after every dispatch.
+[assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerAssembly)]
+
+namespace Fili.PlaySphere.UnitTests;
+
+public class TestAppBuilder
+{
+    public static AppBuilder BuildAvaloniaApp() =>
+        AppBuilder.Configure<App>()
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions());
+}
+
+/// <summary>
+/// Runs a test body on the headless UI thread. Avalonia.Headless.XUnit's [AvaloniaFact] does
+/// this for xunit v2 only, so the session is driven directly.
+/// </summary>
+public static class UiThread
+{
+    private static readonly HeadlessUnitTestSession Session =
+        HeadlessUnitTestSession.GetOrStartForAssembly(typeof(TestAppBuilder).Assembly);
+
+    public static Task RunAsync(Action action) => Session.Dispatch(action, CancellationToken.None);
+}

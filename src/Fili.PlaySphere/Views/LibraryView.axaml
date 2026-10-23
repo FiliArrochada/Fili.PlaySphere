@@ -28,7 +28,7 @@
                                 VerticalAlignment="Top" Margin="6,6,0,0">
                             <TextBlock Text="Installed" />
                         </Border>
-                        <Button Classes="iconButton" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        <Button Classes="icon small" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                 Margin="0,0,6,6" Width="34" Height="34" MinWidth="34" MinHeight="34"
                                 Background="#8C07070F" CornerRadius="17"
                                 Command="{x:Static s:AppCommands.LaunchStoreGame}"
@@ -116,6 +116,10 @@
                       AutomationProperties.Name="Filter by release period" />
             <ToggleButton Classes="filterChip" Margin="0,0,8,8" IsChecked="{Binding FavouritesOnly}"
                           AutomationProperties.Name="Favourites only">
+                <!-- Filter chips name a value to show, not an action: they keep their case. -->
+                <ToggleButton.Resources>
+                    <x:String x:Key="FiliButtonTextTransform">none</x:String>
+                </ToggleButton.Resources>
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <PathIcon Classes="sm" Data="{StaticResource IconHeart}" />
                     <TextBlock Text="Favourites" />
@@ -123,6 +127,9 @@
             </ToggleButton>
             <ToggleButton Classes="filterChip" Margin="0,0,8,8" IsChecked="{Binding InstalledOnly}"
                           AutomationProperties.Name="Installed only">
+                <ToggleButton.Resources>
+                    <x:String x:Key="FiliButtonTextTransform">none</x:String>
+                </ToggleButton.Resources>
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <PathIcon Classes="sm" Data="{StaticResource IconCheck}" />
                     <TextBlock Text="Installed" />
@@ -130,6 +137,9 @@
             </ToggleButton>
             <ToggleButton Classes="filterChip" Margin="0,0,8,8" IsChecked="{Binding RecentlyPlayedOnly}"
                           AutomationProperties.Name="Recently played only">
+                <ToggleButton.Resources>
+                    <x:String x:Key="FiliButtonTextTransform">none</x:String>
+                </ToggleButton.Resources>
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <PathIcon Classes="sm" Data="{StaticResource IconClock}" />
                     <TextBlock Text="Recently played" />

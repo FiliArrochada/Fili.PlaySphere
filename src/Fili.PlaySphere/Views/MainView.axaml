@@ -5,7 +5,6 @@
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
              xmlns:m="using:Fili.PlaySphere.Models"
              xmlns:conv="using:Fili.PlaySphere.Converters"
-             xmlns:s="using:Fili.PlaySphere.Services"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
              x:Class="Fili.PlaySphere.Views.MainView"
              x:DataType="vm:MainViewModel"
@@ -14,23 +13,21 @@
              FontSize="{DynamicResource FontSizeBody}">
 
     <UserControl.Styles>
-        <!-- ===== Responsive layout classes (set from code-behind by width) ===== -->
-        <Style Selector="Border#Sidebar">
-            <Setter Property="Width" Value="232" />
+        <!-- ===== Responsive layout classes (set from code-behind by width) =====
+             The drawer is the theme's MudDrawer, a CompactInline SplitView: open on a wide
+             window, the theme's 56px mini drawer (icons only) on a medium one or when collapsed
+             by hand, and gone on a compact one, where the bottom nav takes over. Its mode and
+             whether it is open come from styles, never local values, which would beat them. -->
+        <Style Selector="SplitView#Drawer">
+            <Setter Property="DisplayMode" Value="CompactInline" />
         </Style>
-        <Style Selector=":is(UserControl).compact Border#Sidebar">
-            <Setter Property="IsVisible" Value="False" />
+        <Style Selector=":is(UserControl).wide SplitView#Drawer:not(.collapsed)">
+            <Setter Property="IsPaneOpen" Value="True" />
+        </Style>
+        <Style Selector=":is(UserControl).compact SplitView#Drawer">
+            <Setter Property="DisplayMode" Value="Inline" />
         </Style>
         <Style Selector=":is(UserControl):not(.compact) Border#BottomNav">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector=":is(UserControl).medium Border#Sidebar">
-            <Setter Property="Width" Value="76" />
-        </Style>
-        <Style Selector=":is(UserControl).wide Border#Sidebar">
-            <Setter Property="Width" Value="232" />
-        </Style>
-        <Style Selector=":is(UserControl).medium TextBlock.navLabel">
             <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector=":is(UserControl).compact TextBlock#LogoText">
@@ -41,38 +38,6 @@
         </Style>
         <Style Selector=":is(UserControl):not(.compact) Button#TopSearchIcon">
             <Setter Property="IsVisible" Value="False" />
-        </Style>
-
-        <!-- ===== Sidebar nav buttons ===== -->
-        <!-- `navItem`, not `nav`: theme 0.9 claimed `nav` for MudNavMenu on a TreeView. The sidebar
-             stays this app's own grouped Heroic-style list of buttons (badges, store submenu,
-             collapse), which a nav TreeView does not draw. -->
-        <Style Selector="Button.navItem">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="Padding" Value="12,0" />
-            <Setter Property="MinHeight" Value="40" />
-        </Style>
-        <Style Selector="Button.navItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-        </Style>
-        <Style Selector="Button.navItem.selected /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-        </Style>
-        <Style Selector="Button.navItem.selected">
-            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-        </Style>
-        <Style Selector="Button.navItem Rectangle.navIndicator">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="Button.navItem.selected Rectangle.navIndicator">
-            <Setter Property="IsVisible" Value="True" />
         </Style>
 
         <!-- ===== Bottom nav buttons ===== -->
@@ -95,108 +60,66 @@
             <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
         </Style>
-        <!-- ===== Sidebar groups + manual rail (Heroic-style sidebar) ===== -->
+
+        <!-- ===== Drawer: group headings, dividers, mini drawer ===== -->
         <Style Selector="TextBlock.groupHeading">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-            <Setter Property="Margin" Value="12,10,12,2" />
-        </Style>
-        <Style Selector="Button.navItem.storeLink">
-            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="Margin" Value="16,10,16,2" />
         </Style>
         <Style Selector="Border.sidebarDivider">
             <Setter Property="Height" Value="1" />
             <Setter Property="Background" Value="{DynamicResource HairlineBrush}" />
             <Setter Property="Margin" Value="8,6,8,0" />
         </Style>
-        <Style Selector=":is(UserControl).medium TextBlock.groupHeading">
+        <!-- The theme hides a nav link's text in the mini drawer; the rest of the pane follows:
+             the headings, the profile's name, the version line and a link's count. -->
+        <Style Selector="SplitView#Drawer:closed TextBlock.groupHeading">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector=":is(UserControl).medium Border#Sidebar StackPanel.sidebarWide">
+        <Style Selector="SplitView#Drawer:closed :is(Control).sidebarWide">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector=":is(UserControl).medium Border#Sidebar TextBlock.sidebarWide">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <!-- Defined after the width styles so a manual collapse wins on wide windows -->
-        <Style Selector="Border#Sidebar.collapsed">
-            <Setter Property="Width" Value="76" />
-        </Style>
-        <Style Selector="Border#Sidebar.collapsed TextBlock.navLabel">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="Border#Sidebar.collapsed TextBlock.groupHeading">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="Border#Sidebar.collapsed StackPanel.sidebarWide">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="Border#Sidebar.collapsed TextBlock.sidebarWide">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="Border#Sidebar.collapsed Button#SidebarToggle PathIcon">
+        <Style Selector="SplitView#Drawer:closed Button#SidebarToggle PathIcon">
             <Setter Property="RenderTransform" Value="rotate(180deg)" />
         </Style>
-        <Style Selector=":is(UserControl).medium Border#Sidebar Button.chevron">
-            <Setter Property="IsVisible" Value="False" />
+        <!-- A store's initials stand where a link's icon does: 24px, pulled back into the 12px
+             the theme leaves before a nav link's text, exactly as it places a `start-icon`. -->
+        <Style Selector="Border.storeMark">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Margin" Value="-12,0,12,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <Style Selector="Border#Sidebar.collapsed Button.chevron">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-
     </UserControl.Styles>
 
-    <UserControl.Resources>
-        <!-- Shared sidebar row, used by every group and by the single store entry;
-             the command comes from AppCommands so no ancestor lookup is needed. -->
-        <DataTemplate x:Key="SidebarNavItem" x:DataType="vm:NavItem">
-            <Button Classes="navItem"
-                    Classes.selected="{Binding IsSelected}"
-                    Command="{x:Static s:AppCommands.OpenSection}"
-                    CommandParameter="{Binding Title}"
-                    AutomationProperties.Name="{Binding Title}"
-                    ToolTip.Tip="{Binding Title}">
-                <Grid ColumnDefinitions="Auto,Auto,*,Auto" Height="40">
-                    <Rectangle Grid.Column="0" Classes="navIndicator"
-                               Width="3" Height="20" RadiusX="1.5" RadiusY="1.5"
-                               Fill="{DynamicResource AccentBrush}"
-                               Margin="-8,0,5,0" VerticalAlignment="Center" />
-                    <PathIcon Grid.Column="1"
-                              Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}"
-                              VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Classes="navLabel"
-                               Text="{Binding Title}" Margin="12,0,0,0"
-                               FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <Border Grid.Column="3" Classes="tag magenta"
-                            IsVisible="{Binding HasBadge}" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding BadgeText}" />
+    <UserControl.DataTemplates>
+        <!-- Drawer rows. A header is a horizontal StackPanel of the icon (`start-icon`) and the
+             label: that is the shape the theme's mini drawer hides the label in. Activation and
+             the active link are wired in MainView.axaml.cs. -->
+        <DataTemplate x:DataType="vm:NavItem">
+            <StackPanel Orientation="Horizontal" ToolTip.Tip="{Binding Title}">
+                <PathIcon Classes="start-icon" Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}" />
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                <!-- The count leaves with the label in the mini drawer; the top bar keeps one.
+                     Its own LineHeight: the nav header gives every TextBlock in it the link's
+                     28px line, which would stretch the tag to the row's height. -->
+                <Panel Classes="sidebarWide" Margin="10,0,0,0" VerticalAlignment="Center">
+                    <Border Classes="tag magenta" IsVisible="{Binding HasBadge}">
+                        <TextBlock Text="{Binding BadgeText}" LineHeight="14" />
                     </Border>
-                </Grid>
-            </Button>
+                </Panel>
+            </StackPanel>
         </DataTemplate>
-
-        <!-- One row per storefront; status is spelled out, never colour alone. -->
-        <DataTemplate x:Key="SidebarStoreItem" x:DataType="m:GameStore">
-            <Button Classes="navItem storeLink"
-                    Command="{x:Static s:AppCommands.OpenStore}"
-                    CommandParameter="{Binding}"
-                    AutomationProperties.Name="{Binding Name}"
-                    ToolTip.Tip="{Binding StatusText}">
-                <Grid ColumnDefinitions="Auto,Auto,*" Height="40">
-                    <Border Grid.Column="1" Width="24" Height="24" CornerRadius="6"
-                            Background="{Binding CoverBrush}" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Initials}" FontSize="9" FontWeight="Bold"
-                                   Foreground="#0B0B16"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <TextBlock Grid.Column="2" Classes="navLabel" Text="{Binding Name}"
-                               Margin="12,0,0,0" VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis" />
-                </Grid>
-            </Button>
+        <DataTemplate x:DataType="vm:SidebarAction">
+            <StackPanel Orientation="Horizontal" ToolTip.Tip="{Binding ToolTip}">
+                <PathIcon Classes="start-icon" Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}" />
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+            </StackPanel>
         </DataTemplate>
-    </UserControl.Resources>
+    </UserControl.DataTemplates>
 
     <Design.DataContext>
         <vm:MainViewModel />
@@ -214,7 +137,7 @@
                     BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1">
                 <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" Height="58" Margin="10,0">
                     <!-- Back -->
-                    <Button Grid.Column="0" Classes="iconButton" Command="{Binding GoBackCommand}"
+                    <Button Grid.Column="0" Classes="icon" Command="{Binding GoBackCommand}"
                             IsVisible="{Binding Navigation.CanGoBack}"
                             AutomationProperties.Name="Go back"
                             ToolTip.Tip="Back">
@@ -238,13 +161,18 @@
                         </TextBlock>
                     </StackPanel>
 
-                    <!-- Global search (wide: pill box, compact: icon) -->
+                    <!-- Global search (wide: pill box, compact: icon). A button dressed as a
+                         field: its text is a placeholder and a shortcut, not an action label,
+                         so it keeps its case. -->
                     <Border Name="TopSearchBox" Grid.Column="2" MaxWidth="420" Margin="24,0"
                             VerticalAlignment="Center">
                         <Button Classes="ghost" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Stretch"
                                 Command="{Binding OpenSearchCommand}"
                                 AutomationProperties.Name="Search games, consoles, collections and achievements">
+                            <Button.Resources>
+                                <x:String x:Key="FiliButtonTextTransform">none</x:String>
+                            </Button.Resources>
                             <Grid ColumnDefinitions="Auto,*,Auto">
                                 <PathIcon Grid.Column="0" Classes="sm" Data="{StaticResource IconSearch}"
                                           Foreground="{DynamicResource TextFaintBrush}" />
@@ -257,7 +185,7 @@
                         </Button>
                     </Border>
 
-                    <Button Name="TopSearchIcon" Grid.Column="3" Classes="iconButton"
+                    <Button Name="TopSearchIcon" Grid.Column="3" Classes="icon"
                             Command="{Binding OpenSearchCommand}"
                             AutomationProperties.Name="Search"
                             ToolTip.Tip="Search">
@@ -265,7 +193,7 @@
                     </Button>
 
                     <!-- Downloads indicator -->
-                    <Button Grid.Column="4" Classes="iconButton" Command="{Binding OpenDownloadsCommand}"
+                    <Button Grid.Column="4" Classes="icon" Command="{Binding OpenDownloadsCommand}"
                             AutomationProperties.Name="Downloads"
                             ToolTip.Tip="Downloads">
                         <Panel>
@@ -284,14 +212,14 @@
                     </Button>
 
                     <!-- Notifications -->
-                    <Button Grid.Column="5" Classes="iconButton" Command="{Binding ToggleNotificationsCommand}"
+                    <Button Grid.Column="5" Classes="icon" Command="{Binding ToggleNotificationsCommand}"
                             AutomationProperties.Name="Notifications and activity"
                             ToolTip.Tip="Notifications">
                         <PathIcon Data="{StaticResource IconBell}" />
                     </Button>
 
                     <!-- Profile -->
-                    <Button Grid.Column="6" Classes="iconButton" Command="{Binding OpenProfileCommand}"
+                    <Button Grid.Column="6" Classes="icon" Padding="6" Command="{Binding OpenProfileCommand}"
                             AutomationProperties.Name="Profile: Player One"
                             ToolTip.Tip="Profile">
                         <Border Width="30" Height="30" CornerRadius="15"
@@ -304,187 +232,137 @@
                 </Grid>
             </Border>
 
-            <!-- ================= Body: sidebar + content ================= -->
-            <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
-                <Border Name="Sidebar" Grid.Column="0"
-                        Classes.collapsed="{Binding IsSidebarCollapsed}"
-                        Background="{DynamicResource NavBgBrush}"
-                        BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,1,0">
-                    <Grid RowDefinitions="Auto,*,Auto">
-                        <!-- Account block: Heroic shows the signed-in user at the top -->
-                        <Button Grid.Row="0" Classes="navItem" Margin="10,12,10,0"
-                                Command="{Binding OpenProfileCommand}"
-                                AutomationProperties.Name="Player profile"
-                                ToolTip.Tip="Player One — local profile">
-                            <Grid ColumnDefinitions="Auto,*" Height="40">
-                                <Border Grid.Column="0" Width="30" Height="30" CornerRadius="15"
-                                        Background="{DynamicResource AccentGradientBrush}"
-                                        VerticalAlignment="Center">
-                                    <TextBlock Text="P1" FontSize="11" FontWeight="Bold"
-                                               Foreground="#0B0B16"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <StackPanel Grid.Column="1" Classes="sidebarWide"
-                                            Margin="10,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Player One" FontWeight="SemiBold" />
-                                    <TextBlock Classes="caption" Text="Local profile" />
+            <!-- ================= Body: drawer + content ================= -->
+            <SplitView Name="Drawer" Grid.Row="1"
+                       Classes="elevation0"
+                       Classes.collapsed="{Binding IsSidebarCollapsed}">
+                <SplitView.Pane>
+                    <!-- elevation0 and this hairline keep the drawer's edge the flat line it
+                         always was, rather than MudDrawer's elevation-1 shadow. -->
+                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,1,0">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <!-- Account block: Heroic shows the signed-in user at the top. It names
+                                 the profile rather than an action, so it keeps its case. MinWidth 0: MudButton's
+                                 64px minimum would push the avatar out of the 56px mini drawer. -->
+                            <Button Grid.Row="0" Margin="8,12,8,0" Padding="5" MinWidth="0"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    Command="{Binding OpenProfileCommand}"
+                                    AutomationProperties.Name="Player profile"
+                                    ToolTip.Tip="Player One — local profile">
+                                <Button.Resources>
+                                    <x:String x:Key="FiliButtonTextTransform">none</x:String>
+                                </Button.Resources>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="30" Height="30" CornerRadius="15"
+                                            Background="{DynamicResource AccentGradientBrush}"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="P1" FontSize="11" FontWeight="Bold"
+                                                   Foreground="#0B0B16"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Classes="sidebarWide" Margin="10,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Player One" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextBrush}" />
+                                        <TextBlock Classes="caption" Text="Local profile" />
+                                    </StackPanel>
                                 </StackPanel>
-                            </Grid>
-                        </Button>
+                            </Button>
 
-                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                            <StackPanel Margin="10,4">
-                                <TextBlock Classes="groupHeading" Text="LIBRARY" />
-                                <ItemsControl ItemsSource="{Binding LibraryNavItems}"
-                                              ItemTemplate="{StaticResource SidebarNavItem}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Spacing="4" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                </ItemsControl>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="0,4">
+                                    <TextBlock Classes="groupHeading" Text="LIBRARY" />
+                                    <TreeView Name="LibraryNav" Classes="nav"
+                                              ItemsSource="{Binding LibraryNavItems}" />
 
+                                    <Border Classes="sidebarDivider" />
+                                    <TextBlock Classes="groupHeading" Text="STORES" />
+                                    <!-- MudNavGroup: the store submenu folds under the group's own arrow. -->
+                                    <TreeView Name="StoresNav" Classes="nav">
+                                        <TreeView.DataTemplates>
+                                            <DataTemplate x:DataType="vm:NavItem">
+                                                <StackPanel Orientation="Horizontal" ToolTip.Tip="All stores">
+                                                    <PathIcon Classes="start-icon" Data="{StaticResource IconStack}" />
+                                                    <TextBlock Text="All stores" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                            <!-- One row per storefront; status is spelled out, never colour alone. -->
+                                            <DataTemplate x:DataType="m:GameStore">
+                                                <StackPanel Orientation="Horizontal" ToolTip.Tip="{Binding StatusText}">
+                                                    <Border Classes="storeMark" Background="{Binding CoverBrush}">
+                                                        <TextBlock Text="{Binding Initials}" FontSize="9" FontWeight="Bold"
+                                                                   Foreground="#0B0B16"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </TreeView.DataTemplates>
+                                        <TreeViewItem ItemsSource="{Binding StoreMenu}"
+                                                      IsExpanded="{Binding IsStoreListExpanded}"
+                                                      AutomationProperties.Name="Stores">
+                                            <TreeViewItem.Header>
+                                                <StackPanel Orientation="Horizontal" ToolTip.Tip="Stores">
+                                                    <PathIcon Classes="start-icon" Data="{StaticResource IconStore}" />
+                                                    <TextBlock Text="Stores" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </TreeViewItem.Header>
+                                        </TreeViewItem>
+                                    </TreeView>
+
+                                    <Border Classes="sidebarDivider" />
+                                    <TextBlock Classes="groupHeading" Text="MANAGE" />
+                                    <TreeView Name="ManageNav" Classes="nav"
+                                              ItemsSource="{Binding ManageMenu}" />
+
+                                    <!-- After the last separator, mirroring Heroic: docs, community,
+                                         support, then Quit. Version + changelog live in the footer. -->
+                                    <Border Classes="sidebarDivider" />
+                                    <TreeView Name="LinksNav" Classes="nav"
+                                              ItemsSource="{Binding LinkMenu}" />
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- Footer utilities: Heroic keeps version, links and quit down here -->
+                            <StackPanel Grid.Row="2" Margin="4,0,4,8" Spacing="2">
                                 <Border Classes="sidebarDivider" />
-                                <TextBlock Classes="groupHeading" Text="STORES" />
                                 <Grid ColumnDefinitions="*,Auto">
-                                    <ContentControl Grid.Column="0" Content="{Binding StoresNavItem}"
-                                                    ContentTemplate="{StaticResource SidebarNavItem}" />
-                                    <Button Grid.Column="1" Classes="iconButton chevron"
-                                            Command="{Binding ToggleStoreListCommand}"
-                                            AutomationProperties.Name="Show or hide the store list"
-                                            ToolTip.Tip="Show / hide the store list">
-                                        <Panel>
-                                            <PathIcon Data="{StaticResource IconChevronDown}"
-                                                      IsVisible="{Binding IsStoreListExpanded}" />
-                                            <PathIcon Data="{StaticResource IconChevronRight}"
-                                                      IsVisible="{Binding !IsStoreListExpanded}" />
-                                        </Panel>
+                                    <!-- The version is a value, not an action: it keeps its case. -->
+                                    <Button Grid.Column="0" Classes="sidebarWide"
+                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                            Command="{Binding ShowAboutCommand}"
+                                            AutomationProperties.Name="Version and what is new"
+                                            ToolTip.Tip="Version — what is new in this build">
+                                        <Button.Resources>
+                                            <x:String x:Key="FiliButtonTextTransform">none</x:String>
+                                        </Button.Resources>
+                                        <TextBlock Classes="caption" Text="{Binding VersionText}"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </Button>
+                                    <Button Grid.Column="1" Name="SidebarToggle" Classes="icon"
+                                            Command="{Binding ToggleSidebarCommand}"
+                                            AutomationProperties.Name="Collapse or expand the sidebar"
+                                            ToolTip.Tip="Collapse / expand sidebar">
+                                        <PathIcon Data="{StaticResource IconBack}" />
                                     </Button>
                                 </Grid>
-                                <ItemsControl ItemsSource="{Binding StoreLinks}"
-                                              IsVisible="{Binding IsStoreListExpanded}"
-                                              ItemTemplate="{StaticResource SidebarStoreItem}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Spacing="2" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                </ItemsControl>
-
-                                <Border Classes="sidebarDivider" />
-                                <TextBlock Classes="groupHeading" Text="MANAGE" />
-                                <ItemsControl ItemsSource="{Binding ManageNavItems}"
-                                              ItemTemplate="{StaticResource SidebarNavItem}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Spacing="4" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                </ItemsControl>
-                                <!-- Our extra, in the slot where Heroic offers Add Game -->
-                                <Button Classes="navItem" Command="{x:Static s:AppCommands.OpenRom}"
-                                        AutomationProperties.Name="Play a ROM"
-                                        ToolTip.Tip="Open a ROM file and play it">
-                                    <Grid ColumnDefinitions="Auto,Auto,*" Height="40">
-                                        <PathIcon Grid.Column="1" Data="{StaticResource IconPlay}"
-                                                  VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" Classes="navLabel" Text="Play a ROM…"
-                                                   Margin="12,0,0,0" FontWeight="SemiBold"
-                                                   VerticalAlignment="Center" />
-                                    </Grid>
-                                </Button>
-
-                                <!-- After the last separator, mirroring Heroic: docs, community,
-                                     support, then Quit. Version + changelog live in the footer. -->
-                                <Border Classes="sidebarDivider" />
-                                <Button Classes="navItem" Command="{Binding OpenLinkCommand}"
-                                        CommandParameter="{x:Static s:AppLinks.Documentation}"
-                                        AutomationProperties.Name="Documentation"
-                                        ToolTip.Tip="Documentation (opens in your browser)">
-                                    <Grid ColumnDefinitions="Auto,Auto,*" Height="40">
-                                        <PathIcon Grid.Column="1" Data="{StaticResource IconBook}"
-                                                  VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" Classes="navLabel" Text="Documentation"
-                                                   Margin="12,0,0,0" VerticalAlignment="Center" />
-                                    </Grid>
-                                </Button>
-                                <Button Classes="navItem" Command="{Binding OpenLinkCommand}"
-                                        CommandParameter="{x:Static s:AppLinks.Community}"
-                                        AutomationProperties.Name="Community"
-                                        ToolTip.Tip="Community (opens in your browser)">
-                                    <Grid ColumnDefinitions="Auto,Auto,*" Height="40">
-                                        <PathIcon Grid.Column="1" Data="{StaticResource IconChat}"
-                                                  VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" Classes="navLabel" Text="Community"
-                                                   Margin="12,0,0,0" VerticalAlignment="Center" />
-                                    </Grid>
-                                </Button>
-                                <Button Classes="navItem" Command="{Binding OpenLinkCommand}"
-                                        CommandParameter="{x:Static s:AppLinks.ReportProblem}"
-                                        AutomationProperties.Name="Report a problem"
-                                        ToolTip.Tip="Report a problem (opens in your browser)">
-                                    <Grid ColumnDefinitions="Auto,Auto,*" Height="40">
-                                        <PathIcon Grid.Column="1" Data="{StaticResource IconWarning}"
-                                                  VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" Classes="navLabel" Text="Report a problem"
-                                                   Margin="12,0,0,0" VerticalAlignment="Center" />
-                                    </Grid>
-                                </Button>
-                                <Button Classes="navItem" Command="{Binding OpenLinkCommand}"
-                                        CommandParameter="{x:Static s:AppLinks.Support}"
-                                        AutomationProperties.Name="Support the project"
-                                        ToolTip.Tip="Support the project (opens in your browser)">
-                                    <Grid ColumnDefinitions="Auto,Auto,*" Height="40">
-                                        <PathIcon Grid.Column="1" Data="{StaticResource IconHeart}"
-                                                  VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" Classes="navLabel" Text="Support the project"
-                                                   Margin="12,0,0,0" VerticalAlignment="Center" />
-                                    </Grid>
-                                </Button>
-                                <Button Classes="navItem" Command="{Binding QuitCommand}"
-                                        IsVisible="{Binding CanQuit}"
-                                        AutomationProperties.Name="Quit Fili.PlaySphere"
-                                        ToolTip.Tip="Quit">
-                                    <Grid ColumnDefinitions="Auto,Auto,*" Height="40">
-                                        <PathIcon Grid.Column="1" Data="{StaticResource IconSignOut}"
-                                                  VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" Classes="navLabel" Text="Quit"
-                                                   Margin="12,0,0,0" VerticalAlignment="Center" />
-                                    </Grid>
-                                </Button>
                             </StackPanel>
-                        </ScrollViewer>
-
-                        <!-- Footer utilities: Heroic keeps version, links and quit down here -->
-                        <StackPanel Grid.Row="2" Margin="10,0,10,8" Spacing="2">
-                            <Border Classes="sidebarDivider" />
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Button Grid.Column="0" Classes="navItem"
-                                        Command="{Binding ShowAboutCommand}"
-                                        AutomationProperties.Name="Version and what is new"
-                                        ToolTip.Tip="Version — what is new in this build">
-                                    <TextBlock Classes="caption sidebarWide" Text="{Binding VersionText}"
-                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </Button>
-                                <Button Grid.Column="1" Name="SidebarToggle" Classes="iconButton"
-                                        Command="{Binding ToggleSidebarCommand}"
-                                        AutomationProperties.Name="Collapse or expand the sidebar"
-                                        ToolTip.Tip="Collapse / expand sidebar">
-                                    <PathIcon Data="{StaticResource IconBack}" />
-                                </Button>
-                            </Grid>
-                        </StackPanel>
-                    </Grid>
-                </Border>
+                        </Grid>
+                    </Border>
+                </SplitView.Pane>
 
                 <!-- Current page -->
-                <ContentControl Grid.Column="1" Content="{Binding Navigation.Current}" />
-            </Grid>
+                <ContentControl Content="{Binding Navigation.Current}" />
+            </SplitView>
 
-            <!-- ================= Bottom navigation (compact) ================= -->
+            <!-- ================= Bottom navigation (compact) =================
+                 Destination names under their icons, not action labels: they keep their case. -->
             <Border Name="BottomNav" Grid.Row="2"
                     Background="{DynamicResource NavBgBrush}"
                     BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0">
+                <Border.Resources>
+                    <x:String x:Key="FiliButtonTextTransform">none</x:String>
+                </Border.Resources>
                 <Grid ColumnDefinitions="*,*,*,*,*" Margin="6,4">
                     <ItemsControl ItemsSource="{Binding CompactNavItems}" Grid.Column="0" Grid.ColumnSpan="4">
                         <ItemsControl.ItemsPanel>
@@ -537,37 +415,9 @@
             <Border Background="{DynamicResource ScrimBrush}" Name="MoreScrim" />
             <Border Background="{DynamicResource SurfaceBrush}"
                     BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1"
-                    CornerRadius="16,16,0,0" Padding="12,16"
+                    CornerRadius="16,16,0,0" Padding="0,12"
                     VerticalAlignment="Bottom" Margin="0,0,0,64">
-                <StackPanel Spacing="4">
-                    <ItemsControl ItemsSource="{Binding OverflowNavItems}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Spacing="4" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:NavItem">
-                                <Button Classes="navItem"
-                                        Classes.selected="{Binding IsSelected}"
-                                        Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectSectionCommand}"
-                                        CommandParameter="{Binding}"
-                                        AutomationProperties.Name="{Binding Title}">
-                                    <Grid ColumnDefinitions="Auto,*,Auto" Height="44">
-                                        <PathIcon Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}"
-                                                  VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold"
-                                                   Margin="12,0,0,0" VerticalAlignment="Center" />
-                                        <Border Grid.Column="2" Classes="tag magenta"
-                                                IsVisible="{Binding HasBadge}" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding BadgeText}" />
-                                        </Border>
-                                    </Grid>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
+                <TreeView Name="MoreNav" Classes="nav" ItemsSource="{Binding OverflowNavItems}" />
             </Border>
         </Panel>
 
@@ -580,7 +430,7 @@
                 <Grid RowDefinitions="Auto,*,Auto">
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
                         <TextBlock Classes="heading" Text="Activity" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Classes="iconButton" Command="{Binding ToggleNotificationsCommand}"
+                        <Button Grid.Column="1" Classes="icon" Command="{Binding ToggleNotificationsCommand}"
                                 AutomationProperties.Name="Close notifications">
                             <PathIcon Classes="sm" Data="{StaticResource IconClose}" />
                         </Button>

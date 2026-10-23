@@ -20,7 +20,9 @@ paths:
 
 - Control *structure* comes from **Fili.Theme.MudAvalonia**, NuGet package `Fili.MudAvalonia.Theme`
   (the assembly and every `avares://` path are
-  `Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props`. It replaces `FluentTheme` and
+  `Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props` (0.16.0). Before a bump, read
+  every row and "Upgrading from …" section of the theme's `docs/versions.md` up to the new version,
+  and render the screens before and after (the Desktop head's `--capture` mode). It replaces `FluentTheme` and
   carries its own forked base, so there is no `Avalonia.Themes.*` reference here.
 - **Its control themes are keyed by TYPE:** a plain `<CheckBox>`, `<ComboBox>`, `<ListBox>`,
   `<Expander>` or `<ProgressBar>` is themed with no class and no markup change — so adopting a new
@@ -35,9 +37,12 @@ paths:
 
 The theme's classes are MudBlazor's vocabulary: `primary`, `secondary`, `outlined`, `text`,
 `filled`, `error`, `small`/`medium`/`large`, `rounded`, `dense`, `flat`, `inset`, `middle`,
-`vertical`, `underline`, `h1`–`h6`, `subtitle1/2`, `body1/2`, `caption`, `overline`, `surface`,
-`elevation0`–`24`, and since 0.2 also `icon`, `chip`, `alert`, `skeleton`, `circle`, `rectangle`,
-`light`, `border`, `centered`, `counter` (the theme README has the full list).
+`vertical`, `underline`, `h1`–`h6`, `subtitle1/2`, `body1/2`, `caption`, `overline`, `paper`
+(`surface` until 0.12), `elevation0`–`25`, `icon`, `chip`, `alert`, `skeleton`, `circle`,
+`rectangle`, `light`, `border`, `centered`, `counter`, `card`, `badge`, `avatar`, `fab`, `nav`,
+`toolbar`, `drawer-header`, `overlay`, `button-group`, `start-icon`/`end-icon`,
+`indicator-{colour}`, `hide-icon`, `no-arrows`, … — 159 in 0.16; **grep the theme README's
+published class list before naming a new app class**.
 
 A collision does not fail: `Styles/Controls.axaml` comes later and wins for the setters it
 declares, while every setter it *does not* declare leaks through from the theme. That is how
@@ -48,14 +53,26 @@ Foreground, and the theme's `h2` supplied `LineHeight` 72 and `LetterSpacing` -0
   does not define.
 - `Button.primary` is the one deliberate exception, where the theme's shape is wanted — and since
   theme 0.2 a colour class is only a colour, so the contained shape is `filled primary`.
-- The 0.2 names collided too and were renamed the same way: `Button.icon` → `iconButton`,
-  `ToggleButton.chip` → `filterChip`, `Border.skeleton` → `skeletonBlock`. Later ones likewise:
-  `Border.badge` → `tag` (0.7's `badge` is MudBadge) and `Button.nav` → `navItem` (0.9's `nav` is
-  MudNavMenu).
+- The 0.2 names collided too and were renamed the same way: `ToggleButton.chip` → `filterChip`,
+  `Border.skeleton` → `skeletonBlock`, and `Border.badge` → `tag` (0.7's `badge` is MudBadge).
+- Where the theme now draws the thing itself, the app uses it rather than a look-alike: icon-only
+  buttons are the theme's `Button.icon` (MudIconButton; `icon small` on cover art), and the
+  drawer is a `SplitView` (MudDrawer) of `TreeView.nav` menus (MudNavMenu). The app's own
+  `iconButton` and `navItem` classes are gone. Card actions (`cardIcon`) stay the app's: a filled
+  square on a card, which MudIconButton is not.
 - `Border.card` is the other deliberate adoption: since 0.7 it is MudCard, and every card here is
   `card outlined` (no elevation, a hairline), with the app's radius, padding and colours on top.
 - Switches and checkboxes carry `primary`, because the theme's default became MudBlazor's grey
   `Color.Default`.
+
+## Button labels are uppercase; values keep their case
+
+Since theme 0.10 a button's label is uppercase, as MudButton's is, and since 0.15 that reaches a
+`TextBlock` beside an icon in the button's content. Right for an action ("Play a ROM…", "Clear
+filters"). A button that shows a **value** instead — a filter chip or tab, a search term, a
+button dressed as a search field, the profile name, the version line, a bottom-nav destination —
+puts `<x:String x:Key="FiliButtonTextTransform">none</x:String>` in its own `Resources` or the
+nearest panel holding only such buttons. `ShellDrawerTests` pins a filter chip keeping its case.
 
 ## Other style files
 

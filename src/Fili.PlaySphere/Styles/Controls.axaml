@@ -159,24 +159,11 @@
         <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
     </Style>
 
-    <!-- Square icon-only button; MinWidth/Height keep touch targets ≥40px. `iconButton`, not
-         `icon`: theme 0.2 claimed `Button.icon` for MudIconButton, and its padding, round
-         corners and 24px PathIcon sizing leaked into these through every setter not set here. -->
-    <Style Selector="Button.iconButton">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="MinWidth" Value="40" />
-        <Setter Property="MinHeight" Value="40" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="Button.iconButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    </Style>
+    <!-- Icon-only buttons are the theme's `Button.icon`, MudIconButton: round, 12px round a
+         24px icon (5px round 18px with `small`), action-default with a round hover tint. The
+         theme sizes the icon inside one, over the app's 18px PathIcon scale below, so a plain
+         icon button is MudBlazor's 48px. The small ones sit on cover art at a fixed 32-34px,
+         where the 40px touch target gives way to the card they decorate, as it always has. -->
 
     <!-- ============ Filter chips ============ -->
     <!-- `filterChip`, not `chip`: theme 0.2 claimed `ToggleButton.chip` for MudChip, which swaps in

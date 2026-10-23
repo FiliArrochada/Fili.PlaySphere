@@ -110,7 +110,7 @@
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2"
                                                                 VerticalAlignment="Center">
-                                                        <Button Classes="iconButton" IsVisible="{Binding HasConflict}"
+                                                        <Button Classes="icon" IsVisible="{Binding HasConflict}"
                                                                 Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).ResolveConflictCommand}"
                                                                 CommandParameter="{Binding}"
                                                                 AutomationProperties.Name="Resolve sync conflict"
@@ -118,21 +118,21 @@
                                                             <PathIcon Classes="sm" Data="{StaticResource IconWarning}"
                                                                       Foreground="{DynamicResource WarningBrush}" />
                                                         </Button>
-                                                        <Button Classes="iconButton"
+                                                        <Button Classes="icon"
                                                                 Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).RestoreCommand}"
                                                                 CommandParameter="{Binding}"
                                                                 AutomationProperties.Name="Restore save"
                                                                 ToolTip.Tip="Restore">
                                                             <PathIcon Classes="sm" Data="{StaticResource IconRetry}" />
                                                         </Button>
-                                                        <Button Classes="iconButton"
+                                                        <Button Classes="icon"
                                                                 Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).OpenDetailsCommand}"
                                                                 CommandParameter="{Binding}"
                                                                 AutomationProperties.Name="Save details"
                                                                 ToolTip.Tip="Details">
                                                             <PathIcon Classes="sm" Data="{StaticResource IconInfo}" />
                                                         </Button>
-                                                        <Button Classes="iconButton"
+                                                        <Button Classes="icon"
                                                                 Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).DeleteCommand}"
                                                                 CommandParameter="{Binding}"
                                                                 AutomationProperties.Name="Delete save"

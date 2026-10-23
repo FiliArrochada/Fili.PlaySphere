@@ -7,8 +7,8 @@ A cross-platform, retro-arcade-inspired **multi-console emulator frontend protot
 ## Features
 
 - **One library, like Heroic** — installed games from every store (Steam, Epic, GOG, Amazon, folder imports) listed alongside the console catalogue, each card showing real store artwork fetched from public store CDNs/metadata and cached locally, with generated placeholder art as the fallback
-- **Heroic-style grouped sidebar** — account block, LIBRARY / STORES / MANAGE groups with one row per storefront foldable under a chevron, Documentation / Community / Report a problem / Support / Quit after the last separator, and a version line plus manual collapse-to-rail toggle
-- **Responsive shell** — sidebar on wide displays, icon rail on medium, bottom navigation with a "More" sheet on phones; adapts live to any window size (including browser resizing)
+- **Heroic-style grouped sidebar** — account block, LIBRARY / STORES / MANAGE groups with one row per storefront folding under the Stores group, Documentation / Community / Report a problem / Support / Quit after the last separator, and a version line plus manual collapse-to-mini-drawer toggle
+- **Responsive shell** — drawer on wide displays, a mini drawer of icons on medium, bottom navigation with a "More" sheet on phones; adapts live to any window size (including browser resizing)
 - **11 screens** — Home dashboard, Library (grid/list, search, filters, sorting), global Search, Game details, Console browser & details, Collections & collection details, Downloads, Saves, Achievements & per-game achievements, Settings
 - **Simulated download manager** — live progress, speeds, ETAs, queue promotion, pause/resume/cancel/retry, Wi-Fi-only placeholder
 - **Collections** — built-in and user-created, with create/rename/delete, cover mosaics and an add-games picker
@@ -153,7 +153,7 @@ Fili.PlaySphere.iOS/        iOS bootstrap
 - **Navigation** — `NavigationService` keeps a back stack; top-level sections are cached singletons so filters and state survive switching, detail pages are pushed per visit
 - **Dialogs** — overlay-based (`DialogService`), so they behave identically on desktop, mobile and browser
 - **Item commands** — static `AppCommands` (`OpenGame`, `ToggleFavourite`, …) bound in shared DataTemplates via `{x:Static}` instead of fragile ancestor lookups
-- **Theming** — palette ResourceDictionaries with identical keys swapped at runtime; consume themed brushes with `DynamicResource`. Animations live in a single detachable style set for the reduced-motion preference
+- **Theming** — control structure from [Fili.Theme.MudAvalonia](https://www.nuget.org/packages/Fili.MudAvalonia.Theme) (MudBlazor's look on Avalonia: the drawer is its MudDrawer and MudNavMenu, icon buttons its MudIconButton); palette ResourceDictionaries with identical keys swapped at runtime; consume themed brushes with `DynamicResource`. Animations live in a single detachable style set for the reduced-motion preference
 - **Icons & artwork** — hand-drawn `StreamGeometry` icons and generated gradient/initials cover art; no icon packages, no external images
 
 ## Accessibility
