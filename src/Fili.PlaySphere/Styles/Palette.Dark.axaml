@@ -70,18 +70,58 @@
          brush derived from it.
          ========================================================================== -->
 
+    <!-- A colour is five tokens: the colour, its contrast text, and the three shades the
+         theme paints its states in - `…Hover` (the colour at MudBlazor's HoverOpacity, 0.06 ->
+         0F: text and outlined hover, a selected row, a selected outlined chip), `…Darken` (a
+         filled control's hover, focus and press) and `…Lighten`. Override the colour alone and
+         those states keep the theme's own purple. The shades are derived as MudBlazor derives
+         them: Hover is `Color.SetAlpha(HoverOpacity)` (MudThemeProvider), Darken and Lighten
+         are `ColorRgbDarken()` / `ColorRgbLighten()` (Palette.cs, MudColor.cs: HSL lightness
+         -/+ 0.075, hue rounded to a degree and saturation and lightness to two places). Change
+         a colour here and recompute its three shades the same way. The status colours' contrast
+         text is this palette's ground, as Secondary's is: white, MudBlazor's value, is under
+         3:1 on every one of them. -->
     <Color x:Key="FiliPrimaryColor">#23D9E7</Color>
     <Color x:Key="FiliPrimaryContrastTextColor">#051318</Color>
+    <Color x:Key="FiliPrimaryHoverColor">#0F23D9E7</Color>
+    <Color x:Key="FiliPrimaryDarkenColor">#16BECA</Color>
+    <Color x:Key="FiliPrimaryLightenColor">#47E0EB</Color>
     <Color x:Key="FiliSecondaryColor">#FF2E88</Color>
     <Color x:Key="FiliSecondaryContrastTextColor">#0B0B16</Color>
+    <Color x:Key="FiliSecondaryHoverColor">#0FFF2E88</Color>
+    <Color x:Key="FiliSecondaryDarkenColor">#FF0A74</Color>
+    <Color x:Key="FiliSecondaryLightenColor">#FF529D</Color>
     <Color x:Key="FiliTertiaryColor">#9D6BFF</Color>
     <Color x:Key="FiliTertiaryContrastTextColor">#0B0B16</Color>
+    <Color x:Key="FiliTertiaryHoverColor">#0F9D6BFF</Color>
+    <Color x:Key="FiliTertiaryDarkenColor">#8547FF</Color>
+    <Color x:Key="FiliTertiaryLightenColor">#B48FFF</Color>
 
     <Color x:Key="FiliInfoColor">#4E9BFF</Color>
+    <Color x:Key="FiliInfoContrastTextColor">#0B0B16</Color>
+    <Color x:Key="FiliInfoHoverColor">#0F4E9BFF</Color>
+    <Color x:Key="FiliInfoDarkenColor">#2986FF</Color>
+    <Color x:Key="FiliInfoLightenColor">#70AEFF</Color>
     <Color x:Key="FiliSuccessColor">#3DFF8A</Color>
+    <Color x:Key="FiliSuccessContrastTextColor">#0B0B16</Color>
+    <Color x:Key="FiliSuccessHoverColor">#0F3DFF8A</Color>
+    <Color x:Key="FiliSuccessDarkenColor">#1AFF75</Color>
+    <Color x:Key="FiliSuccessLightenColor">#66FFA3</Color>
     <Color x:Key="FiliWarningColor">#FFD447</Color>
+    <Color x:Key="FiliWarningContrastTextColor">#0B0B16</Color>
+    <Color x:Key="FiliWarningHoverColor">#0FFFD447</Color>
+    <Color x:Key="FiliWarningDarkenColor">#FFCC24</Color>
+    <Color x:Key="FiliWarningLightenColor">#FFDE70</Color>
     <Color x:Key="FiliErrorColor">#FF5470</Color>
+    <Color x:Key="FiliErrorContrastTextColor">#0B0B16</Color>
+    <Color x:Key="FiliErrorHoverColor">#0FFF5470</Color>
+    <Color x:Key="FiliErrorDarkenColor">#FF2E51</Color>
+    <Color x:Key="FiliErrorLightenColor">#FF7A90</Color>
     <Color x:Key="FiliDarkColor">#07070F</Color>
+    <Color x:Key="FiliDarkContrastTextColor">#FFFFFF</Color>
+    <Color x:Key="FiliDarkHoverColor">#0F07070F</Color>
+    <Color x:Key="FiliDarkDarkenColor">#000000</Color>
+    <Color x:Key="FiliDarkLightenColor">#14142A</Color>
 
     <Color x:Key="FiliBackgroundColor">#0B0B16</Color>
     <Color x:Key="FiliBackgroundGrayColor">#07070F</Color>
@@ -97,6 +137,9 @@
     <Color x:Key="FiliTextSecondaryColor">#A6A9D4</Color>
     <Color x:Key="FiliTextDisabledColor">#7A7DA8</Color>
     <Color x:Key="FiliActionDefaultColor">#A6A9D4</Color>
+    <!-- Its shade: ActionDefault at HoverOpacity (MudThemeProvider's action-default-hover),
+         the hover of a control with no colour. -->
+    <Color x:Key="FiliActionDefaultHoverColor">#0FA6A9D4</Color>
     <Color x:Key="FiliActionDisabledColor">#7A7DA8</Color>
     <Color x:Key="FiliActionDisabledBackgroundColor">#23233D</Color>
 

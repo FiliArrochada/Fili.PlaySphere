@@ -21,7 +21,11 @@
                         Content="Cancel" />
                 <Button Classes="danger" Command="{Binding ConfirmCommand}" IsDefault="True"
                         IsVisible="{Binding IsDestructive}"
-                        Content="{Binding ConfirmLabel}" />
+                        Content="{Binding ConfirmLabel}">
+                    <Button.Resources>
+                        <SolidColorBrush x:Key="FiliActionDefaultHoverBrush" Color="{DynamicResource FiliErrorHoverColor}" />
+                    </Button.Resources>
+                </Button>
                 <Button Classes="filled primary" Command="{Binding ConfirmCommand}"
                         IsVisible="{Binding !IsDestructive}"
                         Content="{Binding ConfirmLabel}" />

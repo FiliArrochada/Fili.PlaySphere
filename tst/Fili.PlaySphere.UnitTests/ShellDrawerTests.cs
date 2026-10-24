@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -172,25 +171,26 @@ public class ShellDrawerTests
     [Fact]
     public Task AFilterChipKeepsItsCaseWhereAnActionLabelIsUppercase() => UiThread.RunAsync(() =>
     {
-        // Since theme 0.10 a button's label is uppercase, as MudButton's is. A chip that names
-        // the list on show is a value, not an action, and keeps the case it was written in.
+        // Since theme 0.10 a button's label is uppercase, as MudButton's is. A filter chip, the
+        // theme's MudChip, names the list on show - a value, not an action - and keeps the case
+        // it was written in, as MudChip's label does.
         var shell = Show(1440);
         shell.Model.OpenSectionByTitle("Downloads");
         Pump(shell.Window);
 
         var chip = shell.View.GetVisualDescendants().OfType<ToggleButton>()
-            .First(t => t.Classes.Contains("filterChip"));
-        var label = chip.GetVisualDescendants().OfType<ContentPresenter>()
-            .First(p => p.Name == "PART_ContentPresenter").Content as string;
-        Assert.StartsWith("Active", label);
+            .First(t => t.Classes.Contains("chip"));
+        // The text the chip renders, not a template part's content: the parts are the theme's.
+        Assert.StartsWith("Active", RenderedLabel(chip));
 
         // The same theme does uppercase a plain action label, so the check above can fail.
         var action = new Button { Content = "Save" };
         shell.Window.Content = action;
         Pump(shell.Window);
-        var actionLabel = action.GetVisualDescendants().OfType<ContentPresenter>()
-            .First(p => p.Name == "PART_ContentPresenter").Content as string;
-        Assert.Equal("SAVE", actionLabel);
+        Assert.Equal("SAVE", RenderedLabel(action));
         shell.Window.Close();
     });
+
+    private static string? RenderedLabel(Control button) =>
+        button.GetVisualDescendants().OfType<TextBlock>().First().Text;
 }

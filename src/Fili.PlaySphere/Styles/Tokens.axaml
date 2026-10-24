@@ -4,7 +4,6 @@
 
     <CornerRadius x:Key="CardRadius">14</CornerRadius>
     <CornerRadius x:Key="ControlRadius">10</CornerRadius>
-    <CornerRadius x:Key="ChipRadius">20</CornerRadius>
     <CornerRadius x:Key="CoverRadius">10</CornerRadius>
 
     <!-- App type scale. This is an APPLICATION scale, not Material's: a UI ramp topping out at

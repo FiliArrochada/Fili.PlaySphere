@@ -92,6 +92,9 @@
                                         Command="{x:Static s:AppCommands.UninstallStoreGame}"
                                         CommandParameter="{Binding Game}"
                                         AutomationProperties.Name="Uninstall game">
+                                    <Button.Resources>
+                                        <SolidColorBrush x:Key="FiliActionDefaultHoverBrush" Color="{DynamicResource FiliErrorHoverColor}" />
+                                    </Button.Resources>
                                     <TextBlock Text="Uninstall" />
                                 </Button>
                                 <Button Classes="ghost" Margin="0,4,10,0"

@@ -66,7 +66,11 @@
                 <Button Classes="ghost" Margin="0,0,8,8" Command="{Binding ExportCommand}"
                         Content="Export…" />
                 <Button Classes="danger" Margin="0,0,8,8" Command="{Binding DeleteCommand}"
-                        Content="Delete" />
+                        Content="Delete">
+                    <Button.Resources>
+                        <SolidColorBrush x:Key="FiliActionDefaultHoverBrush" Color="{DynamicResource FiliErrorHoverColor}" />
+                    </Button.Resources>
+                </Button>
                 <Button Classes="filled primary" Margin="0,0,0,8" Command="{Binding RestoreCommand}"
                         IsDefault="True" Content="Restore" />
             </WrapPanel>

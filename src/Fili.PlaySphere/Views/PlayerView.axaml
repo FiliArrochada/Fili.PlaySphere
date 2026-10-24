@@ -22,8 +22,9 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Focusable" Value="False" />
         </Style>
-        <Style Selector="Button.pad:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+        <!-- A held pad's label turns accent; its tint is the theme's state layer, which the
+             on-screen controls' Grid turns primary through FiliActionDefaultHoverBrush. -->
+        <Style Selector="Button.pad:pressed">
             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
         </Style>
         <Style Selector="Button.padRound">
@@ -90,6 +91,11 @@
         <!-- ===== On-screen controls ===== -->
         <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="0,14,0,0"
               IsVisible="{Binding ShowTouchControls}">
+            <!-- Every pad's hover and press tint: the theme's state layer in primary, as a
+                 primary button's is, rather than the default grey. Only these buttons see it. -->
+            <Grid.Resources>
+                <SolidColorBrush x:Key="FiliActionDefaultHoverBrush" Color="{DynamicResource FiliPrimaryHoverColor}" />
+            </Grid.Resources>
             <!-- D-pad -->
             <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto">
                 <Button Name="BtnUp" Classes="pad" Grid.Row="0" Grid.Column="1"

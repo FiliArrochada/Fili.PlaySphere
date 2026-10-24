@@ -52,11 +52,9 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Padding" Value="2,4" />
         </Style>
-        <Style Selector="Button.navBottom:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-        </Style>
-        <Style Selector="Button.navBottom.selected /template/ ContentPresenter#PART_ContentPresenter">
+        <!-- Hover, focus and press are the theme's state layer, rounded with the button. The
+             selected destination is a resting look: the button's own Background and Foreground. -->
+        <Style Selector="Button.navBottom.selected">
             <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
         </Style>

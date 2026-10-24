@@ -104,17 +104,14 @@
                     </TextBox.InnerLeftContent>
                 </TextBox>
                 <WrapPanel>
-                    <!-- Filter chips name a value to show, not an action: they keep their case. -->
-                    <WrapPanel.Resources>
-                        <x:String x:Key="FiliButtonTextTransform">none</x:String>
-                    </WrapPanel.Resources>
-                    <ToggleButton Classes="filterChip" Margin="0,0,8,8" Content="All"
+                    <!-- MudChip, outlined and primary while selected: a MudChipSet's SelectedColor. -->
+                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="All"
                                   IsChecked="{Binding IsAllFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="All" />
-                    <ToggleButton Classes="filterChip" Margin="0,0,8,8" Content="Unlocked"
+                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="Unlocked"
                                   IsChecked="{Binding IsUnlockedFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="Unlocked" />
-                    <ToggleButton Classes="filterChip" Margin="0,0,8,8" Content="Locked"
+                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="Locked"
                                   IsChecked="{Binding IsLockedFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="Locked" />
                 </WrapPanel>

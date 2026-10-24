@@ -55,18 +55,54 @@
          Palette.Dark, different values; ThemeManager swapping this dictionary is
          what makes the theme switch with it. -->
 
+    <!-- Five tokens per colour, derived exactly as in Palette.Dark (MudBlazor's SetAlpha(0.06)
+         for Hover, ColorRgbDarken / ColorRgbLighten for the other two); the contrast text is
+         black on every pastel here. Two consequences of following MudBlazor rather than the
+         theme's own High Contrast variant, which this palette does not run under (App.axaml
+         fixes the variant to Dark): a 6% tint is faint on black, so a hovered text button or
+         a selected chip is told apart by its line and text colour, not by the tint; and Dark's
+         darken is black, so a filled `dark` control would have no hover - the app has none. -->
     <Color x:Key="FiliPrimaryColor">#FFD400</Color>
     <Color x:Key="FiliPrimaryContrastTextColor">#000000</Color>
+    <Color x:Key="FiliPrimaryHoverColor">#0FFFD400</Color>
+    <Color x:Key="FiliPrimaryDarkenColor">#D6B300</Color>
+    <Color x:Key="FiliPrimaryLightenColor">#FFDA24</Color>
     <Color x:Key="FiliSecondaryColor">#FF9DDB</Color>
     <Color x:Key="FiliSecondaryContrastTextColor">#000000</Color>
+    <Color x:Key="FiliSecondaryHoverColor">#0FFF9DDB</Color>
+    <Color x:Key="FiliSecondaryDarkenColor">#FF7ACE</Color>
+    <Color x:Key="FiliSecondaryLightenColor">#FFC2E9</Color>
     <Color x:Key="FiliTertiaryColor">#C8B4FF</Color>
     <Color x:Key="FiliTertiaryContrastTextColor">#000000</Color>
+    <Color x:Key="FiliTertiaryHoverColor">#0FC8B4FF</Color>
+    <Color x:Key="FiliTertiaryDarkenColor">#AD8FFF</Color>
+    <Color x:Key="FiliTertiaryLightenColor">#E1D6FF</Color>
 
     <Color x:Key="FiliInfoColor">#9CD4FF</Color>
+    <Color x:Key="FiliInfoContrastTextColor">#000000</Color>
+    <Color x:Key="FiliInfoHoverColor">#0F9CD4FF</Color>
+    <Color x:Key="FiliInfoDarkenColor">#7AC6FF</Color>
+    <Color x:Key="FiliInfoLightenColor">#C2E4FF</Color>
     <Color x:Key="FiliSuccessColor">#9CFFC0</Color>
+    <Color x:Key="FiliSuccessContrastTextColor">#000000</Color>
+    <Color x:Key="FiliSuccessHoverColor">#0F9CFFC0</Color>
+    <Color x:Key="FiliSuccessDarkenColor">#7AFFAB</Color>
+    <Color x:Key="FiliSuccessLightenColor">#C2FFD8</Color>
     <Color x:Key="FiliWarningColor">#FFE066</Color>
+    <Color x:Key="FiliWarningContrastTextColor">#000000</Color>
+    <Color x:Key="FiliWarningHoverColor">#0FFFE066</Color>
+    <Color x:Key="FiliWarningDarkenColor">#FFD83D</Color>
+    <Color x:Key="FiliWarningLightenColor">#FFE88A</Color>
     <Color x:Key="FiliErrorColor">#FF9AA8</Color>
+    <Color x:Key="FiliErrorContrastTextColor">#000000</Color>
+    <Color x:Key="FiliErrorHoverColor">#0FFF9AA8</Color>
+    <Color x:Key="FiliErrorDarkenColor">#FF7588</Color>
+    <Color x:Key="FiliErrorLightenColor">#FFC2CA</Color>
     <Color x:Key="FiliDarkColor">#000000</Color>
+    <Color x:Key="FiliDarkContrastTextColor">#FFFFFF</Color>
+    <Color x:Key="FiliDarkHoverColor">#0F000000</Color>
+    <Color x:Key="FiliDarkDarkenColor">#000000</Color>
+    <Color x:Key="FiliDarkLightenColor">#151515</Color>
 
     <Color x:Key="FiliBackgroundColor">#000000</Color>
     <Color x:Key="FiliBackgroundGrayColor">#000000</Color>
@@ -82,6 +118,9 @@
     <Color x:Key="FiliTextSecondaryColor">#E8E8EE</Color>
     <Color x:Key="FiliTextDisabledColor">#CFCFDA</Color>
     <Color x:Key="FiliActionDefaultColor">#E8E8EE</Color>
+    <!-- Its shade: ActionDefault at HoverOpacity (MudThemeProvider's action-default-hover),
+         the hover of a control with no colour. -->
+    <Color x:Key="FiliActionDefaultHoverColor">#0FE8E8EE</Color>
     <Color x:Key="FiliActionDisabledColor">#CFCFDA</Color>
     <Color x:Key="FiliActionDisabledBackgroundColor">#5A5A66</Color>
 

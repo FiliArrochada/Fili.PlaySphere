@@ -119,10 +119,13 @@
          and FiliPrimaryContrastTextColor, so the theme fills arcade cyan on its own. They are
          kept because reading this file should not require knowing that.
 
-         What is NOT here any more: the two `:pointerover` / `:pressed` rules that set a
-         Background on PART_ContentPresenter. They still matched by name against the theme's
-         template, so nothing looked broken - but hover and press were being driven by two
-         systems at once, the theme's state layer underneath and a flat fill over the top. -->
+         No style here reaches into a theme template (`/template/ … #PART_…`): the parts are
+         not the theme's published surface, and a release may rename or redraw them. Hover,
+         focus and press are the theme's state layer, rounded with the button, in the colour of
+         the theme's hover tokens, which the palettes set. A button whose states must look
+         different puts those tokens (`FiliActionDefaultHoverBrush`, `FiliRippleOpacity`) in
+         its own Resources, or its container's, and that changes it alone. A resting or
+         selected look is the button's public Background / Foreground / BorderBrush. -->
     <Style Selector="Button.primary">
         <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
@@ -141,11 +144,9 @@
         <Setter Property="Padding" Value="14,9" />
         <Setter Property="MinHeight" Value="40" />
     </Style>
-    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    </Style>
 
+    <!-- Its hover is the theme's error tint: each danger button sets FiliActionDefaultHoverBrush
+         to FiliErrorHoverColor in its own Resources (a style cannot set resources). -->
     <Style Selector="Button.danger">
         <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
@@ -153,10 +154,6 @@
         <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}" />
         <Setter Property="Padding" Value="18,10" />
         <Setter Property="MinHeight" Value="40" />
-    </Style>
-    <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
     </Style>
 
     <!-- Icon-only buttons are the theme's `Button.icon`, MudIconButton: round, 12px round a
@@ -166,30 +163,14 @@
          where the 40px touch target gives way to the card they decorate, as it always has. -->
 
     <!-- ============ Filter chips ============ -->
-    <!-- `filterChip`, not `chip`: theme 0.2 claimed `ToggleButton.chip` for MudChip, which swaps in
-         a whole control theme of its own. -->
-    <Style Selector="ToggleButton.filterChip">
-        <Setter Property="Background" Value="{DynamicResource SurfaceHighBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{DynamicResource ChipRadius}" />
-        <Setter Property="Padding" Value="14,7" />
-        <Setter Property="MinHeight" Value="34" />
-        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    <Style Selector="ToggleButton.filterChip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    </Style>
-    <Style Selector="ToggleButton.filterChip:checked /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-    </Style>
-    <Style Selector="ToggleButton.filterChip:checked">
-        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-    </Style>
+    <!-- Filter chips are the theme's MudChip: `ToggleButton Classes="chip outlined"` with
+         `Classes.primary` bound to IsChecked, which is a MudChipSet with Variant.Outlined and
+         SelectedColor.Primary - a lines-inputs line round text-primary, then the primary line,
+         text and 6% tint once selected. Colours come from the palette's Fili tokens; a chip
+         keeps the case it was written in. They were the app's own `filterChip` until theme 0.18,
+         a look-alike whose fills, set on the template's ContentPresenter, painted square
+         corners outside the pill, and under which a selected chip took the theme's toggle-item
+         darken fill on hover. -->
 
     <!-- ============ Cards / panels ============ -->
     <!-- `card` is the theme's MudCard (since theme 0.7), and every card here is `card outlined`:
@@ -228,22 +209,16 @@
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.cardIcon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    </Style>
     <Style Selector="Button.cardIcon:disabled">
         <Setter Property="Opacity" Value="0.45" />
     </Style>
 
-    <!-- Accent-filled variant marking the card's primary action. -->
+    <!-- Accent-filled variant marking the card's primary action. Its hover is a filled primary
+         button's, the fill darkening to FiliPrimaryDarkenColor: the button carries that colour
+         as FiliActionDefaultHoverBrush in its own Resources (CardTemplates.axaml). -->
     <Style Selector="Button.cardIcon.accentFill">
         <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
-    </Style>
-    <Style Selector="Button.cardIcon.accentFill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource FocusBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
     </Style>
     <Style Selector="Button.cardIcon.accentFill PathIcon">
@@ -330,23 +305,6 @@
     <Style Selector="ComboBox">
         <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}" />
         <Setter Property="MinHeight" Value="38" />
-    </Style>
-
-    <!-- ============ Focus visibility on standard controls ============
-
-         These reach into the TEMPLATE, so they only work while the template has the part they
-         name and that part draws a border. Under the shared theme a Button's PART_ContentPresenter
-         draws nothing - the border lives on PART_Root - so setting BorderBrush here is a no-op.
-
-         They are kept rather than deleted because they still fire for any control the theme does
-         not template, and because the theme supplies its own focus affordance for the ones it
-         does: a state layer on :focus-visible, which is what MudBlazor uses. If a focus RING is
-         wanted on themed controls specifically, it belongs in the theme, not here. -->
-    <Style Selector="Button:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
-    </Style>
-    <Style Selector="ToggleButton:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
     </Style>
 
     <!-- ============ Misc ============ -->

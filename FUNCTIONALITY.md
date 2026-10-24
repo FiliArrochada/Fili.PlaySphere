@@ -4,7 +4,7 @@
 
 **Legend:** ✅ real · 🔶 simulated / mock (interface-first, real backend pluggable) · 🚧 partial
 
-Last updated: 2026-10-23 (Avalonia 12.1.3 and Fili.Theme.MudAvalonia 0.16.0; net10.0, theme for control structure, Arcade Dark palette kept)
+Last updated: 2026-10-24 (Avalonia 12.1.3 and Fili.Theme.MudAvalonia 0.19.0; net10.0, theme for control structure, Arcade Dark palette kept)
 
 ---
 
@@ -128,8 +128,8 @@ Last updated: 2026-10-23 (Avalonia 12.1.3 and Fili.Theme.MudAvalonia 0.16.0; net
 
 | Functionality | Status | Notes |
 |---|---|---|
-| Themes: arcade dark + high contrast, live swap | ✅ | Both palettes also override the `Fili*` tokens of **Fili.Theme.MudAvalonia**, so the shared control themes follow the swap instead of staying cyan in an accessible run |
-| Control structure from `Fili.Theme.MudAvalonia` | ✅ | The theme, from nuget.org as the `Fili.MudAvalonia.Theme` package (0.16.0, pinned in `Directory.Packages.props`), supplies control templates, elevation, typography and states, and replaces `FluentTheme` (it carries its own forked base). Colour stays this app's Arcade Dark palette — structure is shared, identity is not. The drawer menus are its MudNavMenu, icon-only buttons its MudIconButton (`Button.icon`); action labels are uppercase as MudButton's are, while buttons that show a value (filter chips and tabs, search terms, the search-field buttons, the profile, the version line, the bottom nav) keep their case through `FiliButtonTextTransform` |
+| Themes: arcade dark + high contrast, live swap | ✅ | Both palettes also override the `Fili*` tokens of **Fili.Theme.MudAvalonia**, so the shared control themes follow the swap instead of staying cyan in an accessible run; each colour carries its hover, darken and lighten shades (derived as MudBlazor derives them) and contrast text, so hovered and pressed states stay in the palette's colour |
+| Control structure from `Fili.Theme.MudAvalonia` | ✅ | The theme, from nuget.org as the `Fili.MudAvalonia.Theme` package (0.19.0, pinned in `Directory.Packages.props`), supplies control templates, elevation, typography and states, and replaces `FluentTheme` (it carries its own forked base). Colour stays this app's Arcade Dark palette — structure is shared, identity is not. The drawer menus are its MudNavMenu, 44px rows whose links take the palette's drawer-text colour (the active one primary), icon-only buttons its MudIconButton (`Button.icon`), filter chips and the Downloads tabs its MudChip (`chip outlined`, primary while selected); a labelled button's label sits on MudButton's 1.75 line (36.5px with the theme's own padding, 39-45px with the app's); action labels are uppercase as MudButton's are, while buttons that show a value (search terms, the search-field buttons, the profile, the version line, the bottom nav) keep their case through `FiliButtonTextTransform`. Hover, focus and press are the theme's rounded state layer everywhere, keyboard focus included (the app adds no focus style); no app style reaches into a theme template part. Where a button's states differ they are the theme's tokens in its own `Resources` (danger buttons the error tint, a store card's accent action a filled primary button's darken, the player's pads a primary tint), and a selected bottom-nav destination or library view mode is the button's own soft accent fill and accent text |
 | Reduced-motion preference (detaches all animations) | ✅ | |
 | Language selector | 🔶 | UI only, no localisation |
 | Emulator core list (real cores + demo cores) | ✅ | |

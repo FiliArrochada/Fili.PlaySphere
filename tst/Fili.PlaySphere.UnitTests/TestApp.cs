@@ -3,7 +3,8 @@ using Avalonia.Headless;
 using Fili.PlaySphere.UnitTests;
 
 // The real application, headless: App.axaml loads the theme and the palettes exactly as the
-// heads do, so a test measures what the app renders.
+// heads do, so a test measures what the app renders. Skia draws the frames, so a test can read
+// the pixels a state paints instead of the theme's template parts.
 [assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]
 // One application for the whole run; per-test isolation tears the app down after every dispatch.
 [assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerAssembly)]
@@ -14,7 +15,9 @@ public class TestAppBuilder
 {
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
-            .UseHeadless(new AvaloniaHeadlessPlatformOptions());
+            .UseSkia()
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+            .WithInterFont();
 }
 
 /// <summary>

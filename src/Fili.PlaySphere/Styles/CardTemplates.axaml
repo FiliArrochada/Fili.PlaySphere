@@ -279,6 +279,10 @@
                                 CommandParameter="{Binding Store}"
                                 AutomationProperties.Name="{Binding Store.ConnectActionText}"
                                 ToolTip.Tip="{Binding Store.ConnectActionText}">
+                            <Button.Resources>
+                                <SolidColorBrush x:Key="FiliActionDefaultHoverBrush"
+                                                 Color="{DynamicResource FiliPrimaryDarkenColor}" />
+                            </Button.Resources>
                             <PathIcon Data="{Binding Store.ConnectActionIcon, Converter={x:Static conv:Conv.Icon}}" />
                         </Button>
                         <Button Classes="cardIcon"

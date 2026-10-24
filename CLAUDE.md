@@ -99,7 +99,11 @@ All frontend features live in **Fili.PlaySphere**:
 - **Theming:** palettes swapped by `ThemeManager` (always `DynamicResource`; both palettes carry
   the same keys), control structure from Fili.Theme.MudAvalonia (the drawer is its MudDrawer and
   MudNavMenu, icon buttons its `Button.icon`), and **never name an app style class something the
-  theme already claims** — see `.claude/rules/theming.md`.
+  theme already claims**. **App styles never reach into the theme's template parts** (no
+  `/template/ … #PART_…` outside a ControlTheme the app defines): the parts are not published
+  and a release may redraw them. One control's states change through the theme's tokens
+  (`FiliActionDefaultHoverBrush`, …) in that control's `Resources`; a resting or selected look
+  is its public Background/Foreground. See `.claude/rules/theming.md`.
 
 ## Conventions
 
