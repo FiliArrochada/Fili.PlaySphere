@@ -123,7 +123,7 @@
 
                 <!-- Grouped results -->
                 <StackPanel IsVisible="{Binding HasResults}" Spacing="22">
-                    <TextBlock Classes="caption" Text="{Binding ResultSummary}" />
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding ResultSummary}" />
 
                     <StackPanel IsVisible="{Binding HasGameResults}">
                         <ctrl:SectionHeader Title="Games" />
@@ -149,7 +149,7 @@
                                                         VerticalAlignment="Center">
                                                 <TextBlock Classes="subtitle2" Text="{Binding Title}"
                                                            TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
+                                                <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" TextTrimming="CharacterEllipsis">
                                                     <Run Text="{Binding StoreName}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
                                                 </TextBlock>
                                             </StackPanel>
@@ -192,7 +192,7 @@
                                             <PathIcon Classes="tertiary" Data="{StaticResource IconStack}" />
                                             <StackPanel Grid.Column="1" Margin="12,0" Spacing="2">
                                                 <TextBlock Classes="subtitle2" Text="{Binding Collection.Name}" />
-                                                <TextBlock Classes="caption" Text="{Binding CountText}" />
+                                                <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding CountText}" />
                                             </StackPanel>
                                             <PathIcon Grid.Column="2" Classes="small"
                                                       Data="{StaticResource IconChevronRight}"

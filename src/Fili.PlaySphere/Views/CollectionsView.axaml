@@ -52,10 +52,10 @@
                                 <PathIcon Classes="error" Data="{StaticResource IconTrash}" />
                             </Button>
                         </Grid>
-                        <TextBlock Classes="caption"
+                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                    Text="{Binding Collection.Description}"
                                    TextTrimming="CharacterEllipsis" />
-                        <TextBlock Classes="caption">
+                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}">
                             <Run Text="{Binding CountText}" /><Run Text=" · " /><Run Text="{Binding Collection.LastUpdatedText}" />
                         </TextBlock>
                     </StackPanel>

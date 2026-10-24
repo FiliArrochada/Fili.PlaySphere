@@ -46,7 +46,7 @@
                         <TextBlock Classes="subtitle2" Text="Paste what the store gave you"
                                    VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock Classes="caption"
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                TextWrapping="Wrap" Text="{Binding Instructions}" />
                     <TextBox Text="{Binding PastedValue}" AcceptsReturn="True" MinLines="3"
                              TextWrapping="Wrap"
@@ -57,8 +57,8 @@
 
             <!-- MudAlert, Severity.Error. -->
             <Border Classes="alert error" IsVisible="{Binding HasError}">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <PathIcon Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
+                <StackPanel Orientation="Horizontal">
+                    <PathIcon Data="{StaticResource IconWarning}" />
                     <TextBlock TextWrapping="Wrap" MaxWidth="370"
                                Text="{Binding Error}" />
                 </StackPanel>

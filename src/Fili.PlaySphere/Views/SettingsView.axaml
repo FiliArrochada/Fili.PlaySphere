@@ -25,7 +25,7 @@
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Theme" />
-                            <TextBlock Classes="caption" Text="Arcade dark or high contrast." />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Arcade dark or high contrast." />
                         </StackPanel>
                         <ComboBox Grid.Column="1" MinWidth="170" VerticalAlignment="Center"
                                   ItemsSource="{Binding ThemeOptions}"
@@ -35,7 +35,7 @@
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Reduce motion" />
-                            <TextBlock Classes="caption" Text="Disables animations and pulsing effects." />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Disables animations and pulsing effects." />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding ReducedMotion}"
                                       OnContent="" OffContent=""
@@ -104,7 +104,7 @@
                                                   VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center"
                                                    Text="{Binding ConsoleName}" />
-                                        <TextBlock Grid.Column="2" Classes="caption" VerticalAlignment="Center"
+                                        <TextBlock Grid.Column="2" Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" VerticalAlignment="Center"
                                                    Text="{Binding Summary}" />
                                     </Grid>
                                 </Border>
@@ -151,7 +151,7 @@
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Wi-Fi only" />
-                            <TextBlock Classes="caption" Text="Pause downloads on metered connections (placeholder)." />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Pause downloads on metered connections (placeholder)." />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding WifiOnly}"
                                       OnContent="" OffContent=""
@@ -169,7 +169,7 @@
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Contact store accounts on launch" />
-                            <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="520"
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="520"
                                        Text="When off (the default), nothing reaches out to a signed-in store account until you press “Refresh library”. Local installs and folder imports always load either way." />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding AutoSyncStores}"
@@ -179,7 +179,7 @@
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Download store artwork" />
-                            <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="520"
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="520"
                                        Text="Fetches cover art for installed store games from public store CDNs (no account involved) and caches it in the app-data folder. Artwork already sitting in a game folder is used either way; without it games show generated placeholder art." />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding DownloadCoverArt}"
@@ -189,7 +189,7 @@
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Install location" />
-                            <TextBlock Classes="caption" Text="{Binding StoreInstallPath}" />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding StoreInstallPath}" />
                         </StackPanel>
                     </Grid>
                 </StackPanel>
@@ -204,7 +204,7 @@
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Auto-sync saves" />
-                            <TextBlock Classes="caption" Text="Cloud sync is mocked in this prototype." />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Cloud sync is mocked in this prototype." />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding AutoSyncSaves}"
                                       OnContent="" OffContent=""
@@ -220,7 +220,7 @@
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="High-contrast theme" />
-                            <TextBlock Classes="caption" Text="Also available under Appearance → Theme." />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Also available under Appearance → Theme." />
                         </StackPanel>
                         <ComboBox Grid.Column="1" MinWidth="170" VerticalAlignment="Center"
                                   ItemsSource="{Binding ThemeOptions}"
@@ -230,7 +230,7 @@
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Reduce motion" />
-                            <TextBlock Classes="caption" Text="Turns off pulsing skeletons and press animations." />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Turns off pulsing skeletons and press animations." />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding ReducedMotion}"
                                       OnContent="" OffContent=""
@@ -239,7 +239,7 @@
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Hint at hidden achievements" />
-                            <TextBlock Classes="caption" Text="Shows a subtle hint instead of fully masking them." />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Shows a subtle hint instead of fully masking them." />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding ShowHiddenAchievementHints}"
                                       OnContent="" OffContent=""
@@ -256,7 +256,7 @@
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto" IsVisible="{Binding IsDataTestBuild}">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Demo content" />
-                            <TextBlock Classes="caption"
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                        Text="Loads the fictional sample universe from Fili.PlaySphere.DemoContent. Restart to apply." />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding LoadDemoContent}"
@@ -266,7 +266,7 @@
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Library screen state" />
-                            <TextBlock Classes="caption"
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                        Text="Switch to Loading, Empty, Error or Offline, then open Library." />
                         </StackPanel>
                         <ComboBox Grid.Column="1" MinWidth="140" VerticalAlignment="Center"

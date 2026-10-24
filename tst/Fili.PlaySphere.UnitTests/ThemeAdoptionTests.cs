@@ -159,6 +159,72 @@ public class ThemeAdoptionTests
         shell.Window.Close();
     });
 
+    // MudBlazor's colour classes and `inherit`: each gives a caption a colour of its own.
+    private static readonly string[] ColourClasses =
+        ["primary", "secondary", "tertiary", "info", "success", "warning", "error", "dark", "inherit"];
+
+    [Fact]
+    public void ACaptionOrOverlineSaysWhatColourItIs()
+    {
+        // `caption` and `overline` have no colour of their own, as MudText's Typo.caption has
+        // none: one with neither a Foreground nor a colour class is whatever surrounds it. The
+        // app's are grey supporting text, so each says so (FiliTextSecondaryBrush) or names its
+        // colour.
+        var unsaid =
+            from doc in AppMarkup.Documents()
+            from e in doc.Document.Descendants().Where(e => e.Name.LocalName == "TextBlock")
+            let classes = ((string?)e.Attribute("Classes") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            where classes.Contains("caption") || classes.Contains("overline")
+            where e.Attribute("Foreground") is null && !classes.Intersect(ColourClasses).Any()
+            select $"{doc.File}: {e.Attribute("Text")?.Value ?? string.Join(' ', classes)}";
+
+        Assert.Empty(unsaid);
+    }
+
+    [Fact]
+    public Task ASettingsCaptionIsTextSecondary() => UiThread.RunAsync(() =>
+    {
+        // A setting's description under its label: MudText Typo.caption in the
+        // text-secondary grey, given by the app now that the class has no colour.
+        var shell = Show(1440, "Settings");
+        var caption = Visible<TextBlock>(shell).First(t => t.Text == "Arcade dark or high contrast.");
+        var secondary = (ISolidColorBrush)shell.View.FindResource("FiliTextSecondaryBrush")!;
+
+        Assert.Contains("caption", caption.Classes);
+        Assert.Equal(secondary.Color, Assert.IsAssignableFrom<ISolidColorBrush>(caption.Foreground).Color);
+        shell.Window.Close();
+    });
+
+    [Fact]
+    public void AnAlertLeavesItsIconToTheTheme()
+    {
+        // MudAlert's icon is the theme's: 22px, 12px before the message, on the first line. An
+        // alert's PathIcon carries no size, margin or alignment, and nothing round it adds space.
+        var sized =
+            from doc in AppMarkup.Documents()
+            from alert in doc.Document.Descendants().Where(e => e.Name.LocalName == "Border"
+                && ((string?)e.Attribute("Classes") ?? "").Split(' ').Contains("alert"))
+            from e in alert.Descendants()
+            where (e.Name.LocalName == "PathIcon" && e.Attributes().Any(a =>
+                       a.Name.LocalName is "Width" or "Height" or "Margin" or "VerticalAlignment"))
+                  || (e.Name.LocalName == "StackPanel" && e.Attribute("Spacing") is not null)
+            select $"{doc.File}: {e.Name.LocalName}";
+
+        Assert.Empty(sized);
+    }
+
+    [Theory]
+    [InlineData("list-item")]
+    [InlineData("newest-on-top")]
+    public void NoAppStyleTakesAThemeClassName(string cls)
+    {
+        // Classes the theme claims (0.20.0 added these two): an app style of the same name would
+        // mix its setters into the theme's.
+        Assert.Empty(AppMarkup.Selectors()
+            .Where(s => System.Text.RegularExpressions.Regex.IsMatch(s.Value, $@"\.{cls}(?![\w-])"))
+            .Select(s => s.File));
+    }
+
     [Theory]
     [InlineData(0, null)]
     [InlineData(3, 3)]

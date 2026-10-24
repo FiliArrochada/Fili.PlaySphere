@@ -14,7 +14,7 @@
                                    Initials="{Binding Game.Initials}" />
                 <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Spacing="2">
                     <TextBlock Classes="subtitle2" Text="{Binding Game.Title}" />
-                    <TextBlock Classes="caption">
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}">
                         <Run Text="{Binding Game.ConsoleName}" /><Run Text=" · " /><Run Text="{Binding Game.SizeText}" />
                     </TextBlock>
                 </StackPanel>
@@ -29,7 +29,7 @@
             <Grid ColumnDefinitions="*,Auto" MinHeight="40">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
                     <TextBlock Text="Wi-Fi only" />
-                    <TextBlock Classes="caption" Text="Wait for an unmetered connection." />
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Wait for an unmetered connection." />
                 </StackPanel>
                 <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding WifiOnly}"
                               OnContent="" OffContent=""
@@ -38,7 +38,7 @@
             <Grid ColumnDefinitions="*,Auto" MinHeight="40">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
                     <TextBlock Text="Install when finished" />
-                    <TextBlock Classes="caption" Text="Unpack and add to your library automatically." />
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Unpack and add to your library automatically." />
                 </StackPanel>
                 <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding AutoInstall}"
                               OnContent="" OffContent=""

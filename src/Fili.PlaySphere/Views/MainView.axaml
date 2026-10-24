@@ -206,7 +206,7 @@
                                     </Border>
                                     <StackPanel Classes="sidebarWide" Margin="10,0,0,0" VerticalAlignment="Center">
                                         <TextBlock Classes="subtitle2" Text="Player One" />
-                                        <TextBlock Classes="caption" Text="Local profile" />
+                                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Local profile" />
                                     </StackPanel>
                                 </StackPanel>
                             </Button>
@@ -214,12 +214,12 @@
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Margin="0,4">
-                                    <TextBlock Classes="overline sidebarWide" Margin="16,10,16,2" Text="LIBRARY" />
+                                    <TextBlock Classes="overline sidebarWide" Foreground="{DynamicResource FiliTextSecondaryBrush}" Margin="16,10,16,2" Text="LIBRARY" />
                                     <TreeView Name="LibraryNav" Classes="nav"
                                               ItemsSource="{Binding LibraryNavItems}" />
 
                                     <Separator Margin="8,6,8,0" />
-                                    <TextBlock Classes="overline sidebarWide" Margin="16,10,16,2" Text="STORES" />
+                                    <TextBlock Classes="overline sidebarWide" Foreground="{DynamicResource FiliTextSecondaryBrush}" Margin="16,10,16,2" Text="STORES" />
                                     <!-- MudNavGroup: the store submenu folds under the group's own arrow. -->
                                     <TreeView Name="StoresNav" Classes="nav">
                                         <TreeView.DataTemplates>
@@ -257,7 +257,7 @@
                                     </TreeView>
 
                                     <Separator Margin="8,6,8,0" />
-                                    <TextBlock Classes="overline sidebarWide" Margin="16,10,16,2" Text="MANAGE" />
+                                    <TextBlock Classes="overline sidebarWide" Foreground="{DynamicResource FiliTextSecondaryBrush}" Margin="16,10,16,2" Text="MANAGE" />
                                     <TreeView Name="ManageNav" Classes="nav"
                                               ItemsSource="{Binding ManageMenu}" />
 
@@ -282,7 +282,7 @@
                                         <Button.Resources>
                                             <x:String x:Key="FiliButtonTextTransform">none</x:String>
                                         </Button.Resources>
-                                        <TextBlock Classes="caption" Text="{Binding VersionText}"
+                                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding VersionText}"
                                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                     </Button>
                                     <Button Grid.Column="1" Name="SidebarToggle" Classes="icon"
@@ -396,7 +396,7 @@
                                                       Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}" />
                                             <TextBlock Classes="subtitle2" Grid.Column="1" Grid.Row="0"
                                                        Text="{Binding Title}" TextWrapping="Wrap" />
-                                            <TextBlock Grid.Column="1" Grid.Row="1" Classes="caption"
+                                            <TextBlock Grid.Column="1" Grid.Row="1" Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                                        Text="{Binding Message}" TextWrapping="Wrap" />
                                             <TextBlock Grid.Column="1" Grid.Row="2" Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}"
                                                        Text="{Binding TimeText}"

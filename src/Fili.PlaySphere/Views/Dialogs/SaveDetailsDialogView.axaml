@@ -46,8 +46,8 @@
 
             <!-- MudAlert, Severity.Error. -->
             <Border Classes="alert error" IsVisible="{Binding Save.HasConflict}">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <PathIcon Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
+                <StackPanel Orientation="Horizontal">
+                    <PathIcon Data="{StaticResource IconWarning}" />
                     <TextBlock TextWrapping="Wrap" MaxWidth="330"
                                Text="This save differs between this device and the cloud. Restoring keeps the local copy." />
                 </StackPanel>

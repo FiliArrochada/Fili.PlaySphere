@@ -12,7 +12,7 @@ paths:
 ## The UI is MudBlazor, drawn by the theme
 
 The look comes from the NuGet package `Fili.MudAvalonia.Theme` (assembly and `avares://` paths
-`Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props` (0.19.0). It replaces
+`Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props` (0.20.0). It replaces
 `FluentTheme` and carries its own forked base, so there is no `Avalonia.Themes.*` reference here.
 Its public surface is its README's class list, `docs/controls.md` and `docs/mudblazor-parity.md`;
 write a screen as you would in MudBlazor and use the class the parity doc names.
@@ -22,7 +22,9 @@ write a screen as you would in MudBlazor and use the class the parity doc names.
     `overline`, with the theme's sizes and weights (no inline `FontSize`/`FontWeight` on text in
     the ramp); colour classes `primary`, `error`, … and `inherit`; grey supporting text is
     `Foreground="{DynamicResource FiliTextSecondaryBrush}"` (`mud-text-secondary`), dimmer text
-    `FiliTextDisabledBrush`;
+    `FiliTextDisabledBrush`. `caption` and `overline` have no colour of their own, as in
+    MudBlazor, so every one names its colour - a Foreground or a colour class, usually
+    text-secondary - and `ThemeAdoptionTests` fails one that does not;
   - buttons: unclassed (text), `outlined`, `filled` with a colour (`filled primary`,
     `filled error`), `small`/`large`; icon buttons `icon` (`icon filled flat` for a card action);
     a toggled icon is `ToggleButton Classes="icon secondary"` with the two glyphs in a `Panel`
@@ -31,10 +33,15 @@ write a screen as you would in MudBlazor and use the class the parity doc names.
     `chip small {colour}`, where it sits on cover art); a clickable one is `Button.chip`, a
     filter `ToggleButton Classes="chip outlined"` with `Classes.primary` bound to `IsChecked`;
   - surfaces: `card outlined` (MudCard), `paper outlined` / `paper elevationN` (MudPaper),
-    `alert {colour}` (MudAlert), `overlay dark-background` (MudOverlay), `appbar`;
+    `alert {colour}` (MudAlert: a horizontal `StackPanel` of a bare `PathIcon` and the message;
+    the theme gives the icon its 22px, its 12px gap and its first-line place, so no size,
+    margin, alignment or `Spacing` here), `overlay dark-background` (MudOverlay), `appbar`;
+  - a row that acts, outside a selecting list, is `Button.list-item` (MudListItem with
+    `OnClick`); the app has none today - its clickable rows are the app's clickable card;
   - `avatar` for initials or an icon in a circle, `badge` (a `HeaderedContentControl`) for a
     count, `skeleton rectangle` for a placeholder block, `ProgressBar Classes="primary rounded"`;
-  - icons are `PathIcon`s: bare is 24px, `small` 20, `large` 36, a colour class colours it; in a
+  - icons are `PathIcon`s, drawn as MudIcon draws them, in a 24px viewBox scaled to the size
+    (a glyph keeps its padding; one drawn in another box must be scaled into 24 first): bare is 24px, `small` 20, `large` 36, a colour class colours it; in a
     labelled button, chip or field adornment the icon is `start-icon`/`end-icon` and the host
     sizes, spaces and colours it; in an icon button the button sizes it. No Width/Height on an
     icon a class sizes.
@@ -126,7 +133,9 @@ no `FiliButtonTextTransform` globally.
   switch does **not** reach the theme's animations — ripple, popup fades, the skeleton pulse,
   progress — which keep running.
 - Icons are hand-drawn `StreamGeometry` resources in `Styles/Icons.axaml` (even-odd fill; no
-  icon package), drawn as `PathIcon`s so the theme's icon classes size and colour them.
+  icon package), drawn as `PathIcon`s so the theme's icon classes size and colour them. Every
+  one is drawn in a 24x24 box, Material's: the theme draws a glyph in that viewBox rather than
+  stretching it, so a new glyph drawn in another box must be scaled into 24.
 - Shared item templates (game card/row, console card, store card, achievement card) live in
   `Styles/CardTemplates.axaml`, merged app-wide; screen-specific templates stay in their view's
   resources.

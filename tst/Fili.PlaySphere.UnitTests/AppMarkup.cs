@@ -41,6 +41,10 @@ internal static partial class AppMarkup
             from Match m in ConditionalClass().Matches(file.Text)
             select new Item(file.File, m.Groups[1].Value));
 
+    /// <summary>Every file parsed as XML, for tests that look at an element's attributes and children.</summary>
+    public static IEnumerable<(string File, System.Xml.Linq.XDocument Document)> Documents() =>
+        Files().Select(f => (f.File, System.Xml.Linq.XDocument.Parse(f.Text)));
+
     [GeneratedRegex("Selector=\"([^\"]*)\"")]
     private static partial Regex SelectorAttribute();
 

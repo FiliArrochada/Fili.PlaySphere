@@ -32,7 +32,7 @@
                                                        Initials="{Binding Game.Initials}" />
                                     <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Game.Title}" />
-                                        <TextBlock Classes="caption" Text="{Binding Game.ConsoleName}" />
+                                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding Game.ConsoleName}" />
                                     </StackPanel>
                                 </Grid>
                             </CheckBox>
@@ -42,7 +42,7 @@
             </ScrollViewer>
 
             <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,14,0,0">
-                <TextBlock Classes="caption" Text="{Binding SelectionSummary}" VerticalAlignment="Center" />
+                <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding SelectionSummary}" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
                     <Button Command="{Binding CancelCommand}" IsCancel="True"
                             Content="Cancel" />

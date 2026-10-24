@@ -8,7 +8,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <PathIcon Classes="small primary"
                           Data="{Binding #Root.IconKey, Converter={x:Static conv:Conv.Icon}}" />
-                <TextBlock Classes="caption" Text="{Binding #Root.Label}" VerticalAlignment="Center" />
+                <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding #Root.Label}" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock Classes="h5"
                        Text="{Binding #Root.Value}" />

@@ -38,7 +38,7 @@
                     <StackPanel Margin="10,8,10,10" Spacing="2">
                         <TextBlock Classes="subtitle2" Text="{Binding Title}"
                                    TextTrimming="CharacterEllipsis" />
-                        <TextBlock Classes="caption" Text="{Binding StoreName}"
+                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding StoreName}"
                                    TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </StackPanel>
@@ -52,7 +52,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,14">
             <StackPanel Spacing="2">
                 <TextBlock Classes="h5" Text="Game library" />
-                <TextBlock Classes="caption" Text="{Binding GameCountText}" />
+                <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding GameCountText}" />
             </StackPanel>
             <!-- View mode: MudIconButtons, the active mode in primary. -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
@@ -164,7 +164,7 @@
                         <Grid ColumnDefinitions="*,Auto" Margin="0,0,10,8">
                             <StackPanel Grid.Column="0" Spacing="2">
                                 <TextBlock Classes="subtitle1" Text="Installed" />
-                                <TextBlock Classes="caption" Text="{Binding InstalledStoreCountText}" />
+                                <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding InstalledStoreCountText}" />
                             </StackPanel>
                             <Button Grid.Column="1" Classes="outlined"
                                     Command="{x:Static s:AppCommands.OpenSection}" CommandParameter="Stores"

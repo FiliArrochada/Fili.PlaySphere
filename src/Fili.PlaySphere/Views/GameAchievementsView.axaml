@@ -20,7 +20,7 @@
                                        Initials="{Binding Game.Initials}" />
                     <StackPanel Grid.Column="1" Margin="14,0" Spacing="6" VerticalAlignment="Center">
                         <TextBlock Classes="h6" Text="{Binding Game.Title}" TextWrapping="Wrap" />
-                        <TextBlock Classes="caption">
+                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}">
                             <Run Text="{Binding Game.ConsoleName}" /><Run Text=" · " /><Run Text="{Binding SummaryText}" />
                         </TextBlock>
                         <ProgressBar Classes="primary rounded medium" Minimum="0" Maximum="100" Value="{Binding Percent}" />

@@ -98,7 +98,7 @@
                             <StackPanel Spacing="4" IsVisible="{Binding Game.IsInstalling}" MaxWidth="420"
                                         HorizontalAlignment="Left">
                                 <ProgressBar Classes="primary rounded medium" Minimum="0" Maximum="100" Value="{Binding Game.DownloadProgress}" />
-                                <TextBlock Classes="caption" Text="{Binding Game.StatusText}" />
+                                <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding Game.StatusText}" />
                             </StackPanel>
                         </StackPanel>
                     </Grid>
@@ -136,7 +136,7 @@
                                 <StackPanel Spacing="6">
                                     <Border Width="220" Height="124" CornerRadius="{DynamicResource FiliCornerRadius}"
                                             Background="{Binding Brush}" />
-                                    <TextBlock Classes="caption" Text="{Binding Label}"
+                                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding Label}"
                                                HorizontalAlignment="Center" />
                                 </StackPanel>
                             </DataTemplate>
@@ -191,7 +191,7 @@
                                     <StackPanel Margin="12,8,12,10" Spacing="2">
                                         <TextBlock Classes="subtitle2" Text="{Binding Title}"
                                                    TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Classes="caption" Text="{Binding StatusText}" />
+                                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding StatusText}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Button>

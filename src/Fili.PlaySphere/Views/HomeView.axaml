@@ -82,7 +82,7 @@
                             </TextBlock>
                             <ProgressBar Classes="primary rounded medium" Minimum="0" Maximum="100"
                                          Value="{Binding ActiveDownload.ProgressPercent, FallbackValue=0}" />
-                            <TextBlock Classes="caption">
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}">
                                 <Run Text="{Binding ActiveDownload.SizeSummary, FallbackValue=''}" /><Run Text=" · " /><Run Text="{Binding ActiveDownload.SpeedText, FallbackValue=''}" /><Run Text=" · " /><Run Text="{Binding ActiveDownload.EtaText, FallbackValue=''}" />
                             </TextBlock>
                         </StackPanel>
@@ -129,7 +129,7 @@
                                 <TextBlock Classes="h6" Text="{Binding FeaturedCollection.Collection.Name, FallbackValue=''}" />
                                 <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap"
                                            Text="{Binding FeaturedCollection.Collection.Description, FallbackValue=''}" />
-                                <TextBlock Classes="caption" Text="{Binding FeaturedCollection.CountText, FallbackValue=''}" />
+                                <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding FeaturedCollection.CountText, FallbackValue=''}" />
                             </StackPanel>
                             <PathIcon Grid.Column="2" Data="{StaticResource IconChevronRight}"
                                       Foreground="{DynamicResource FiliTextSecondaryBrush}" VerticalAlignment="Center" />

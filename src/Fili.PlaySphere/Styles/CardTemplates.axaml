@@ -67,7 +67,7 @@
                 <StackPanel Margin="12,10,12,12" Spacing="3">
                     <TextBlock Classes="subtitle2" Text="{Binding Title}"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" TextTrimming="CharacterEllipsis">
                         <Run Text="{Binding ConsoleName}" /><Run Text=" · " /><Run Text="{Binding ReleaseYear}" />
                     </TextBlock>
                     <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{Binding LastPlayedText}"
@@ -90,7 +90,7 @@
                 <StackPanel Grid.Column="1" Margin="12,0" Spacing="3" VerticalAlignment="Center">
                     <TextBlock Classes="subtitle2" Text="{Binding Title}"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" TextTrimming="CharacterEllipsis">
                         <Run Text="{Binding ConsoleName}" /><Run Text=" · " /><Run Text="{Binding ReleaseYear}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
                     </TextBlock>
                     <StackPanel Orientation="Horizontal" Spacing="6">
@@ -173,10 +173,10 @@
                 </Panel>
                 <StackPanel Margin="14,10,14,14" Spacing="4">
                     <TextBlock Classes="subtitle1" Text="{Binding Console.Name}" />
-                    <TextBlock Classes="caption">
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}">
                         <Run Text="{Binding Console.Category}" /><Run Text=" · " /><Run Text="{Binding Console.Era}" />
                     </TextBlock>
-                    <TextBlock Classes="caption"
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                Text="{Binding CountsText}" />
                 </StackPanel>
             </StackPanel>
@@ -222,7 +222,7 @@
                         <ContentControl Grid.Column="1" Classes="chip text small" VerticalAlignment="Center"
                                         Content="{Binding Store.Backend}" />
                     </Grid>
-                    <TextBlock Classes="caption" Text="{Binding CountsText}"
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding CountsText}"
                                TextTrimming="CharacterEllipsis" />
                     <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" TextWrapping="Wrap" MaxLines="2"
                                TextTrimming="CharacterEllipsis"
@@ -305,7 +305,7 @@
                 <StackPanel Grid.Column="1" Margin="12,0" Spacing="3" VerticalAlignment="Center">
                     <TextBlock Classes="subtitle2" Text="{Binding Achievement.DisplayTitle}"
                                TextWrapping="Wrap" />
-                    <TextBlock Classes="caption"
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                Text="{Binding Achievement.DisplayDescription}" TextWrapping="Wrap" />
                     <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{Binding GameTitle}"
                                IsVisible="{Binding GameTitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

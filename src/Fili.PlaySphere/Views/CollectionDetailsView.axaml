@@ -28,7 +28,7 @@
                             </StackPanel>
                             <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap"
                                        Text="{Binding Collection.Description}" />
-                            <TextBlock Classes="caption">
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}">
                                 <Run Text="{Binding CountText}" /><Run Text=" · " /><Run Text="{Binding Collection.LastUpdatedText}" />
                             </TextBlock>
                         </StackPanel>
@@ -55,7 +55,7 @@
 
             <!-- ===== Sort ===== -->
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="caption" Text="{Binding CountText}" VerticalAlignment="Center" />
+                <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding CountText}" VerticalAlignment="Center" />
                 <ComboBox Grid.Column="1" MinWidth="160"
                           ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
                           AutomationProperties.Name="Sort collection" />

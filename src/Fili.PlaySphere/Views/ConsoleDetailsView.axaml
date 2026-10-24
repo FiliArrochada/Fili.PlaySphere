@@ -90,7 +90,7 @@
                             <PathIcon Classes="primary" Data="{StaticResource IconGamepad}" />
                             <TextBlock Text="{Binding Console.ControllerProfile}" VerticalAlignment="Center" />
                         </StackPanel>
-                        <TextBlock Classes="caption"
+                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                    Text="Directional focus navigation is enabled across the app." />
                     </StackPanel>
                 </Border>

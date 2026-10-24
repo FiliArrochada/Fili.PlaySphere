@@ -23,7 +23,7 @@
                     <StackPanel Grid.Column="1" Margin="12,0" Spacing="3" VerticalAlignment="Center">
                         <TextBlock Classes="subtitle2" Text="{Binding Title}"
                                    TextTrimming="CharacterEllipsis" />
-                        <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
+                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" TextTrimming="CharacterEllipsis">
                             <Run Text="{Binding Developer}" /><Run Text=" · " /><Run Text="{Binding YearText}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
                         </TextBlock>
                         <StackPanel Orientation="Horizontal" Spacing="6">
@@ -159,13 +159,13 @@
                             <ContentControl Classes="chip text small success" IsVisible="{Binding Store.HasRealBackend}" Content="Real" />
                             <ContentControl Classes="chip text small" IsVisible="{Binding !Store.HasRealBackend}" Content="Simulated" />
                         </StackPanel>
-                        <TextBlock Classes="caption"
+                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                    TextWrapping="Wrap" Text="{Binding Store.BackendStatus}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
-            <TextBlock Classes="caption" Text="{Binding Store.LastSyncedText}"
+            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding Store.LastSyncedText}"
                        IsVisible="{Binding Store.IsConnected}" />
 
             <!-- ===== Local-only notice ===== -->
@@ -175,7 +175,7 @@
                               Data="{StaticResource IconFolder}" />
                     <StackPanel Spacing="2" MaxWidth="800">
                         <TextBlock Classes="subtitle2" Text="Playable without signing in" />
-                        <TextBlock Classes="caption"
+                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                    TextWrapping="Wrap"
                                    Text="These games were found on this machine, so they run offline with no store connection. Signing in only adds the rest of your account's library." />
                     </StackPanel>
@@ -198,11 +198,11 @@
                                         ActionText="Add folder…"
                                         ActionCommand="{x:Static s:AppCommands.AddStoreFolder}"
                                         ActionCommandParameter="{Binding Store}" />
-                    <TextBlock Classes="caption"
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                TextWrapping="Wrap"
                                Text="{Binding Store.OfflineImportHint}" />
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Classes="caption" Text="{Binding OfflineGamesText}"
+                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding OfflineGamesText}"
                                    VerticalAlignment="Center" />
                         <Button Grid.Column="1" Classes="outlined"
                                 IsVisible="{Binding HasOfflineFolders}"

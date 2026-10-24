@@ -57,7 +57,7 @@
                                         <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center"
                                                     Spacing="2">
                                             <TextBlock Classes="subtitle2" Text="{Binding Game.Title}" />
-                                            <TextBlock Classes="caption">
+                                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}">
                                                 <Run Text="{Binding Game.ConsoleName}" /><Run Text=" · " /><Run Text="{Binding CountText}" />
                                             </TextBlock>
                                         </StackPanel>
@@ -86,7 +86,7 @@
                                                                 VerticalAlignment="Center">
                                                         <TextBlock Classes="subtitle2" Text="{Binding Label}"
                                                                    TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
+                                                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" TextTrimming="CharacterEllipsis">
                                                             <Run Text="{Binding KindText}" /><Run Text=" · " /><Run Text="{Binding SizeText}" /><Run Text=" · " /><Run Text="{Binding ModifiedText}" />
                                                         </TextBlock>
                                                         <StackPanel Orientation="Horizontal" Spacing="6">

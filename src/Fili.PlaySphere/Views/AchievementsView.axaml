@@ -19,7 +19,7 @@
                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                     <TextBlock Classes="subtitle2" Text="{Binding Label}"
                                TextTrimming="CharacterEllipsis" Margin="0,0,8,4" />
-                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding SummaryText}" />
+                    <TextBlock Grid.Column="1" Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding SummaryText}" />
                     <ProgressBar Classes="primary rounded medium" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100"
                                  Value="{Binding Percent}" />
                 </Grid>
@@ -38,7 +38,7 @@
                                 VerticalAlignment="Center" HorizontalAlignment="Center">
                         <TextBlock Classes="h4 primary" Text="{Binding OverallText}"
                                    HorizontalAlignment="Center" />
-                        <TextBlock Classes="caption" Text="overall completion"
+                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="overall completion"
                                    HorizontalAlignment="Center" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">

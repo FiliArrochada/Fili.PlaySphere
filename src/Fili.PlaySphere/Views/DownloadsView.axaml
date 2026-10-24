@@ -29,7 +29,7 @@
                         <StackPanel Spacing="2">
                             <TextBlock Classes="subtitle2" Text="{Binding Game.Title}"
                                        TextTrimming="CharacterEllipsis" />
-                            <TextBlock Classes="caption" Text="{Binding Game.ConsoleName}" />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding Game.ConsoleName}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
                             <ContentControl Classes="chip text small primary" IsVisible="{Binding IsActive}" Content="Downloading" />
@@ -44,10 +44,10 @@
                     <StackPanel Grid.Column="1" Grid.Row="1" Margin="14,0,14,4" Spacing="4">
                         <ProgressBar Classes="primary rounded medium" Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" />
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Classes="caption">
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}">
                                 <Run Text="{Binding SizeSummary}" /><Run Text="  ·  " /><Run Text="{Binding SpeedText}" /><Run Text="  ·  " /><Run Text="{Binding EtaText}" />
                             </TextBlock>
-                            <TextBlock Grid.Column="1" Classes="caption"
+                            <TextBlock Grid.Column="1" Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                        Text="{Binding ProgressPercent, StringFormat={}{0:0}%}" />
                         </Grid>
                         <TextBlock Classes="error caption"
@@ -89,7 +89,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
             <StackPanel Spacing="2">
                 <TextBlock Classes="h5" Text="Downloads" />
-                <TextBlock Classes="caption" Text="{Binding StorageText}" />
+                <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding StorageText}" />
             </StackPanel>
             <WrapPanel Grid.Column="1" VerticalAlignment="Center">
                 <Button Classes="outlined" Margin="0,0,8,0" Command="{Binding PauseAllCommand}">
@@ -113,7 +113,7 @@
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="6" Margin="0,0,16,0">
                     <ProgressBar Classes="primary rounded medium" Minimum="0" Maximum="100" Value="{Binding StoragePercent}" />
-                    <TextBlock Classes="caption" Text="{Binding StorageText}" />
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding StorageText}" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <PathIcon Classes="small" Data="{StaticResource IconWifi}"
