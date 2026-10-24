@@ -9,8 +9,7 @@
              x:Class="Fili.PlaySphere.Views.MainView"
              x:DataType="vm:MainViewModel"
              XYFocus.NavigationModes="Enabled"
-             Foreground="{DynamicResource TextBrush}"
-             FontSize="{DynamicResource FontSizeBody}">
+             Foreground="{DynamicResource FiliTextPrimaryBrush}">
 
     <UserControl.Styles>
         <!-- ===== Responsive layout classes (set from code-behind by width) =====
@@ -40,56 +39,14 @@
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <!-- ===== Bottom nav buttons ===== -->
-        <Style Selector="Button.navBottom">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="MinHeight" Value="52" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Padding" Value="2,4" />
-        </Style>
-        <!-- Hover, focus and press are the theme's state layer, rounded with the button. The
-             selected destination is a resting look: the button's own Background and Foreground. -->
-        <Style Selector="Button.navBottom.selected">
-            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-        </Style>
-
-        <!-- ===== Drawer: group headings, dividers, mini drawer ===== -->
-        <Style Selector="TextBlock.groupHeading">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-            <Setter Property="Margin" Value="16,10,16,2" />
-        </Style>
-        <Style Selector="Border.sidebarDivider">
-            <Setter Property="Height" Value="1" />
-            <Setter Property="Background" Value="{DynamicResource HairlineBrush}" />
-            <Setter Property="Margin" Value="8,6,8,0" />
-        </Style>
-        <!-- The theme hides a nav link's text in the mini drawer; the rest of the pane follows:
-             the headings, the profile's name, the version line and a link's count. -->
-        <Style Selector="SplitView#Drawer:closed TextBlock.groupHeading">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
+        <!-- ===== Mini drawer =====
+             The theme hides a nav link's text in the mini drawer; the rest of the pane follows:
+             the group headings, the profile's name, the version line and a link's count. -->
         <Style Selector="SplitView#Drawer:closed :is(Control).sidebarWide">
             <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector="SplitView#Drawer:closed Button#SidebarToggle PathIcon">
             <Setter Property="RenderTransform" Value="rotate(180deg)" />
-        </Style>
-        <!-- A store's initials stand where a link's icon does: 24px, pulled back into the 12px
-             the theme leaves before a nav link's text, exactly as it places a `start-icon`. -->
-        <Style Selector="Border.storeMark">
-            <Setter Property="Width" Value="24" />
-            <Setter Property="Height" Value="24" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Margin" Value="-12,0,12,0" />
-            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
     </UserControl.Styles>
 
@@ -101,13 +58,10 @@
             <StackPanel Orientation="Horizontal" ToolTip.Tip="{Binding Title}">
                 <PathIcon Classes="start-icon" Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}" />
                 <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
-                <!-- The count leaves with the label in the mini drawer; the top bar keeps one.
-                     Its own LineHeight: the nav header gives every TextBlock in it the link's
-                     28px line, which would stretch the tag to the row's height. -->
+                <!-- The count, a static MudChip, leaves with the label in the mini drawer; the top
+                     bar keeps one. -->
                 <Panel Classes="sidebarWide" Margin="10,0,0,0" VerticalAlignment="Center">
-                    <Border Classes="tag magenta" IsVisible="{Binding HasBadge}">
-                        <TextBlock Text="{Binding BadgeText}" LineHeight="14" />
-                    </Border>
+                    <ContentControl Classes="chip text small secondary" IsVisible="{Binding HasBadge}" Content="{Binding BadgeText}" />
                 </Panel>
             </StackPanel>
         </DataTemplate>
@@ -123,17 +77,21 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <Panel Background="{DynamicResource AppBgBrush}">
+    <Panel Background="{DynamicResource FiliBackgroundBrush}">
         <!-- Decorative neon glow behind everything -->
         <Border Height="220" VerticalAlignment="Top"
                 Background="{DynamicResource PageGlowBrush}"
                 IsHitTestVisible="False" />
 
         <Grid RowDefinitions="Auto,*,Auto">
-            <!-- ================= Top bar ================= -->
-            <Border Grid.Row="0" Background="{DynamicResource NavBgBrush}"
-                    BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1">
-                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" Height="58" Margin="10,0">
+            <!-- ================= Top bar =================
+                 MudAppBar, dense (48px) with small gutters: its own icon buttons keep the edge,
+                 as Edge.Start / Edge.End would. Elevation 0 and a line under it rather than a
+                 shadow: the app runs the Dark variant in high contrast too, where a shadow does
+                 not show on black. -->
+            <Border Grid.Row="0" Classes="appbar dense elevation0" Padding="4,0"
+                    BorderBrush="{DynamicResource FiliLinesDefaultBrush}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto">
                     <!-- Back -->
                     <Button Grid.Column="0" Classes="icon" Command="{Binding GoBackCommand}"
                             IsVisible="{Binding Navigation.CanGoBack}"
@@ -150,35 +108,36 @@
                             <Ellipse Width="10" Height="10" Fill="#E8FFFFFF"
                                      HorizontalAlignment="Left" VerticalAlignment="Top"
                                      Margin="5,5,0,0" />
-                            <Rectangle Width="6" Height="6" Fill="{DynamicResource AppBgBrush}"
+                            <Rectangle Width="6" Height="6" Fill="{DynamicResource FiliBackgroundBrush}"
                                        HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                        Margin="0,0,4,4" />
                         </Panel>
+                        <!-- The wordmark is brand art, not text in the type ramp. -->
                         <TextBlock Name="LogoText" VerticalAlignment="Center" FontSize="17">
-                            <Run Text="FILIPLAY" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /><Run Text="SPHERE" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                            <Run Text="FILIPLAY" FontWeight="Bold" Foreground="{DynamicResource FiliTextPrimaryBrush}" /><Run Text="SPHERE" FontWeight="Bold" Foreground="{DynamicResource FiliPrimaryBrush}" />
                         </TextBlock>
                     </StackPanel>
 
-                    <!-- Global search (wide: pill box, compact: icon). A button dressed as a
-                         field: its text is a placeholder and a shortcut, not an action label,
-                         so it keeps its case. -->
+                    <!-- Global search (wide: a field, compact: an icon). A text button on a
+                         filled field's ground: it opens the search page rather than taking
+                         text, so it is a button, and its text is a placeholder and a
+                         shortcut, not an action label, so it keeps its case. -->
                     <Border Name="TopSearchBox" Grid.Column="2" MaxWidth="420" Margin="24,0"
                             VerticalAlignment="Center">
-                        <Button Classes="ghost" HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch"
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                Background="{DynamicResource FiliInputFilledBrush}"
                                 Command="{Binding OpenSearchCommand}"
                                 AutomationProperties.Name="Search games, consoles, collections and achievements">
                             <Button.Resources>
                                 <x:String x:Key="FiliButtonTextTransform">none</x:String>
                             </Button.Resources>
                             <Grid ColumnDefinitions="Auto,*,Auto">
-                                <PathIcon Grid.Column="0" Classes="sm" Data="{StaticResource IconSearch}"
-                                          Foreground="{DynamicResource TextFaintBrush}" />
-                                <TextBlock Grid.Column="1" Margin="10,0,0,0" Classes="faint"
+                                <PathIcon Grid.Column="0" Classes="small" Data="{StaticResource IconSearch}"
+                                          Foreground="{DynamicResource FiliTextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                            Text="Search games, consoles, collections…" />
-                                <Border Grid.Column="2" Classes="tag">
-                                    <TextBlock Text="Ctrl+K" />
-                                </Border>
+                                <ContentControl Grid.Column="2" Classes="chip text small" Content="Ctrl+K" />
                             </Grid>
                         </Button>
                     </Border>
@@ -190,23 +149,15 @@
                         <PathIcon Data="{StaticResource IconSearch}" />
                     </Button>
 
-                    <!-- Downloads indicator -->
+                    <!-- Downloads indicator: the pending count is a MudBadge, overlapping the
+                         icon's corner and gone at zero. -->
                     <Button Grid.Column="4" Classes="icon" Command="{Binding OpenDownloadsCommand}"
                             AutomationProperties.Name="Downloads"
                             ToolTip.Tip="Downloads">
-                        <Panel>
+                        <HeaderedContentControl Classes="badge secondary overlap"
+                                                Header="{Binding Downloads.PendingCount, Converter={x:Static conv:Conv.BadgeCount}}">
                             <PathIcon Data="{StaticResource IconDownload}" />
-                            <Border Background="{DynamicResource Accent2Brush}" CornerRadius="8"
-                                    MinWidth="16" Height="16" Padding="4,0"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top"
-                                    Margin="0,-4,-8,0"
-                                    IsVisible="{Binding HasPendingDownloads}">
-                                <TextBlock Text="{Binding Downloads.PendingCount}"
-                                           FontSize="10" FontWeight="Bold"
-                                           Foreground="#FFFFFF"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                        </Panel>
+                        </HeaderedContentControl>
                     </Button>
 
                     <!-- Notifications -->
@@ -217,14 +168,12 @@
                     </Button>
 
                     <!-- Profile -->
-                    <Button Grid.Column="6" Classes="icon" Padding="6" Command="{Binding OpenProfileCommand}"
+                    <Button Grid.Column="6" Classes="icon" Command="{Binding OpenProfileCommand}"
                             AutomationProperties.Name="Profile: Player One"
                             ToolTip.Tip="Profile">
-                        <Border Width="30" Height="30" CornerRadius="15"
-                                Background="{DynamicResource AccentGradientBrush}">
-                            <TextBlock Text="P1" FontSize="11" FontWeight="Bold"
-                                       Foreground="#0B0B16"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <!-- MudAvatar, small, on the brand gradient. -->
+                        <Border Classes="avatar small" Background="{DynamicResource AccentGradientBrush}">
+                            <TextBlock Text="P1" Foreground="{DynamicResource FiliPrimaryContrastTextBrush}" />
                         </Border>
                     </Button>
                 </Grid>
@@ -237,7 +186,7 @@
                 <SplitView.Pane>
                     <!-- elevation0 and this hairline keep the drawer's edge the flat line it
                          always was, rather than MudDrawer's elevation-1 shadow. -->
-                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,1,0">
+                    <Border BorderBrush="{DynamicResource FiliLinesDefaultBrush}" BorderThickness="0,0,1,0">
                         <Grid RowDefinitions="Auto,*,Auto">
                             <!-- Account block: Heroic shows the signed-in user at the top. It names
                                  the profile rather than an action, so it keeps its case. MinWidth 0: MudButton's
@@ -251,16 +200,12 @@
                                     <x:String x:Key="FiliButtonTextTransform">none</x:String>
                                 </Button.Resources>
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Width="30" Height="30" CornerRadius="15"
-                                            Background="{DynamicResource AccentGradientBrush}"
+                                    <Border Classes="avatar small" Background="{DynamicResource AccentGradientBrush}"
                                             VerticalAlignment="Center">
-                                        <TextBlock Text="P1" FontSize="11" FontWeight="Bold"
-                                                   Foreground="#0B0B16"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock Text="P1" Foreground="{DynamicResource FiliPrimaryContrastTextBrush}" />
                                     </Border>
                                     <StackPanel Classes="sidebarWide" Margin="10,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Player One" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource TextBrush}" />
+                                        <TextBlock Classes="subtitle2" Text="Player One" />
                                         <TextBlock Classes="caption" Text="Local profile" />
                                     </StackPanel>
                                 </StackPanel>
@@ -269,12 +214,12 @@
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Margin="0,4">
-                                    <TextBlock Classes="groupHeading" Text="LIBRARY" />
+                                    <TextBlock Classes="overline sidebarWide" Margin="16,10,16,2" Text="LIBRARY" />
                                     <TreeView Name="LibraryNav" Classes="nav"
                                               ItemsSource="{Binding LibraryNavItems}" />
 
-                                    <Border Classes="sidebarDivider" />
-                                    <TextBlock Classes="groupHeading" Text="STORES" />
+                                    <Separator Margin="8,6,8,0" />
+                                    <TextBlock Classes="overline sidebarWide" Margin="16,10,16,2" Text="STORES" />
                                     <!-- MudNavGroup: the store submenu folds under the group's own arrow. -->
                                     <TreeView Name="StoresNav" Classes="nav">
                                         <TreeView.DataTemplates>
@@ -287,10 +232,13 @@
                                             <!-- One row per storefront; status is spelled out, never colour alone. -->
                                             <DataTemplate x:DataType="m:GameStore">
                                                 <StackPanel Orientation="Horizontal" ToolTip.Tip="{Binding StatusText}">
-                                                    <Border Classes="storeMark" Background="{Binding CoverBrush}">
-                                                        <TextBlock Text="{Binding Initials}" FontSize="9" FontWeight="Bold"
-                                                                   Foreground="#0B0B16"
-                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    <!-- The store's initials stand where a link's icon does: a
+                                                         small rounded MudAvatar on the store's art, pulled back
+                                                         into the 12px the theme leaves before a nav link's text,
+                                                         as it places a `start-icon`. -->
+                                                    <Border Classes="avatar small rounded" Background="{Binding CoverBrush}"
+                                                            Margin="-12,0,12,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Initials}" Foreground="#0B0B16" />
                                                     </Border>
                                                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
                                                 </StackPanel>
@@ -308,14 +256,14 @@
                                         </TreeViewItem>
                                     </TreeView>
 
-                                    <Border Classes="sidebarDivider" />
-                                    <TextBlock Classes="groupHeading" Text="MANAGE" />
+                                    <Separator Margin="8,6,8,0" />
+                                    <TextBlock Classes="overline sidebarWide" Margin="16,10,16,2" Text="MANAGE" />
                                     <TreeView Name="ManageNav" Classes="nav"
                                               ItemsSource="{Binding ManageMenu}" />
 
                                     <!-- After the last separator, mirroring Heroic: docs, community,
                                          support, then Quit. Version + changelog live in the footer. -->
-                                    <Border Classes="sidebarDivider" />
+                                    <Separator Margin="8,6,8,0" />
                                     <TreeView Name="LinksNav" Classes="nav"
                                               ItemsSource="{Binding LinkMenu}" />
                                 </StackPanel>
@@ -323,7 +271,7 @@
 
                             <!-- Footer utilities: Heroic keeps version, links and quit down here -->
                             <StackPanel Grid.Row="2" Margin="4,0,4,8" Spacing="2">
-                                <Border Classes="sidebarDivider" />
+                                <Separator Margin="8,6,8,0" />
                                 <Grid ColumnDefinitions="*,Auto">
                                     <!-- The version is a value, not an action: it keeps its case. -->
                                     <Button Grid.Column="0" Classes="sidebarWide"
@@ -354,10 +302,12 @@
             </SplitView>
 
             <!-- ================= Bottom navigation (compact) =================
-                 Destination names under their icons, not action labels: they keep their case. -->
+                 MudBlazor has no bottom navigation, so its layout is the app's; each destination
+                 is a text MudButton, primary while it is the section on screen. Destination
+                 names under their icons, not action labels: they keep their case. -->
             <Border Name="BottomNav" Grid.Row="2"
-                    Background="{DynamicResource NavBgBrush}"
-                    BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0">
+                    Background="{DynamicResource FiliAppbarBackgroundBrush}"
+                    BorderBrush="{DynamicResource FiliLinesDefaultBrush}" BorderThickness="0,1,0,0">
                 <Border.Resources>
                     <x:String x:Key="FiliButtonTextTransform">none</x:String>
                 </Border.Resources>
@@ -370,25 +320,17 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:NavItem">
-                                <Button Classes="navBottom"
-                                        Classes.selected="{Binding IsSelected}"
+                                <Button Classes.primary="{Binding IsSelected}"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                         Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectSectionCommand}"
                                         CommandParameter="{Binding}"
                                         AutomationProperties.Name="{Binding Title}">
-                                    <StackPanel Spacing="3" HorizontalAlignment="Center">
-                                        <Panel HorizontalAlignment="Center">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <HeaderedContentControl Classes="badge secondary overlap" HorizontalAlignment="Center"
+                                                                Header="{Binding BadgeText, Converter={x:Static conv:Conv.BadgeText}}">
                                             <PathIcon Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}" />
-                                            <Border Background="{DynamicResource Accent2Brush}" CornerRadius="7"
-                                                    MinWidth="14" Height="14" Padding="3,0"
-                                                    HorizontalAlignment="Right" VerticalAlignment="Top"
-                                                    Margin="0,-5,-10,0"
-                                                    IsVisible="{Binding HasBadge}">
-                                                <TextBlock Text="{Binding BadgeText}" FontSize="9" FontWeight="Bold"
-                                                           Foreground="#FFFFFF"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Border>
-                                        </Panel>
-                                        <TextBlock Text="{Binding Title}" FontSize="10"
+                                        </HeaderedContentControl>
+                                        <TextBlock Classes="caption inherit" Text="{Binding Title}"
                                                    HorizontalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
@@ -396,41 +338,46 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <Button Grid.Column="4" Classes="navBottom"
+                    <Button Grid.Column="4"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                             Command="{Binding ToggleMoreMenuCommand}"
                             AutomationProperties.Name="More destinations">
-                        <StackPanel Spacing="3" HorizontalAlignment="Center">
+                        <StackPanel HorizontalAlignment="Center">
                             <PathIcon Data="{StaticResource IconMore}" HorizontalAlignment="Center" />
-                            <TextBlock Text="More" FontSize="10" HorizontalAlignment="Center" />
+                            <TextBlock Classes="caption inherit" Text="More" HorizontalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </Grid>
             </Border>
         </Grid>
 
-        <!-- ================= "More" sheet (compact) ================= -->
+        <!-- ================= "More" sheet (compact) =================
+             A MudOverlay's dark scrim under a paper at elevation 8, as a popover sits. Opening,
+             closing and the scrim tap are the view model's and MainView.axaml.cs's. -->
         <Panel IsVisible="{Binding IsMoreMenuOpen}">
-            <Border Background="{DynamicResource ScrimBrush}" Name="MoreScrim" />
-            <Border Background="{DynamicResource SurfaceBrush}"
-                    BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1"
-                    CornerRadius="16,16,0,0" Padding="0,12"
-                    VerticalAlignment="Bottom" Margin="0,0,0,64">
+            <Border Classes="overlay dark-background" Name="MoreScrim" />
+            <Border Classes="paper elevation8" Padding="0,8"
+                    VerticalAlignment="Bottom" Margin="8,0,8,64">
                 <TreeView Name="MoreNav" Classes="nav" ItemsSource="{Binding OverflowNavItems}" />
             </Border>
         </Panel>
 
-        <!-- ================= Notifications flyout ================= -->
+        <!-- ================= Notifications flyout =================
+             MudPopover's paper: the surface at elevation 8, the default radius. A line too,
+             since the app runs the Dark variant in high contrast, where the shadow does not
+             show on black. -->
         <Panel IsVisible="{Binding IsNotificationsOpen}">
             <Border Background="Transparent" Name="NotificationsScrim" />
-            <Border Classes="panel" Width="340" MaxHeight="440"
+            <Border Classes="paper elevation8" Padding="16" Width="340" MaxHeight="440"
+                    BorderBrush="{DynamicResource FiliLinesDefaultBrush}" BorderThickness="1"
                     HorizontalAlignment="Right" VerticalAlignment="Top"
-                    Margin="12,64,12,0" BoxShadow="0 8 32 0 #A007070F">
+                    Margin="12,56,12,0">
                 <Grid RowDefinitions="Auto,*,Auto">
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                        <TextBlock Classes="heading" Text="Activity" VerticalAlignment="Center" />
+                        <TextBlock Classes="h6" Text="Activity" VerticalAlignment="Center" />
                         <Button Grid.Column="1" Classes="icon" Command="{Binding ToggleNotificationsCommand}"
                                 AutomationProperties.Name="Close notifications">
-                            <PathIcon Classes="sm" Data="{StaticResource IconClose}" />
+                            <PathIcon Data="{StaticResource IconClose}" />
                         </Button>
                     </Grid>
                     <ScrollViewer Grid.Row="1" Margin="0,8">
@@ -444,18 +391,15 @@
                                 <DataTemplate x:DataType="m:AppNotification">
                                     <Border Classes="card outlined" Padding="12">
                                         <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
-                                            <PathIcon Grid.RowSpan="3" Classes="sm" Margin="0,2,10,0"
+                                            <PathIcon Grid.RowSpan="3" Classes="small primary" Margin="0,0,10,0"
                                                       VerticalAlignment="Top"
-                                                      Foreground="{DynamicResource AccentBrush}"
                                                       Data="{Binding IconKey, Converter={x:Static conv:Conv.Icon}}" />
-                                            <TextBlock Grid.Column="1" Grid.Row="0" FontWeight="SemiBold"
+                                            <TextBlock Classes="subtitle2" Grid.Column="1" Grid.Row="0"
                                                        Text="{Binding Title}" TextWrapping="Wrap" />
-                                            <TextBlock Grid.Column="1" Grid.Row="1" Classes="muted"
-                                                       Text="{Binding Message}" TextWrapping="Wrap"
-                                                       FontSize="{DynamicResource FontSizeCaption}" />
-                                            <TextBlock Grid.Column="1" Grid.Row="2" Classes="faint"
+                                            <TextBlock Grid.Column="1" Grid.Row="1" Classes="caption"
+                                                       Text="{Binding Message}" TextWrapping="Wrap" />
+                                            <TextBlock Grid.Column="1" Grid.Row="2" Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}"
                                                        Text="{Binding TimeText}"
-                                                       FontSize="{DynamicResource FontSizeCaption}"
                                                        Margin="0,4,0,0" />
                                         </Grid>
                                     </Border>
@@ -463,17 +407,15 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
-                    <Button Grid.Row="2" Classes="ghost" HorizontalAlignment="Stretch"
-                            Command="{Binding ClearNotificationsCommand}">
-                        <TextBlock Text="Clear all" HorizontalAlignment="Center" />
-                    </Button>
+                    <Button Grid.Row="2" HorizontalAlignment="Right"
+                            Command="{Binding ClearNotificationsCommand}" Content="Clear all" />
                 </Grid>
             </Border>
         </Panel>
 
         <!-- ================= Dialog host ================= -->
         <Panel IsVisible="{Binding Dialogs.HasOpenDialog}">
-            <Border Background="{DynamicResource ScrimBrush}" Name="DialogScrim" />
+            <Border Classes="overlay dark-background" Name="DialogScrim" />
             <ContentControl Content="{Binding Dialogs.TopDialog}"
                             HorizontalAlignment="Center" VerticalAlignment="Center"
                             Margin="16" MaxWidth="560" />

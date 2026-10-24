@@ -13,19 +13,14 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="16" MaxWidth="1100">
             <StackPanel Spacing="2">
-                <TextBlock Classes="title" Text="Saves" />
+                <TextBlock Classes="h5" Text="Saves" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <PathIcon Classes="sm" Data="{StaticResource IconCloud}"
-                              Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                    <TextBlock Classes="muted" Text="{Binding SyncSummary}" VerticalAlignment="Center" />
-                    <Border Classes="tag accent" IsVisible="{Binding IsSyncInProgress}"
-                            VerticalAlignment="Center">
-                        <TextBlock Text="Sync in progress…" />
-                    </Border>
-                    <Border Classes="tag danger" IsVisible="{Binding HasConflicts}"
-                            VerticalAlignment="Center">
-                        <TextBlock Text="Conflicts need attention" />
-                    </Border>
+                    <PathIcon Classes="small primary" Data="{StaticResource IconCloud}" VerticalAlignment="Center" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding SyncSummary}" VerticalAlignment="Center" />
+                    <ContentControl Classes="chip text small primary" IsVisible="{Binding IsSyncInProgress}"
+                            VerticalAlignment="Center" Content="Sync in progress…" />
+                    <ContentControl Classes="chip text small error" IsVisible="{Binding HasConflicts}"
+                            VerticalAlignment="Center" Content="Conflicts need attention" />
                 </StackPanel>
             </StackPanel>
 
@@ -47,7 +42,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:SaveGroup">
-                        <Border Classes="panel" Padding="14">
+                        <Border Classes="paper outlined" Padding="14">
                             <StackPanel Spacing="10">
                                 <!-- Group header: game -->
                                 <Button Theme="{StaticResource CardButtonTheme}" Background="Transparent"
@@ -61,14 +56,14 @@
                                                            Initials="{Binding Game.Initials}" />
                                         <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center"
                                                     Spacing="2">
-                                            <TextBlock Text="{Binding Game.Title}" FontWeight="SemiBold" />
+                                            <TextBlock Classes="subtitle2" Text="{Binding Game.Title}" />
                                             <TextBlock Classes="caption">
                                                 <Run Text="{Binding Game.ConsoleName}" /><Run Text=" · " /><Run Text="{Binding CountText}" />
                                             </TextBlock>
                                         </StackPanel>
-                                        <PathIcon Grid.Column="2" Classes="sm"
+                                        <PathIcon Grid.Column="2" Classes="small"
                                                   Data="{StaticResource IconChevronRight}"
-                                                  Foreground="{DynamicResource TextFaintBrush}"
+                                                  Foreground="{DynamicResource FiliTextDisabledBrush}"
                                                   VerticalAlignment="Center" />
                                     </Grid>
                                 </Button>
@@ -84,61 +79,52 @@
                                         <DataTemplate x:DataType="m:SaveFile">
                                             <Border Classes="card outlined" Padding="12">
                                                 <Grid ColumnDefinitions="Auto,*,Auto">
-                                                    <Border Width="38" Height="38" CornerRadius="10"
-                                                            Background="{DynamicResource SurfaceHighBrush}"
-                                                            VerticalAlignment="Center">
-                                                        <PathIcon Classes="sm" Data="{StaticResource IconSave}"
-                                                                  Foreground="{DynamicResource AccentBrush}" />
+                                                    <Border Classes="avatar rounded" VerticalAlignment="Center">
+                                                        <PathIcon Classes="primary" Data="{StaticResource IconSave}" />
                                                     </Border>
                                                     <StackPanel Grid.Column="1" Margin="12,0" Spacing="3"
                                                                 VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold"
+                                                        <TextBlock Classes="subtitle2" Text="{Binding Label}"
                                                                    TextTrimming="CharacterEllipsis" />
                                                         <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
                                                             <Run Text="{Binding KindText}" /><Run Text=" · " /><Run Text="{Binding SizeText}" /><Run Text=" · " /><Run Text="{Binding ModifiedText}" />
                                                         </TextBlock>
                                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                                            <Border Classes="tag"
-                                                                    IsVisible="{Binding !HasConflict}">
-                                                                <TextBlock Text="{Binding SyncText}" />
-                                                            </Border>
-                                                            <Border Classes="tag danger"
-                                                                    IsVisible="{Binding HasConflict}">
-                                                                <TextBlock Text="Sync conflict" />
-                                                            </Border>
+                                                            <ContentControl Classes="chip text small"
+                                                                    IsVisible="{Binding !HasConflict}" Content="{Binding SyncText}" />
+                                                            <ContentControl Classes="chip text small error"
+                                                                    IsVisible="{Binding HasConflict}" Content="Sync conflict" />
                                                         </StackPanel>
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2"
                                                                 VerticalAlignment="Center">
-                                                        <Button Classes="icon" IsVisible="{Binding HasConflict}"
+                                                        <Button Classes="icon warning" IsVisible="{Binding HasConflict}"
                                                                 Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).ResolveConflictCommand}"
                                                                 CommandParameter="{Binding}"
                                                                 AutomationProperties.Name="Resolve sync conflict"
                                                                 ToolTip.Tip="Resolve conflict">
-                                                            <PathIcon Classes="sm" Data="{StaticResource IconWarning}"
-                                                                      Foreground="{DynamicResource WarningBrush}" />
+                                                            <PathIcon Data="{StaticResource IconWarning}" />
                                                         </Button>
                                                         <Button Classes="icon"
                                                                 Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).RestoreCommand}"
                                                                 CommandParameter="{Binding}"
                                                                 AutomationProperties.Name="Restore save"
                                                                 ToolTip.Tip="Restore">
-                                                            <PathIcon Classes="sm" Data="{StaticResource IconRetry}" />
+                                                            <PathIcon Data="{StaticResource IconRetry}" />
                                                         </Button>
                                                         <Button Classes="icon"
                                                                 Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).OpenDetailsCommand}"
                                                                 CommandParameter="{Binding}"
                                                                 AutomationProperties.Name="Save details"
                                                                 ToolTip.Tip="Details">
-                                                            <PathIcon Classes="sm" Data="{StaticResource IconInfo}" />
+                                                            <PathIcon Data="{StaticResource IconInfo}" />
                                                         </Button>
                                                         <Button Classes="icon"
                                                                 Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).DeleteCommand}"
                                                                 CommandParameter="{Binding}"
                                                                 AutomationProperties.Name="Delete save"
                                                                 ToolTip.Tip="Delete">
-                                                            <PathIcon Classes="sm" Data="{StaticResource IconTrash}"
-                                                                      Foreground="{DynamicResource DangerBrush}" />
+                                                            <PathIcon Classes="error" Data="{StaticResource IconTrash}" />
                                                         </Button>
                                                     </StackPanel>
                                                 </Grid>

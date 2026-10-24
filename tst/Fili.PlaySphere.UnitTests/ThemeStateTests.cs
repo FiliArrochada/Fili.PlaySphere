@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -15,10 +16,9 @@ namespace Fili.PlaySphere.UnitTests;
 
 /// <summary>
 /// A button's hover, focus and press are the theme's state layer, rounded with the button, and
-/// the app changes them only through the theme's tokens and the button's public properties,
-/// never by reaching into the theme's template. These read what is rendered: a square fill laid
-/// over the state layer, which the app's styles once painted on a template part, shows in a
-/// button's corner, where the rounded layer leaves the background alone.
+/// a selected destination or view mode is the theme's colour class. These read what is
+/// rendered: a square fill laid over the state layer, which app styles once painted on a
+/// template part, shows in a button's corner, where the rounded layer leaves it alone.
 /// </summary>
 public class ThemeStateTests
 {
@@ -49,9 +49,24 @@ public class ThemeStateTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private static Button[] Buttons(Shell shell, string cls) =>
-        shell.View.GetVisualDescendants().OfType<Button>()
-            .Where(b => b.Classes.Contains(cls) && b.IsEffectivelyVisible).ToArray();
+    /// <summary>The buttons a row of the theories names, visible on screen.</summary>
+    private static Button[] Buttons(Shell shell, string kind)
+    {
+        var all = shell.View.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible);
+        return kind switch
+        {
+            // The bottom navigation's destinations: text buttons in Border#BottomNav.
+            "bottom-nav" => shell.View.FindControl<Border>("BottomNav")!
+                .GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).ToArray(),
+            // The library's view modes: icon buttons, the active one primary.
+            "view-mode" => all.Where(b => AutomationProperties.GetName(b) is "Grid view" or "List view").ToArray(),
+            // A plain text button: MudButton's default variant ("Clear filters").
+            "text" => all.Where(b => b.Content is "Clear filters").ToArray(),
+            // A store card's actions: filled MudIconButtons.
+            "icon filled" => all.Where(b => b.Classes.Contains("icon") && b.Classes.Contains("filled")).ToArray(),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+        };
+    }
 
     /// <summary>The colour the window renders at a point given in the button's own coordinates.</summary>
     private static uint PixelAt(Shell shell, Control button, double x, double y)
@@ -64,26 +79,28 @@ public class ThemeStateTests
         return (uint)Marshal.ReadInt32(buffer.Address, offset);
     }
 
-    // The corner sample sits 1.5px in from the top-left, outside every radius these buttons
-    // have (8-10px), so it shows what is behind the button, as the sample 1.5px above it does;
-    // the inside sample sits 6px in from the left at half height, clear of their centred content.
-    private static uint Corner(Shell shell, Button b) => PixelAt(shell, b, 1.5, 1.5);
+    // The corner sample is the button's top-left pixel, wholly outside the theme's 4px radius
+    // (and every rounder shape), so it shows what is behind the button, as the sample above it
+    // does; the inside sample sits 6px in from the left at half height, clear of the content.
+    private static uint Corner(Shell shell, Button b) => PixelAt(shell, b, 0.5, 0.5);
 
-    private static uint Above(Shell shell, Button b) => PixelAt(shell, b, 1.5, -1.5);
+    private static uint Above(Shell shell, Button b) => PixelAt(shell, b, 0.5, -1.5);
 
     private static uint Inside(Shell shell, Button b) => PixelAt(shell, b, 6, b.Bounds.Height / 2);
 
     private static void MoveAway(Shell shell) => shell.Window.MouseMove(new Point(shell.Window.Width - 1, 1));
 
+    private static Color ColourOf(IBrush? brush) => Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
+
     [Theory]
-    [InlineData(400, "Library", "navBottom")]
-    [InlineData(1440, "Library", "viewmode")]
-    [InlineData(1440, "Library", "ghost")]
-    [InlineData(1440, "Stores", "cardIcon")]
-    public Task HoverIsTheThemesRoundedStateLayer(double width, string section, string cls) => UiThread.RunAsync(() =>
+    [InlineData(400, "Library", "bottom-nav")]
+    [InlineData(1440, "Library", "view-mode")]
+    [InlineData(1440, "Library", "text")]
+    [InlineData(1440, "Stores", "icon filled")]
+    public Task HoverIsTheThemesRoundedStateLayer(double width, string section, string kind) => UiThread.RunAsync(() =>
     {
         var shell = Show(width, section);
-        var button = Buttons(shell, cls).First(b => !b.Classes.Contains("selected") && !b.Classes.Contains("active"));
+        var button = Buttons(shell, kind).First(b => !b.Classes.Contains("primary"));
 
         MoveAway(shell);
         var restInside = Inside(shell, button);
@@ -105,7 +122,7 @@ public class ThemeStateTests
         // The app adds no focus style of its own: MudBlazor's focus cue, the hover tint on
         // :focus-visible, is the theme's, and shows on the app's buttons as it is.
         var shell = Show(1440, "Library");
-        var button = Buttons(shell, "viewmode").First(b => !b.Classes.Contains("active"));
+        var button = Buttons(shell, "view-mode").First(b => !b.Classes.Contains("primary"));
         MoveAway(shell);
         var rest = Inside(shell, button);
 
@@ -115,24 +132,23 @@ public class ThemeStateTests
     });
 
     [Theory]
-    [InlineData(400, "navBottom", "selected")]
-    [InlineData(1440, "viewmode", "active")]
-    public Task TheSelectedLookIsTheButtonsOwnFill(double width, string cls, string state) => UiThread.RunAsync(() =>
+    [InlineData(400, "bottom-nav")]
+    [InlineData(1440, "view-mode")]
+    public Task TheSelectedOneIsThePrimaryColour(double width, string kind) => UiThread.RunAsync(() =>
     {
-        // A selected destination or view mode is a resting look, set through the button's public
-        // Background and Foreground: the accent's soft fill and the accent, rounded with it.
+        // A selected destination or view mode is MudBlazor's Color.Primary on the button, the
+        // theme's own class, rather than a fill of the app's: primary text on no ground.
         var shell = Show(width, "Library");
-        var buttons = Buttons(shell, cls);
-        var selected = buttons.Single(b => b.Classes.Contains(state));
-        var other = buttons.First(b => !b.Classes.Contains(state));
+        var buttons = Buttons(shell, kind);
+        var selected = buttons.Single(b => b.Classes.Contains("primary"));
+        var other = buttons.First(b => !b.Classes.Contains("primary"));
         MoveAway(shell);
 
-        Assert.Same(shell.View.FindResource("AccentSoftBrush"), selected.Background);
-        Assert.Same(shell.View.FindResource("AccentBrush"), selected.Foreground);
-        Assert.NotSame(shell.View.FindResource("AccentSoftBrush"), other.Background);
-
-        Assert.NotEqual(Inside(shell, other), Inside(shell, selected));
-        Assert.Equal(Above(shell, selected), Corner(shell, selected));
+        var primary = ColourOf(shell.View.FindResource("FiliPrimaryBrush") as IBrush);
+        Assert.Equal(primary, ColourOf(selected.Foreground));
+        Assert.NotEqual(primary, ColourOf(other.Foreground));
+        // No resting fill: the selected button's ground stays the theme's transparent one.
+        Assert.Equal(0, ColourOf(selected.Background).A);
         shell.Window.Close();
     });
 
@@ -141,20 +157,10 @@ public class ThemeStateTests
     {
         // `/template/` is allowed only inside a ControlTheme the app defines, where the selector
         // is nested (`^…`) and the template is the app's own. Anything else reaches a theme part.
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "Fili.PlaySphere.sln")))
-            root = Path.GetDirectoryName(root) ?? throw new DirectoryNotFoundException("repo root");
-
         var offenders =
-            from file in Directory.EnumerateFiles(Path.Combine(root, "src"), "*.axaml", SearchOption.AllDirectories)
-            where !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                  && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
-            from line in File.ReadLines(file)
-            let selector = System.Text.RegularExpressions.Regex.Match(line, "Selector=\"([^\"]*)\"")
-            where selector.Success
-                  && selector.Groups[1].Value.Contains("/template/")
-                  && !selector.Groups[1].Value.StartsWith('^')
-            select $"{Path.GetRelativePath(root, file)}: {selector.Groups[1].Value}";
+            from selector in AppMarkup.Selectors()
+            where selector.Value.Contains("/template/") && !selector.Value.StartsWith('^')
+            select $"{selector.File}: {selector.Value}";
 
         Assert.Empty(offenders);
     }

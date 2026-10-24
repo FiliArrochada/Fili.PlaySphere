@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using Fili.PlaySphere.Models;
+using Fili.PlaySphere.Services;
 using Fili.PlaySphere.ViewModels;
 using Fili.PlaySphere.Views;
 
@@ -22,7 +24,7 @@ namespace Fili.PlaySphere.Desktop;
 /// </para>
 ///
 /// <para>
-/// It matters most when the shared theme moves. Fili.Theme.MudAvalonia keys its control themes by
+/// It matters most when the shared theme moves. Fili.MudAvalonia.Theme keys its control themes by
 /// TYPE, so a plain ComboBox or ProgressBar here is restyled by a theme bump with no change to
 /// this repo at all — which is exactly the kind of change nobody notices until a screen looks
 /// wrong. Run this before and after taking a new version.
@@ -43,7 +45,10 @@ internal static class Capture
         "Downloads", "Saves", "Achievements", "Settings",
     ];
 
-    public static void Run(string outputDirectory)
+    /// <param name="highContrast">Render under the high-contrast palette rather than Arcade Dark.</param>
+    /// <param name="width">The window width: 1440 is the wide shell, under 1160 the mini drawer,
+    /// under 720 the bottom navigation.</param>
+    public static void Run(string outputDirectory, bool highContrast = false, double width = 1440)
     {
         Directory.CreateDirectory(outputDirectory);
 
@@ -53,6 +58,9 @@ internal static class Capture
             .WithInterFont()
             .SetupWithoutStarting();
 
+        if (highContrast)
+            ThemeManager.ApplyTheme(AppTheme.HighContrast);
+
         // The same two lines App.OnFrameworkInitializationCompleted runs, minus the desktop
         // lifetime it would attach a real window to.
         var model = new MainViewModel();
@@ -61,7 +69,7 @@ internal static class Capture
         var window = new Window
         {
             Content = view,
-            Width = 1440,
+            Width = width,
             Height = 900,
         };
 

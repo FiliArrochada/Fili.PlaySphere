@@ -17,10 +17,10 @@
                     CommandParameter="{Binding Target}"
                     AutomationProperties.Name="{Binding Label}">
                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold"
+                    <TextBlock Classes="subtitle2" Text="{Binding Label}"
                                TextTrimming="CharacterEllipsis" Margin="0,0,8,4" />
                     <TextBlock Grid.Column="1" Classes="caption" Text="{Binding SummaryText}" />
-                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100"
+                    <ProgressBar Classes="primary rounded medium" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100"
                                  Value="{Binding Percent}" />
                 </Grid>
             </Button>
@@ -29,34 +29,30 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="22" MaxWidth="1200">
-            <TextBlock Classes="title" Text="Achievements" />
+            <TextBlock Classes="h5" Text="Achievements" />
 
             <!-- ===== Overview ===== -->
-            <Border Classes="panel" Padding="20">
+            <Border Classes="paper outlined" Padding="20">
                 <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
                     <StackPanel Grid.RowSpan="2" Margin="0,0,24,0" Spacing="4"
                                 VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock Classes="display" Text="{Binding OverallText}"
-                                   HorizontalAlignment="Center"
-                                   Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock Classes="h4 primary" Text="{Binding OverallText}"
+                                   HorizontalAlignment="Center" />
                         <TextBlock Classes="caption" Text="overall completion"
                                    HorizontalAlignment="Center" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
-                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding OverallPercent}"
-                                     MinHeight="10" />
+                        <ProgressBar Classes="primary rounded large" Minimum="0" Maximum="100" Value="{Binding OverallPercent}" />
                         <WrapPanel>
                             <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,0">
-                                <PathIcon Classes="sm" Data="{StaticResource IconTrophy}"
-                                          Foreground="{DynamicResource WarningBrush}" />
-                                <TextBlock Classes="muted">
+                                <PathIcon Classes="small warning" Data="{StaticResource IconTrophy}" />
+                                <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}">
                                     <Run Text="{Binding UnlockedText}" /><Run Text=" unlocked" />
                                 </TextBlock>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <PathIcon Classes="sm" Data="{StaticResource IconSparkle}"
-                                          Foreground="{DynamicResource Accent2Brush}" />
-                                <TextBlock Classes="muted">
+                                <PathIcon Classes="small secondary" Data="{StaticResource IconSparkle}" />
+                                <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}">
                                     <Run Text="{Binding RareText}" /><Run Text=" rare unlocks" />
                                 </TextBlock>
                             </StackPanel>
@@ -99,8 +95,7 @@
                 <TextBox PlaceholderText="Search achievements or games…" Text="{Binding SearchText}"
                          AutomationProperties.Name="Search achievements">
                     <TextBox.InnerLeftContent>
-                        <PathIcon Classes="sm" Data="{StaticResource IconSearch}" Margin="10,0,4,0"
-                                  Foreground="{DynamicResource TextFaintBrush}" />
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconSearch}" />
                     </TextBox.InnerLeftContent>
                 </TextBox>
                 <WrapPanel>

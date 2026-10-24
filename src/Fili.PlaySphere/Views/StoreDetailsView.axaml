@@ -21,61 +21,51 @@
                                        CoverBrush="{Binding CoverBrush}" Initials="{Binding Initials}"
                                        InitialsFontSize="16" />
                     <StackPanel Grid.Column="1" Margin="12,0" Spacing="3" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                        <TextBlock Classes="subtitle2" Text="{Binding Title}"
                                    TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
                             <Run Text="{Binding Developer}" /><Run Text=" · " /><Run Text="{Binding YearText}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
                         </TextBlock>
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Border Classes="tag success" IsVisible="{Binding IsInstalled}">
-                                <TextBlock Text="Installed" />
-                            </Border>
-                            <Border Classes="tag accent" IsVisible="{Binding IsInstalling}">
-                                <TextBlock Text="{Binding StatusText}" />
-                            </Border>
-                            <Border Classes="tag magenta" IsVisible="{Binding IsOffline}">
-                                <TextBlock Text="Offline folder" />
-                            </Border>
-                            <TextBlock Classes="faint" FontSize="11" Text="{Binding PlaytimeText}"
+                            <ContentControl Classes="chip text small success" IsVisible="{Binding IsInstalled}" Content="Installed" />
+                            <ContentControl Classes="chip text small primary" IsVisible="{Binding IsInstalling}" Content="{Binding StatusText}" />
+                            <ContentControl Classes="chip text small secondary" IsVisible="{Binding IsOffline}" Content="Offline folder" />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{Binding PlaytimeText}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
-                        <ProgressBar Classes="thin" Minimum="0" Maximum="100" MaxWidth="260"
+                        <ProgressBar Classes="primary rounded" Minimum="0" Maximum="100" MaxWidth="260"
                                      HorizontalAlignment="Left"
                                      Value="{Binding DownloadProgress}"
                                      IsVisible="{Binding IsInstalling}" />
                     </StackPanel>
-                    <Button Grid.Column="2" Classes="icon"
+                    <ToggleButton Grid.Column="2" Classes="icon secondary" IsChecked="{Binding IsFavourite, Mode=OneWay}"
                             Command="{x:Static s:AppCommands.ToggleFavouriteStoreGame}"
                             CommandParameter="{Binding}"
                             AutomationProperties.Name="{Binding FavouriteLabel}"
                             ToolTip.Tip="{Binding FavouriteLabel}">
                         <Panel>
-                            <PathIcon Classes="sm" Data="{StaticResource IconHeart}"
-                                      Foreground="{DynamicResource Accent2Brush}"
-                                      IsVisible="{Binding IsFavourite}" />
-                            <PathIcon Classes="sm" Data="{StaticResource IconHeartOutline}"
-                                      IsVisible="{Binding !IsFavourite}" />
+                            <PathIcon Data="{StaticResource IconHeartOutline}" />
+                            <PathIcon Data="{StaticResource IconHeart}" />
                         </Panel>
-                    </Button>
+                    </ToggleButton>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
-                        <Button Classes="filled primary" MinHeight="34" Padding="14,6"
+                        <Button Classes="filled primary"
                                 IsVisible="{Binding IsInstalled}"
                                 Command="{x:Static s:AppCommands.LaunchStoreGame}"
                                 CommandParameter="{Binding}"
                                 AutomationProperties.Name="Launch">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <PathIcon Classes="sm" Data="{StaticResource IconPlay}"
-                                          Foreground="{DynamicResource OnAccentBrush}" />
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Classes="start-icon" Data="{StaticResource IconPlay}" />
                                 <TextBlock Text="Launch" />
                             </StackPanel>
                         </Button>
-                        <Button Classes="ghost" MinHeight="34" Padding="14,6"
+                        <Button Classes="outlined"
                                 IsVisible="{Binding IsNotInstalled}"
                                 Command="{x:Static s:AppCommands.InstallStoreGame}"
                                 CommandParameter="{Binding}"
                                 AutomationProperties.Name="Install">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <PathIcon Classes="sm" Data="{StaticResource IconDownload}" />
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Classes="start-icon" Data="{StaticResource IconDownload}" />
                                 <TextBlock Text="Install" />
                             </StackPanel>
                         </Button>
@@ -83,12 +73,11 @@
                                 Command="{x:Static s:AppCommands.CancelStoreInstall}"
                                 CommandParameter="{Binding}"
                                 AutomationProperties.Name="Cancel install" ToolTip.Tip="Cancel install">
-                            <PathIcon Classes="sm" Data="{StaticResource IconClose}"
-                                      Foreground="{DynamicResource DangerBrush}" />
+                            <PathIcon Classes="error" Data="{StaticResource IconClose}" />
                         </Button>
                     </StackPanel>
-                    <PathIcon Grid.Column="4" Classes="sm" Data="{StaticResource IconChevronRight}"
-                              Foreground="{DynamicResource TextFaintBrush}" Margin="10,0,4,0" />
+                    <PathIcon Grid.Column="4" Classes="small" Data="{StaticResource IconChevronRight}"
+                              Foreground="{DynamicResource FiliTextDisabledBrush}" Margin="10,0,4,0" />
                 </Grid>
             </Button>
         </DataTemplate>
@@ -98,8 +87,7 @@
         <StackPanel Margin="24,20" Spacing="18" MaxWidth="1100">
 
             <!-- ===== Header ===== -->
-            <Border CornerRadius="{DynamicResource CardRadius}" ClipToBounds="True"
-                    BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1">
+            <Border Classes="card outlined" Padding="0" ClipToBounds="True">
                 <Panel>
                     <Border Background="{Binding Store.CoverBrush}" MinHeight="150" />
                     <Border>
@@ -111,29 +99,20 @@
                         </Border.Background>
                     </Border>
                     <Grid ColumnDefinitions="Auto,*,Auto" Margin="22,18">
-                        <Border Width="72" Height="72" CornerRadius="18" Background="#5907070F"
+                        <!-- MudAvatar, large and rounded, on a dark scrim over the store's art. -->
+                        <Border Classes="avatar large rounded" Background="#5907070F"
                                 VerticalAlignment="Bottom">
-                            <TextBlock Text="{Binding Store.Initials}" FontWeight="Black" FontSize="24"
-                                       Foreground="#F0FFFFFF"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Store.Initials}" Foreground="#F0FFFFFF" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="16,0" Spacing="6" VerticalAlignment="Bottom">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Border Classes="tag">
-                                    <TextBlock Text="{Binding Store.Backend}" />
-                                </Border>
-                                <Border Classes="tag success" IsVisible="{Binding Store.IsSteadyConnected}">
-                                    <TextBlock Text="{Binding Store.StatusText}" />
-                                </Border>
-                                <Border Classes="tag accent" IsVisible="{Binding Store.IsBusy}">
-                                    <TextBlock Text="{Binding Store.StatusText}" />
-                                </Border>
-                                <Border Classes="tag magenta" IsVisible="{Binding Store.DrmFree}">
-                                    <TextBlock Text="DRM-free" />
-                                </Border>
+                                <ContentControl Classes="chip text small" Content="{Binding Store.Backend}" />
+                                <ContentControl Classes="chip text small success" IsVisible="{Binding Store.IsSteadyConnected}" Content="{Binding Store.StatusText}" />
+                                <ContentControl Classes="chip text small primary" IsVisible="{Binding Store.IsBusy}" Content="{Binding Store.StatusText}" />
+                                <ContentControl Classes="chip text small secondary" IsVisible="{Binding Store.DrmFree}" Content="DRM-free" />
                             </StackPanel>
-                            <TextBlock Classes="display" Text="{Binding Store.Name}" TextWrapping="Wrap" />
-                            <TextBlock Classes="muted"
+                            <TextBlock Classes="h4" Text="{Binding Store.Name}" TextWrapping="Wrap" />
+                            <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                        Text="{Binding Store.AccountName, StringFormat='Account: {0}'}"
                                        IsVisible="{Binding Store.IsConnected}" />
                         </StackPanel>
@@ -146,23 +125,20 @@
                                     ToolTip.Tip="{Binding Store.ConnectHint}">
                                 <TextBlock Text="{Binding Store.ConnectActionText}" />
                             </Button>
-                            <Button Classes="ghost" IsVisible="{Binding Store.IsConnected}"
+                            <Button Classes="outlined" IsVisible="{Binding Store.IsConnected}"
                                     IsEnabled="{Binding !Store.IsBusy}"
                                     Command="{x:Static s:AppCommands.SyncStore}"
                                     CommandParameter="{Binding Store}"
                                     AutomationProperties.Name="{Binding Store.SyncActionText}">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <PathIcon Classes="sm" Data="{StaticResource IconRetry}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Classes="start-icon" Data="{StaticResource IconRetry}" />
                                     <TextBlock Text="{Binding Store.SyncActionText}" />
                                 </StackPanel>
                             </Button>
-                            <Button Classes="danger" IsVisible="{Binding Store.IsConnected}"
+                            <Button Classes="filled error" IsVisible="{Binding Store.IsConnected}"
                                     Command="{x:Static s:AppCommands.DisconnectStore}"
                                     CommandParameter="{Binding Store}"
                                     AutomationProperties.Name="{Binding Store.DisconnectActionText}">
-                                <Button.Resources>
-                                    <SolidColorBrush x:Key="FiliActionDefaultHoverBrush" Color="{DynamicResource FiliErrorHoverColor}" />
-                                </Button.Resources>
                                 <TextBlock Text="{Binding Store.DisconnectActionText}" />
                             </Button>
                         </StackPanel>
@@ -170,25 +146,20 @@
                 </Panel>
             </Border>
 
-            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Store.Description}" />
+            <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" Text="{Binding Store.Description}" />
 
             <!-- Real backend status -->
-            <Border Classes="panel" Padding="12">
+            <Border Classes="paper outlined" Padding="12">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <PathIcon Classes="sm" VerticalAlignment="Top" Margin="0,2,0,0"
-                              Data="{StaticResource IconChip}"
-                              Foreground="{DynamicResource AccentBrush}" />
+                    <PathIcon Classes="small primary" VerticalAlignment="Top" Margin="0,2,0,0"
+                              Data="{StaticResource IconChip}" />
                     <StackPanel Spacing="2" MaxWidth="800">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock FontWeight="SemiBold" Text="Backend" />
-                            <Border Classes="tag success" IsVisible="{Binding Store.HasRealBackend}">
-                                <TextBlock Text="Real" />
-                            </Border>
-                            <Border Classes="tag" IsVisible="{Binding !Store.HasRealBackend}">
-                                <TextBlock Text="Simulated" />
-                            </Border>
+                            <TextBlock Classes="subtitle2" Text="Backend" />
+                            <ContentControl Classes="chip text small success" IsVisible="{Binding Store.HasRealBackend}" Content="Real" />
+                            <ContentControl Classes="chip text small" IsVisible="{Binding !Store.HasRealBackend}" Content="Simulated" />
                         </StackPanel>
-                        <TextBlock Classes="muted" FontSize="{DynamicResource FontSizeCaption}"
+                        <TextBlock Classes="caption"
                                    TextWrapping="Wrap" Text="{Binding Store.BackendStatus}" />
                     </StackPanel>
                 </StackPanel>
@@ -198,14 +169,13 @@
                        IsVisible="{Binding Store.IsConnected}" />
 
             <!-- ===== Local-only notice ===== -->
-            <Border Classes="panel" Padding="12" IsVisible="{Binding Store.HasLocalOnlyLibrary}">
+            <Border Classes="paper outlined" Padding="12" IsVisible="{Binding Store.HasLocalOnlyLibrary}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <PathIcon Classes="sm" VerticalAlignment="Top" Margin="0,2,0,0"
-                              Data="{StaticResource IconFolder}"
-                              Foreground="{DynamicResource SuccessBrush}" />
+                    <PathIcon Classes="small success" VerticalAlignment="Top" Margin="0,2,0,0"
+                              Data="{StaticResource IconFolder}" />
                     <StackPanel Spacing="2" MaxWidth="800">
-                        <TextBlock FontWeight="SemiBold" Text="Playable without signing in" />
-                        <TextBlock Classes="muted" FontSize="{DynamicResource FontSizeCaption}"
+                        <TextBlock Classes="subtitle2" Text="Playable without signing in" />
+                        <TextBlock Classes="caption"
                                    TextWrapping="Wrap"
                                    Text="These games were found on this machine, so they run offline with no store connection. Signing in only adds the rest of your account's library." />
                     </StackPanel>
@@ -221,27 +191,27 @@
             </WrapPanel>
 
             <!-- ===== Offline folder imports (GOG / Epic) ===== -->
-            <Border Classes="panel" IsVisible="{Binding Store.SupportsOfflineFolders}">
+            <Border Classes="paper outlined" Padding="16" IsVisible="{Binding Store.SupportsOfflineFolders}">
                 <StackPanel Spacing="8">
                     <ctrl:SectionHeader Title="Offline game folders"
                                         Subtitle="No sign-in required"
                                         ActionText="Add folder…"
                                         ActionCommand="{x:Static s:AppCommands.AddStoreFolder}"
                                         ActionCommandParameter="{Binding Store}" />
-                    <TextBlock Classes="muted" FontSize="{DynamicResource FontSizeCaption}"
+                    <TextBlock Classes="caption"
                                TextWrapping="Wrap"
                                Text="{Binding Store.OfflineImportHint}" />
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Classes="caption" Text="{Binding OfflineGamesText}"
                                    VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Classes="ghost" MinHeight="32" Padding="12,5"
+                        <Button Grid.Column="1" Classes="outlined"
                                 IsVisible="{Binding HasOfflineFolders}"
                                 Command="{x:Static s:AppCommands.RescanStoreFolders}"
                                 CommandParameter="{Binding Store}"
                                 AutomationProperties.Name="Rescan offline folders">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <PathIcon Classes="sm" Data="{StaticResource IconRetry}" />
-                                <TextBlock Text="Rescan" FontSize="{DynamicResource FontSizeCaption}" />
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Classes="start-icon" Data="{StaticResource IconRetry}" />
+                                <TextBlock Text="Rescan" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -257,21 +227,17 @@
                             <DataTemplate x:DataType="vm:StoreFolderItem">
                                 <Border Classes="card outlined" Padding="12,10">
                                     <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                                        <PathIcon Classes="sm" Data="{StaticResource IconFolder}"
-                                                  Foreground="{DynamicResource AccentBrush}"
+                                        <PathIcon Classes="small primary" Data="{StaticResource IconFolder}"
                                                   VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center"
                                                    Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
-                                        <Border Grid.Column="2" Classes="tag" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding CountText}" />
-                                        </Border>
+                                        <ContentControl Grid.Column="2" Classes="chip text small" VerticalAlignment="Center" Content="{Binding CountText}" />
                                         <Button Grid.Column="3" Classes="icon" Margin="6,0,0,0"
                                                 Command="{x:Static s:AppCommands.RemoveStoreFolder}"
                                                 CommandParameter="{Binding}"
                                                 AutomationProperties.Name="Remove folder"
                                                 ToolTip.Tip="Stop scanning this folder">
-                                            <PathIcon Classes="sm" Data="{StaticResource IconClose}"
-                                                      Foreground="{DynamicResource DangerBrush}" />
+                                            <PathIcon Classes="error" Data="{StaticResource IconClose}" />
                                         </Button>
                                     </Grid>
                                 </Border>
@@ -298,8 +264,7 @@
                              Margin="0,0,10,0"
                              AutomationProperties.Name="Search this store's games">
                         <TextBox.InnerLeftContent>
-                            <PathIcon Classes="sm" Data="{StaticResource IconSearch}" Margin="10,0,4,0"
-                                      Foreground="{DynamicResource TextFaintBrush}" />
+                            <PathIcon Classes="start-icon" Data="{StaticResource IconSearch}" />
                         </TextBox.InnerLeftContent>
                     </TextBox>
                     <ComboBox Grid.Column="1" MinWidth="150"

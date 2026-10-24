@@ -6,14 +6,14 @@
              x:DataType="vm:DownloadOptionsDialogViewModel">
     <Border Classes="dialog" Width="440" MaxWidth="440">
         <StackPanel Spacing="14">
-            <TextBlock Classes="subtitle" Text="Download options" />
+            <TextBlock Classes="h6" Text="Download options" />
 
             <Grid ColumnDefinitions="Auto,*">
                 <ctrl:CoverArtView Width="76" Height="50" InitialsFontSize="14"
                                    CoverBrush="{Binding Game.CoverBrush}"
                                    Initials="{Binding Game.Initials}" />
                 <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="{Binding Game.Title}" FontWeight="SemiBold" />
+                    <TextBlock Classes="subtitle2" Text="{Binding Game.Title}" />
                     <TextBlock Classes="caption">
                         <Run Text="{Binding Game.ConsoleName}" /><Run Text=" · " /><Run Text="{Binding Game.SizeText}" />
                     </TextBlock>
@@ -46,12 +46,11 @@
             </Grid>
 
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
-                <Button Classes="ghost" Command="{Binding CancelCommand}" IsCancel="True"
+                <Button Command="{Binding CancelCommand}" IsCancel="True"
                         Content="Cancel" />
                 <Button Classes="filled primary" Command="{Binding StartDownloadCommand}" IsDefault="True">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <PathIcon Classes="sm" Data="{StaticResource IconDownload}"
-                                  Foreground="{DynamicResource OnAccentBrush}" />
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconDownload}" />
                         <TextBlock Text="Start download" />
                     </StackPanel>
                 </Button>

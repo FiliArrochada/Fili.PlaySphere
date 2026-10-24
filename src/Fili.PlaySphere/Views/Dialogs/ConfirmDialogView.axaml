@@ -6,26 +6,19 @@
     <Border Classes="dialog" MaxWidth="420">
         <StackPanel Spacing="14">
             <StackPanel Orientation="Horizontal" Spacing="10">
-                <Border Width="38" Height="38" CornerRadius="19"
-                        Background="{DynamicResource DangerSoftBrush}"
-                        IsVisible="{Binding IsDestructive}">
-                    <PathIcon Classes="sm" Data="{StaticResource IconWarning}"
-                              Foreground="{DynamicResource DangerBrush}" />
+                <Border Classes="avatar outlined error" IsVisible="{Binding IsDestructive}">
+                    <PathIcon Data="{StaticResource IconWarning}" />
                 </Border>
-                <TextBlock Classes="subtitle" Text="{Binding Title}" VerticalAlignment="Center"
+                <TextBlock Classes="h6" Text="{Binding Title}" VerticalAlignment="Center"
                            TextWrapping="Wrap" />
             </StackPanel>
-            <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" />
+            <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding Message}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
-                <Button Classes="ghost" Command="{Binding CancelCommand}" IsCancel="True"
+                <Button Command="{Binding CancelCommand}" IsCancel="True"
                         Content="Cancel" />
-                <Button Classes="danger" Command="{Binding ConfirmCommand}" IsDefault="True"
+                <Button Classes="filled error" Command="{Binding ConfirmCommand}" IsDefault="True"
                         IsVisible="{Binding IsDestructive}"
-                        Content="{Binding ConfirmLabel}">
-                    <Button.Resources>
-                        <SolidColorBrush x:Key="FiliActionDefaultHoverBrush" Color="{DynamicResource FiliErrorHoverColor}" />
-                    </Button.Resources>
-                </Button>
+                        Content="{Binding ConfirmLabel}" />
                 <Button Classes="filled primary" Command="{Binding ConfirmCommand}"
                         IsVisible="{Binding !IsDestructive}"
                         Content="{Binding ConfirmLabel}" />

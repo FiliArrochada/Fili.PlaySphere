@@ -24,22 +24,19 @@
                                            Initials="{Binding Initials}"
                                            CoverImage="{Binding CoverImage}"
                                            CoverCornerRadius="0" />
-                        <Border Classes="tag success" HorizontalAlignment="Left"
-                                VerticalAlignment="Top" Margin="6,6,0,0">
-                            <TextBlock Text="Installed" />
-                        </Border>
-                        <Button Classes="icon small" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                Margin="0,0,6,6" Width="34" Height="34" MinWidth="34" MinHeight="34"
-                                Background="#8C07070F" CornerRadius="17"
+                        <ContentControl Classes="chip small success" HorizontalAlignment="Left"
+                                VerticalAlignment="Top" Margin="6,6,0,0" Content="Installed" />
+                        <Button Classes="fab primary small" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                Margin="0,0,6,6"
                                 Command="{x:Static s:AppCommands.LaunchStoreGame}"
                                 CommandParameter="{Binding}"
                                 AutomationProperties.Name="Play"
                                 ToolTip.Tip="Play">
-                            <PathIcon Classes="sm" Data="{StaticResource IconPlay}" />
+                            <PathIcon Data="{StaticResource IconPlay}" />
                         </Button>
                     </Panel>
                     <StackPanel Margin="10,8,10,10" Spacing="2">
-                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                        <TextBlock Classes="subtitle2" Text="{Binding Title}"
                                    TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="caption" Text="{Binding StoreName}"
                                    TextTrimming="CharacterEllipsis" />
@@ -49,39 +46,23 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <UserControl.Styles>
-        <Style Selector="Button.viewmode">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="MinWidth" Value="40" />
-            <Setter Property="MinHeight" Value="38" />
-            <Setter Property="CornerRadius" Value="8" />
-        </Style>
-        <!-- The active mode is a resting look, so it is the button's own Background and
-             Foreground; hover and focus stay the theme's state layer over it. -->
-        <Style Selector="Button.viewmode.active">
-            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-        </Style>
-    </UserControl.Styles>
-
     <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="24,20,24,0">
 
         <!-- ===== Title + view mode + sort ===== -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,14">
             <StackPanel Spacing="2">
-                <TextBlock Classes="title" Text="Game library" />
+                <TextBlock Classes="h5" Text="Game library" />
                 <TextBlock Classes="caption" Text="{Binding GameCountText}" />
             </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center"
+            <!-- View mode: MudIconButtons, the active mode in primary. -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
                         Margin="0,0,12,0">
-                <Button Classes="viewmode" Classes.active="{Binding IsGridMode}"
+                <Button Classes="icon" Classes.primary="{Binding IsGridMode}"
                         Command="{Binding SetGridModeCommand}"
                         AutomationProperties.Name="Grid view" ToolTip.Tip="Grid view">
                     <PathIcon Data="{StaticResource IconLibrary}" />
                 </Button>
-                <Button Classes="viewmode" Classes.active="{Binding !IsGridMode}"
+                <Button Classes="icon" Classes.primary="{Binding !IsGridMode}"
                         Command="{Binding SetListModeCommand}"
                         AutomationProperties.Name="List view" ToolTip.Tip="List view">
                     <PathIcon Data="{StaticResource IconListView}" />
@@ -99,8 +80,7 @@
                      Text="{Binding SearchText}"
                      AutomationProperties.Name="Search your library">
                 <TextBox.InnerLeftContent>
-                    <PathIcon Classes="sm" Data="{StaticResource IconSearch}" Margin="10,0,4,0"
-                              Foreground="{DynamicResource TextFaintBrush}" />
+                    <PathIcon Classes="start-icon" Data="{StaticResource IconSearch}" />
                 </TextBox.InnerLeftContent>
             </TextBox>
         </Border>
@@ -138,10 +118,8 @@
                     <TextBlock Text="Recently played" />
                 </StackPanel>
             </ToggleButton>
-            <Button Classes="ghost" Margin="0,0,0,8" MinHeight="34" Padding="12,6"
-                    Command="{Binding ClearFiltersCommand}">
-                <TextBlock Text="Clear filters" FontSize="{DynamicResource FontSizeCaption}" />
-            </Button>
+            <Button Margin="0,0,0,8" VerticalAlignment="Center"
+                    Command="{Binding ClearFiltersCommand}" Content="Clear filters" />
         </WrapPanel>
 
         <!-- ===== Content ===== -->
@@ -185,10 +163,10 @@
                     <StackPanel IsVisible="{Binding HasInstalledStoreGames}" Margin="0,0,0,6">
                         <Grid ColumnDefinitions="*,Auto" Margin="0,0,10,8">
                             <StackPanel Grid.Column="0" Spacing="2">
-                                <TextBlock Classes="heading" Text="Installed" />
+                                <TextBlock Classes="subtitle1" Text="Installed" />
                                 <TextBlock Classes="caption" Text="{Binding InstalledStoreCountText}" />
                             </StackPanel>
-                            <Button Grid.Column="1" Classes="ghost" MinHeight="34" Padding="12,6"
+                            <Button Grid.Column="1" Classes="outlined"
                                     Command="{x:Static s:AppCommands.OpenSection}" CommandParameter="Stores"
                                     Content="Manage stores" />
                         </Grid>
@@ -200,7 +178,7 @@
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                         </ItemsControl>
-                        <TextBlock Classes="heading" Text="Console games" Margin="0,14,0,8"
+                        <TextBlock Classes="subtitle1" Text="Console games" Margin="0,14,0,8"
                                    IsVisible="{Binding ShowContent}" />
                     </StackPanel>
                 <!-- Grid mode -->

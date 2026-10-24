@@ -13,8 +13,8 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="16" MaxWidth="1360">
             <StackPanel Spacing="2">
-                <TextBlock Classes="title" Text="Consoles" />
-                <TextBlock Classes="muted"
+                <TextBlock Classes="h5" Text="Consoles" />
+                <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}"
                            Text="Every platform in your sphere — from coin-op cabinets to disc drives." />
             </StackPanel>
 

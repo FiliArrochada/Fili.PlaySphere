@@ -24,37 +24,35 @@
                         <Border Grid.Row="1" Background="{Binding Brush3}" Margin="0,1,1,0" />
                         <Border Grid.Row="1" Grid.Column="1" Background="{Binding Brush4}" Margin="1,1,0,0" />
                         <Border Grid.RowSpan="2" Grid.ColumnSpan="2"
-                                Background="{DynamicResource SurfaceHighBrush}" Opacity="0.35"
+                                Background="{DynamicResource FiliLinesInputsBrush}"
                                 IsVisible="{Binding Brush1, Converter={x:Static ObjectConverters.IsNull}}" />
-                        <PathIcon Grid.RowSpan="2" Grid.ColumnSpan="2" Width="34" Height="34"
+                        <PathIcon Grid.RowSpan="2" Grid.ColumnSpan="2" Classes="large"
                                   Data="{StaticResource IconStack}"
                                   Foreground="#B3FFFFFF"
                                   IsVisible="{Binding Brush1, Converter={x:Static ObjectConverters.IsNull}}" />
                     </Grid>
                     <StackPanel Margin="14,10,14,12" Spacing="4">
                         <Grid ColumnDefinitions="*,Auto,Auto">
-                            <TextBlock Text="{Binding Collection.Name}" FontWeight="Bold"
-                                       FontSize="{DynamicResource FontSizeH3}"
+                            <TextBlock Classes="subtitle1" Text="{Binding Collection.Name}"
                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Classes="icon small" MinWidth="34" MinHeight="34"
+                            <Button Grid.Column="1" Classes="icon small"
                                     IsVisible="{Binding !Collection.IsBuiltIn}"
                                     Command="{Binding $parent[ItemsControl].((vm:CollectionsViewModel)DataContext).RenameCommand}"
                                     CommandParameter="{Binding}"
                                     AutomationProperties.Name="Rename collection"
                                     ToolTip.Tip="Rename">
-                                <PathIcon Classes="sm" Data="{StaticResource IconEdit}" />
+                                <PathIcon Data="{StaticResource IconEdit}" />
                             </Button>
-                            <Button Grid.Column="2" Classes="icon small" MinWidth="34" MinHeight="34"
+                            <Button Grid.Column="2" Classes="icon small"
                                     IsVisible="{Binding !Collection.IsBuiltIn}"
                                     Command="{Binding $parent[ItemsControl].((vm:CollectionsViewModel)DataContext).DeleteCommand}"
                                     CommandParameter="{Binding}"
                                     AutomationProperties.Name="Delete collection"
                                     ToolTip.Tip="Delete">
-                                <PathIcon Classes="sm" Data="{StaticResource IconTrash}"
-                                          Foreground="{DynamicResource DangerBrush}" />
+                                <PathIcon Classes="error" Data="{StaticResource IconTrash}" />
                             </Button>
                         </Grid>
-                        <TextBlock Classes="muted" FontSize="{DynamicResource FontSizeCaption}"
+                        <TextBlock Classes="caption"
                                    Text="{Binding Collection.Description}"
                                    TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="caption">
@@ -70,15 +68,14 @@
         <StackPanel Margin="24,20" Spacing="20" MaxWidth="1360">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
-                    <TextBlock Classes="title" Text="Collections" />
-                    <TextBlock Classes="muted" Text="Curate your library into shelves worth browsing." />
+                    <TextBlock Classes="h5" Text="Collections" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Curate your library into shelves worth browsing." />
                 </StackPanel>
                 <Button Grid.Column="1" Classes="filled primary" VerticalAlignment="Center"
                         Command="{Binding CreateCollectionCommand}"
                         AutomationProperties.Name="Create a collection">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <PathIcon Classes="sm" Data="{StaticResource IconPlus}"
-                                  Foreground="{DynamicResource OnAccentBrush}" />
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconPlus}" />
                         <TextBlock Text="New collection" />
                     </StackPanel>
                 </Button>

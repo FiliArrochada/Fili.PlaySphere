@@ -3,19 +3,15 @@
              xmlns:conv="using:Fili.PlaySphere.Converters"
              x:Class="Fili.PlaySphere.Controls.EmptyStateView"
              x:Name="Root">
-    <Border Classes="panel" Padding="32" MaxWidth="440"
+    <Border Classes="paper outlined" Padding="32" MaxWidth="440"
             HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16,32">
         <StackPanel Spacing="12" HorizontalAlignment="Center">
-            <Border Width="64" Height="64" CornerRadius="32"
-                    Background="{DynamicResource AccentSoftBrush}"
-                    HorizontalAlignment="Center">
-                <PathIcon Width="28" Height="28"
-                          Foreground="{DynamicResource AccentBrush}"
-                          Data="{Binding #Root.IconKey, Converter={x:Static conv:Conv.Icon}}" />
+            <Border Classes="avatar large outlined primary" HorizontalAlignment="Center">
+                <PathIcon Data="{Binding #Root.IconKey, Converter={x:Static conv:Conv.Icon}}" />
             </Border>
-            <TextBlock Classes="heading" Text="{Binding #Root.Title}"
+            <TextBlock Classes="subtitle1" Text="{Binding #Root.Title}"
                        HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
-            <TextBlock Classes="muted" Text="{Binding #Root.Message}"
+            <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding #Root.Message}"
                        HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
             <Button Classes="filled primary" HorizontalAlignment="Center" Margin="0,8,0,0"
                     Command="{Binding #Root.ActionCommand}"

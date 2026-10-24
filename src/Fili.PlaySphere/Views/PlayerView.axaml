@@ -10,28 +10,24 @@
              Focusable="True">
 
     <UserControl.Styles>
+        <!-- The on-screen controller is the app's own (MudBlazor has none): its size and shape.
+             Each pad is a filled MudButton, so its look, hover, press and ripple are the
+             theme's; the round A and B pads are circles. -->
         <Style Selector="Button.pad">
-            <Setter Property="Background" Value="{DynamicResource SurfaceHighBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="10" />
             <Setter Property="MinWidth" Value="52" />
             <Setter Property="MinHeight" Value="52" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Focusable" Value="False" />
         </Style>
-        <!-- A held pad's label turns accent; its tint is the theme's state layer, which the
-             on-screen controls' Grid turns primary through FiliActionDefaultHoverBrush. -->
+        <!-- A held pad's label turns primary, on top of the filled button's darken. -->
         <Style Selector="Button.pad:pressed">
-            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource FiliPrimaryBrush}" />
         </Style>
         <Style Selector="Button.padRound">
             <Setter Property="CornerRadius" Value="28" />
             <Setter Property="MinWidth" Value="56" />
             <Setter Property="MinHeight" Value="56" />
-            <Setter Property="FontWeight" Value="Bold" />
         </Style>
     </UserControl.Styles>
 
@@ -40,18 +36,12 @@
         <!-- ===== Header ===== -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
             <StackPanel Spacing="4">
-                <TextBlock Classes="title" Text="{Binding GameTitle}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="h5" Text="{Binding GameTitle}" TextTrimming="CharacterEllipsis" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Border Classes="tag accent">
-                        <TextBlock Text="{Binding SystemLabel}" />
-                    </Border>
-                    <Border Classes="tag">
-                        <TextBlock Text="{Binding CoreLabel}" />
-                    </Border>
-                    <Border Classes="tag magenta" IsVisible="{Binding IsPaused}">
-                        <TextBlock Text="Paused" />
-                    </Border>
-                    <TextBlock Classes="faint" FontSize="{DynamicResource FontSizeCaption}"
+                    <ContentControl Classes="chip text small primary" Content="{Binding SystemLabel}" />
+                    <ContentControl Classes="chip text small" Content="{Binding CoreLabel}" />
+                    <ContentControl Classes="chip text small secondary" IsVisible="{Binding IsPaused}" Content="Paused" />
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}"
                                Text="{Binding FpsText}" VerticalAlignment="Center" />
                 </StackPanel>
             </StackPanel>
@@ -76,13 +66,13 @@
         </Grid>
 
         <!-- ===== Screen (arcade bezel) ===== -->
-        <Border Grid.Row="1" Background="{DynamicResource AppBgDeepBrush}"
-                BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1"
+        <Border Grid.Row="1" Background="{DynamicResource FiliBackgroundGrayBrush}"
+                BorderBrush="{DynamicResource FiliLinesInputsBrush}" BorderThickness="1"
                 CornerRadius="18" Padding="18" ClipToBounds="True">
             <Panel>
                 <Image Name="ScreenImage" Source="{Binding Screen}" Stretch="Uniform"
                        RenderOptions.BitmapInterpolationMode="None" />
-                <TextBlock Classes="faint" FontSize="11"
+                <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}"
                            HorizontalAlignment="Right" VerticalAlignment="Bottom"
                            Text="Keys: arrows · Z = B · X = A · Enter = Start · Space = Select" />
             </Panel>
@@ -91,56 +81,43 @@
         <!-- ===== On-screen controls ===== -->
         <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="0,14,0,0"
               IsVisible="{Binding ShowTouchControls}">
-            <!-- Every pad's hover and press tint: the theme's state layer in primary, as a
-                 primary button's is, rather than the default grey. Only these buttons see it. -->
-            <Grid.Resources>
-                <SolidColorBrush x:Key="FiliActionDefaultHoverBrush" Color="{DynamicResource FiliPrimaryHoverColor}" />
-            </Grid.Resources>
             <!-- D-pad -->
             <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto">
-                <Button Name="BtnUp" Classes="pad" Grid.Row="0" Grid.Column="1"
+                <Button Name="BtnUp" Classes="pad filled" Grid.Row="0" Grid.Column="1"
                         AutomationProperties.Name="D-pad up">
-                    <PathIcon Classes="sm" Data="{StaticResource IconChevronDown}"
+                    <PathIcon Data="{StaticResource IconChevronDown}"
                               RenderTransform="rotate(180deg)" />
                 </Button>
-                <Button Name="BtnLeft" Classes="pad" Grid.Row="1" Grid.Column="0"
+                <Button Name="BtnLeft" Classes="pad filled" Grid.Row="1" Grid.Column="0"
                         AutomationProperties.Name="D-pad left">
-                    <PathIcon Classes="sm" Data="{StaticResource IconChevronRight}"
+                    <PathIcon Data="{StaticResource IconChevronRight}"
                               RenderTransform="rotate(180deg)" />
                 </Button>
-                <Button Name="BtnRight" Classes="pad" Grid.Row="1" Grid.Column="2"
+                <Button Name="BtnRight" Classes="pad filled" Grid.Row="1" Grid.Column="2"
                         AutomationProperties.Name="D-pad right">
-                    <PathIcon Classes="sm" Data="{StaticResource IconChevronRight}" />
+                    <PathIcon Data="{StaticResource IconChevronRight}" />
                 </Button>
-                <Button Name="BtnDown" Classes="pad" Grid.Row="2" Grid.Column="1"
+                <Button Name="BtnDown" Classes="pad filled" Grid.Row="2" Grid.Column="1"
                         AutomationProperties.Name="D-pad down">
-                    <PathIcon Classes="sm" Data="{StaticResource IconChevronDown}" />
+                    <PathIcon Data="{StaticResource IconChevronDown}" />
                 </Button>
             </Grid>
 
             <!-- Start / Select -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
                         HorizontalAlignment="Center" VerticalAlignment="Bottom">
-                <Button Name="BtnSelect" Classes="pad" MinWidth="76" MinHeight="34"
-                        AutomationProperties.Name="Select">
-                    <TextBlock Text="SELECT" FontSize="10" FontWeight="Bold" />
-                </Button>
-                <Button Name="BtnStart" Classes="pad" MinWidth="76" MinHeight="34"
-                        AutomationProperties.Name="Start">
-                    <TextBlock Text="START" FontSize="10" FontWeight="Bold" />
-                </Button>
+                <Button Name="BtnSelect" Classes="pad filled small" MinWidth="76" MinHeight="0"
+                        AutomationProperties.Name="Select" Content="Select" />
+                <Button Name="BtnStart" Classes="pad filled small" MinWidth="76" MinHeight="0"
+                        AutomationProperties.Name="Start" Content="Start" />
             </StackPanel>
 
             <!-- A / B -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                <Button Name="BtnB" Classes="pad padRound" Margin="0,24,0,0"
-                        AutomationProperties.Name="B button">
-                    <TextBlock Text="B" />
-                </Button>
-                <Button Name="BtnA" Classes="pad padRound" Margin="0,0,0,24"
-                        AutomationProperties.Name="A button">
-                    <TextBlock Text="A" />
-                </Button>
+                <Button Name="BtnB" Classes="pad padRound filled" Margin="0,24,0,0"
+                        AutomationProperties.Name="B button" Content="B" />
+                <Button Name="BtnA" Classes="pad padRound filled" Margin="0,0,0,24"
+                        AutomationProperties.Name="A button" Content="A" />
             </StackPanel>
         </Grid>
     </Grid>

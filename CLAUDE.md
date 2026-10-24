@@ -35,8 +35,8 @@ configuration named exactly `Debug`) and defines `DATATEST`. **Anything keyed of
 must accept `Debug_DataTest` too.**
 
 Everything targets **net10.0** (the heads as `net10.0-browser`/`-android`/`-ios`). The shared
-project and Desktop head were on net8.0 until the Fili.Theme.MudAvalonia adoption, which is
-net10.0 and cannot be referenced from net8.0.
+project and Desktop head were on net8.0 until adopting the `Fili.MudAvalonia.Theme` package,
+which is net10.0 and cannot be referenced from net8.0.
 
 ## Architecture
 
@@ -96,14 +96,17 @@ All frontend features live in **Fili.PlaySphere**:
   `gog:<productId>` tokens resolved through **GogNet** (v2 `boxArtImage`, v1 tile logo fallback),
   and image files in an install folder (`LocalArtwork`). Downloads are anonymous and gated on
   `AppConfig.DownloadCoverArt`; never bundle imagery in the repo.
-- **Theming:** palettes swapped by `ThemeManager` (always `DynamicResource`; both palettes carry
-  the same keys), control structure from Fili.Theme.MudAvalonia (the drawer is its MudDrawer and
-  MudNavMenu, icon buttons its `Button.icon`), and **never name an app style class something the
-  theme already claims**. **App styles never reach into the theme's template parts** (no
-  `/template/ … #PART_…` outside a ControlTheme the app defines): the parts are not published
-  and a release may redraw them. One control's states change through the theme's tokens
-  (`FiliActionDefaultHoverBrush`, …) in that control's `Resources`; a resting or selected look
-  is its public Background/Foreground. See `.claude/rules/theming.md`.
+- **Theming:** the UI is MudBlazor, drawn by the `Fili.MudAvalonia.Theme` package: its classes
+  for every look it has (type ramp `h1`–`h6`/`subtitle1-2`/`body1-2`/`caption`/`overline`,
+  buttons, `icon` buttons, chips, cards, papers, avatars, badges, alerts, skeletons, progress,
+  fields), its 4px radius, its control sizes and its font weights. **The app keeps no copy of a
+  theme look** - no app type scale, button variant, icon size, radius token or blanket style
+  on a theme-templated type - and owns only what MudBlazor has no component for (the dialog
+  paper, the star rating, the clickable card, the on-screen pad, cover art) plus the colour:
+  palettes swapped by `ThemeManager` override the theme's `Fili*` tokens (always
+  `DynamicResource`; both palettes carry the same keys). **App styles never reach into the
+  theme's template parts** (no `/template/ … #PART_…` outside a ControlTheme the app defines).
+  See `.claude/rules/theming.md`.
 
 ## Conventions
 
@@ -119,11 +122,12 @@ All frontend features live in **Fili.PlaySphere**:
 - All persisted state hangs off one folder name: `AppConfig.AppDataFolderName`, mirrored by
   `TokenStore.AppDataFolderName`. Under `DATATEST` both become `FiliPlaySphere.DataTest`, so
   Debug_DataTest cannot touch a normal install — **keep any new app-data path going through them.**
-- Keep interactive elements ≥40px, give icon-only buttons `AutomationProperties.Name`, and never
-  communicate state by colour alone (pair badges/text/shape).
+- Controls take the theme's (MudBlazor's) sizes - there is no app touch-target floor. Give
+  icon-only buttons `AutomationProperties.Name` (and a tooltip), and never communicate state by
+  colour alone (pair chips/text/shape).
 
 ## Where the rest lives
 
 - `.claude/rules/stores.md` — store backends, OAuth, offline folders, the two account invariants.
-- `.claude/rules/theming.md` — palettes, the MudAvalonia theme, the class-collision list, style files.
+- `.claude/rules/theming.md` — palettes, using the theme's classes, what stays the app's own, style files.
 - `.claude/rules/views.md` — responsive shell, sidebar, dialogs.

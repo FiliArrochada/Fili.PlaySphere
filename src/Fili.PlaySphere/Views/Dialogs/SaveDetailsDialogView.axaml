@@ -7,70 +7,59 @@
     <Border Classes="dialog" Width="500" MaxWidth="500">
         <StackPanel Spacing="14">
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="subtitle" Text="Save details" />
+                <TextBlock Classes="h6" Text="Save details" />
                 <Button Grid.Column="1" Classes="icon" Command="{Binding CloseDialogCommand}"
                         AutomationProperties.Name="Close dialog">
-                    <PathIcon Classes="sm" Data="{StaticResource IconClose}" />
+                    <PathIcon Data="{StaticResource IconClose}" />
                 </Button>
             </Grid>
 
             <Border Classes="card outlined" Padding="14">
                 <StackPanel Spacing="8">
-                    <TextBlock Text="{Binding Save.Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="subtitle2" Text="{Binding Save.Label}" TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Border Classes="tag accent">
-                            <TextBlock Text="{Binding Save.KindText}" />
-                        </Border>
-                        <Border Classes="tag">
-                            <TextBlock Text="{Binding Save.SyncText}" />
-                        </Border>
-                        <Border Classes="tag danger" IsVisible="{Binding Save.HasConflict}">
-                            <TextBlock Text="Conflict" />
-                        </Border>
+                        <ContentControl Classes="chip text small primary" Content="{Binding Save.KindText}" />
+                        <ContentControl Classes="chip text small" Content="{Binding Save.SyncText}" />
+                        <ContentControl Classes="chip text small error" IsVisible="{Binding Save.HasConflict}" Content="Conflict" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <StackPanel Spacing="6">
                 <Grid ColumnDefinitions="150,*" Margin="0,2">
-                    <TextBlock Classes="muted" Text="Game" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Game" />
                     <TextBlock Grid.Column="1" Text="{Binding GameTitle}" />
                 </Grid>
                 <Grid ColumnDefinitions="150,*" Margin="0,2">
-                    <TextBlock Classes="muted" Text="Last modified" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Last modified" />
                     <TextBlock Grid.Column="1" Text="{Binding Save.ModifiedText}" />
                 </Grid>
                 <Grid ColumnDefinitions="150,*" Margin="0,2">
-                    <TextBlock Classes="muted" Text="Size" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Size" />
                     <TextBlock Grid.Column="1" Text="{Binding Save.SizeText}" />
                 </Grid>
                 <Grid ColumnDefinitions="150,*" Margin="0,2">
-                    <TextBlock Classes="muted" Text="Emulator core" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Emulator core" />
                     <TextBlock Grid.Column="1" Text="{Binding EmulatorCore}" />
                 </Grid>
             </StackPanel>
 
-            <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="10" Padding="12"
-                    IsVisible="{Binding Save.HasConflict}">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                    <PathIcon Classes="sm" Data="{StaticResource IconWarning}"
-                              Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Top" />
-                    <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="330"
+            <!-- MudAlert, Severity.Error. -->
+            <Border Classes="alert error" IsVisible="{Binding Save.HasConflict}">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <PathIcon Data="{StaticResource IconWarning}" VerticalAlignment="Top" />
+                    <TextBlock TextWrapping="Wrap" MaxWidth="330"
                                Text="This save differs between this device and the cloud. Restoring keeps the local copy." />
                 </StackPanel>
             </Border>
 
             <WrapPanel HorizontalAlignment="Right">
-                <Button Classes="ghost" Margin="0,0,8,8" Command="{Binding OpenGameCommand}"
+                <Button Classes="outlined" Margin="0,0,8,8" Command="{Binding OpenGameCommand}"
                         Content="Open game" />
-                <Button Classes="ghost" Margin="0,0,8,8" Command="{Binding ExportCommand}"
+                <Button Classes="outlined" Margin="0,0,8,8" Command="{Binding ExportCommand}"
                         Content="Export…" />
-                <Button Classes="danger" Margin="0,0,8,8" Command="{Binding DeleteCommand}"
-                        Content="Delete">
-                    <Button.Resources>
-                        <SolidColorBrush x:Key="FiliActionDefaultHoverBrush" Color="{DynamicResource FiliErrorHoverColor}" />
-                    </Button.Resources>
-                </Button>
+                <Button Classes="filled error" Margin="0,0,8,8" Command="{Binding DeleteCommand}"
+                        Content="Delete" />
                 <Button Classes="filled primary" Margin="0,0,0,8" Command="{Binding RestoreCommand}"
                         IsDefault="True" Content="Restore" />
             </WrapPanel>

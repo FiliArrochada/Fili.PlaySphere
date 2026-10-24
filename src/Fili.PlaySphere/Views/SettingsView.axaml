@@ -11,16 +11,15 @@
     <UserControl.Styles>
         <Style Selector="Grid.settingRow">
             <Setter Property="Margin" Value="0,4" />
-            <Setter Property="MinHeight" Value="44" />
         </Style>
     </UserControl.Styles>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="16" MaxWidth="860">
-            <TextBlock Classes="title" Text="Settings" />
+            <TextBlock Classes="h5" Text="Settings" />
 
             <!-- ===== Appearance ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
                     <ctrl:SectionHeader Title="Appearance" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
@@ -46,7 +45,7 @@
             </Border>
 
             <!-- ===== Language ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
                     <ctrl:SectionHeader Title="Language" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
@@ -60,7 +59,7 @@
             </Border>
 
             <!-- ===== Library folders ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
                     <ctrl:SectionHeader Title="Library folders"
                                         ActionText="Add folder"
@@ -75,9 +74,8 @@
                             <DataTemplate x:DataType="x:String">
                                 <Border Classes="card outlined" Padding="12,10">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <PathIcon Classes="sm" Data="{StaticResource IconFolder}"
-                                                  Foreground="{DynamicResource AccentBrush}" />
-                                        <TextBlock Text="{Binding}" Classes="muted" />
+                                        <PathIcon Classes="small primary" Data="{StaticResource IconFolder}" />
+                                        <TextBlock Text="{Binding}" Foreground="{DynamicResource FiliTextSecondaryBrush}" />
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -87,7 +85,7 @@
             </Border>
 
             <!-- ===== Emulator cores ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
                     <ctrl:SectionHeader Title="Emulator cores"
                                         ActionText="Check for updates"
@@ -102,8 +100,7 @@
                             <DataTemplate x:DataType="vm:CoreInfo">
                                 <Border Classes="card outlined" Padding="12,10">
                                     <Grid ColumnDefinitions="Auto,*,Auto">
-                                        <PathIcon Classes="sm" Data="{StaticResource IconChip}"
-                                                  Foreground="{DynamicResource Accent3Brush}"
+                                        <PathIcon Classes="small tertiary" Data="{StaticResource IconChip}"
                                                   VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center"
                                                    Text="{Binding ConsoleName}" />
@@ -118,7 +115,7 @@
             </Border>
 
             <!-- ===== Controllers ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
                     <ctrl:SectionHeader Title="Controllers"
                                         Subtitle="Directional navigation works with pads and keyboards" />
@@ -132,16 +129,13 @@
                             <DataTemplate x:DataType="x:String">
                                 <Border Classes="card outlined" Padding="12,10">
                                     <Grid ColumnDefinitions="Auto,*,Auto">
-                                        <PathIcon Classes="sm" Data="{StaticResource IconGamepad}"
-                                                  Foreground="{DynamicResource AccentBrush}"
+                                        <PathIcon Classes="small primary" Data="{StaticResource IconGamepad}"
                                                   VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center"
                                                    Text="{Binding}" />
-                                        <Button Grid.Column="2" Classes="ghost" MinHeight="32" Padding="10,5"
+                                        <Button Grid.Column="2" Classes="outlined"
                                                 Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).ConfigureControllerCommand}"
-                                                CommandParameter="{Binding}">
-                                            <TextBlock Text="Configure" FontSize="{DynamicResource FontSizeCaption}" />
-                                        </Button>
+                                                CommandParameter="{Binding}" Content="Configure" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -151,7 +145,7 @@
             </Border>
 
             <!-- ===== Downloads ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
                     <ctrl:SectionHeader Title="Downloads" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
@@ -167,7 +161,7 @@
             </Border>
 
             <!-- ===== Stores ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
                     <ctrl:SectionHeader Title="Stores"
                                         ActionText="Manage accounts"
@@ -202,7 +196,7 @@
             </Border>
 
             <!-- ===== Saves & sync ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
                     <ctrl:SectionHeader Title="Saves and sync"
                                         ActionText="Sync now"
@@ -220,7 +214,7 @@
             </Border>
 
             <!-- ===== Accessibility ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
                     <ctrl:SectionHeader Title="Accessibility" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
@@ -255,7 +249,7 @@
             </Border>
 
             <!-- ===== Developer ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
                     <ctrl:SectionHeader Title="Developer"
                                         Subtitle="Preview screen states on the Library screen" />
@@ -284,10 +278,10 @@
             </Border>
 
             <!-- ===== About ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="8">
                     <ctrl:SectionHeader Title="About" />
-                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding AboutText}" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" Text="{Binding AboutText}" />
                 </StackPanel>
             </Border>
         </StackPanel>

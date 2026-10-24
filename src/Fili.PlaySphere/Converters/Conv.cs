@@ -30,6 +30,16 @@ public static class Conv
     public static readonly IValueConverter HasItems = new FuncValueConverter<int, bool>(count => count > 0);
     public static readonly IValueConverter IsZero = new FuncValueConverter<int, bool>(count => count == 0);
 
+    /// <summary>
+    /// A count → a MudBadge's content: the count, or null (which hides the badge) at zero. The
+    /// theme's badge shows any non-null Header and reads an int over 99 as "99+".
+    /// </summary>
+    public static readonly IValueConverter BadgeCount = new FuncValueConverter<int, object?>(count => count > 0 ? count : null);
+
+    /// <summary>A badge's text → its content, null (hidden) when there is none.</summary>
+    public static readonly IValueConverter BadgeText =
+        new FuncValueConverter<string?, object?>(text => string.IsNullOrEmpty(text) ? null : text);
+
     public static readonly IValueConverter IsFailedState =
         new FuncValueConverter<Models.InstallState, bool>(s => s == Models.InstallState.Failed);
 

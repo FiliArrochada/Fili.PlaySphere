@@ -14,19 +14,18 @@
 
         <!-- ===== Search input ===== -->
         <StackPanel Grid.Row="0" Spacing="10">
-            <TextBlock Classes="title" Text="Search" />
+            <TextBlock Classes="h5" Text="Search" />
             <TextBox Name="SearchBox" PlaceholderText="Search games, consoles, collections, achievements…"
-                     Text="{Binding Query}" FontSize="16" MinHeight="46"
+                     Text="{Binding Query}"
                      AutomationProperties.Name="Global search">
                 <TextBox.InnerLeftContent>
-                    <PathIcon Data="{StaticResource IconSearch}" Margin="12,0,6,0"
-                              Foreground="{DynamicResource AccentBrush}" />
+                    <PathIcon Classes="start-icon" Data="{StaticResource IconSearch}" />
                 </TextBox.InnerLeftContent>
                 <TextBox.InnerRightContent>
-                    <Button Classes="icon" Command="{Binding ClearQueryCommand}"
+                    <Button Classes="icon small" Command="{Binding ClearQueryCommand}"
                             IsVisible="{Binding Query, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                             AutomationProperties.Name="Clear search">
-                        <PathIcon Classes="sm" Data="{StaticResource IconClose}" />
+                        <PathIcon Data="{StaticResource IconClose}" />
                     </Button>
                 </TextBox.InnerRightContent>
                 <TextBox.KeyBindings>
@@ -64,10 +63,7 @@
                     <StackPanel Spacing="8" IsVisible="{Binding HasRecentSearches}">
                         <ctrl:SectionHeader Title="Recent searches" />
                         <ItemsControl ItemsSource="{Binding RecentSearches}">
-                            <!-- A search term is a value the user typed: it keeps its case. -->
-                            <ItemsControl.Resources>
-                                <x:String x:Key="FiliButtonTextTransform">none</x:String>
-                            </ItemsControl.Resources>
+                            <!-- A search term is a clickable MudChip: a value, so it keeps its case. -->
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -75,12 +71,11 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
-                                    <Button Classes="ghost" Margin="0,0,8,8" MinHeight="36" Padding="14,7"
+                                    <Button Classes="chip outlined" Margin="0,0,8,8"
                                             Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).UseSearchTermCommand}"
                                             CommandParameter="{Binding}">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <PathIcon Classes="sm" Data="{StaticResource IconClock}"
-                                                      Foreground="{DynamicResource TextFaintBrush}" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <PathIcon Classes="start-icon" Data="{StaticResource IconClock}" />
                                             <TextBlock Text="{Binding}" />
                                         </StackPanel>
                                     </Button>
@@ -92,10 +87,7 @@
                     <StackPanel Spacing="8">
                         <ctrl:SectionHeader Title="Try searching for" />
                         <ItemsControl ItemsSource="{Binding SuggestedSearches}">
-                            <!-- A search term is a value, not an action: it keeps its case. -->
-                            <ItemsControl.Resources>
-                                <x:String x:Key="FiliButtonTextTransform">none</x:String>
-                            </ItemsControl.Resources>
+                            <!-- A search term is a clickable MudChip: a value, so it keeps its case. -->
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -103,12 +95,11 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
-                                    <Button Classes="ghost" Margin="0,0,8,8" MinHeight="36" Padding="14,7"
+                                    <Button Classes="chip outlined" Margin="0,0,8,8"
                                             Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).UseSearchTermCommand}"
                                             CommandParameter="{Binding}">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <PathIcon Classes="sm" Data="{StaticResource IconSparkle}"
-                                                      Foreground="{DynamicResource Accent2Brush}" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <PathIcon Classes="start-icon" Data="{StaticResource IconSparkle}" />
                                             <TextBlock Text="{Binding}" />
                                         </StackPanel>
                                     </Button>
@@ -156,19 +147,17 @@
                                                                Initials="{Binding Initials}" />
                                             <StackPanel Grid.Column="1" Margin="12,0" Spacing="3"
                                                         VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                                <TextBlock Classes="subtitle2" Text="{Binding Title}"
                                                            TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
                                                     <Run Text="{Binding StoreName}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
                                                 </TextBlock>
                                             </StackPanel>
-                                            <Border Grid.Column="2" Classes="tag success" VerticalAlignment="Center"
-                                                    IsVisible="{Binding IsInstalled}">
-                                                <TextBlock Text="Installed" />
-                                            </Border>
-                                            <PathIcon Grid.Column="3" Classes="sm"
+                                            <ContentControl Grid.Column="2" Classes="chip text small success" VerticalAlignment="Center"
+                                                    IsVisible="{Binding IsInstalled}" Content="Installed" />
+                                            <PathIcon Grid.Column="3" Classes="small"
                                                       Data="{StaticResource IconChevronRight}"
-                                                      Foreground="{DynamicResource TextFaintBrush}"
+                                                      Foreground="{DynamicResource FiliTextDisabledBrush}"
                                                       Margin="10,0,4,0" VerticalAlignment="Center" />
                                         </Grid>
                                     </Button>
@@ -200,15 +189,14 @@
                                             CommandParameter="{Binding Collection}"
                                             AutomationProperties.Name="{Binding Collection.Name}">
                                         <Grid ColumnDefinitions="Auto,*,Auto">
-                                            <PathIcon Data="{StaticResource IconStack}"
-                                                      Foreground="{DynamicResource Accent3Brush}" />
+                                            <PathIcon Classes="tertiary" Data="{StaticResource IconStack}" />
                                             <StackPanel Grid.Column="1" Margin="12,0" Spacing="2">
-                                                <TextBlock Text="{Binding Collection.Name}" FontWeight="SemiBold" />
+                                                <TextBlock Classes="subtitle2" Text="{Binding Collection.Name}" />
                                                 <TextBlock Classes="caption" Text="{Binding CountText}" />
                                             </StackPanel>
-                                            <PathIcon Grid.Column="2" Classes="sm"
+                                            <PathIcon Grid.Column="2" Classes="small"
                                                       Data="{StaticResource IconChevronRight}"
-                                                      Foreground="{DynamicResource TextFaintBrush}" />
+                                                      Foreground="{DynamicResource FiliTextDisabledBrush}" />
                                         </Grid>
                                     </Button>
                                 </DataTemplate>

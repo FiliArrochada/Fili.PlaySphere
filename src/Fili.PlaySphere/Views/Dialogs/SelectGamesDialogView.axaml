@@ -6,13 +6,12 @@
              x:DataType="vm:SelectGamesDialogViewModel">
     <Border Classes="dialog" Width="480" MaxWidth="480">
         <Grid RowDefinitions="Auto,Auto,*,Auto" MaxHeight="560">
-            <TextBlock Grid.Row="0" Classes="subtitle" Text="Add games" Margin="0,0,0,12" />
+            <TextBlock Grid.Row="0" Classes="h6" Text="Add games" Margin="0,0,0,12" />
 
             <TextBox Grid.Row="1" Text="{Binding Filter}" PlaceholderText="Filter games…"
                      Margin="0,0,0,10" AutomationProperties.Name="Filter games">
                 <TextBox.InnerLeftContent>
-                    <PathIcon Classes="sm" Data="{StaticResource IconSearch}" Margin="10,0,4,0"
-                              Foreground="{DynamicResource TextFaintBrush}" />
+                    <PathIcon Classes="start-icon" Data="{StaticResource IconSearch}" />
                 </TextBox.InnerLeftContent>
             </TextBox>
 
@@ -26,7 +25,6 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:SelectableGame">
                             <CheckBox Classes="primary" IsChecked="{Binding IsSelected}" HorizontalAlignment="Stretch"
-                                      MinHeight="44"
                                       AutomationProperties.Name="{Binding Game.Title}">
                                 <Grid ColumnDefinitions="Auto,*">
                                     <ctrl:CoverArtView Width="52" Height="34" InitialsFontSize="11"
@@ -46,7 +44,7 @@
             <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,14,0,0">
                 <TextBlock Classes="caption" Text="{Binding SelectionSummary}" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
-                    <Button Classes="ghost" Command="{Binding CancelCommand}" IsCancel="True"
+                    <Button Command="{Binding CancelCommand}" IsCancel="True"
                             Content="Cancel" />
                     <Button Classes="filled primary" Command="{Binding AddCommand}" IsDefault="True"
                             Content="Add selected" />

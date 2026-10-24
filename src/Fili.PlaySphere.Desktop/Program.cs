@@ -11,7 +11,7 @@ sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // dotnet run --project ... -c Debug_DataTest -- --capture <dir>
+        // dotnet run --project ... -c Debug_DataTest -- --capture <dir> [--high-contrast] [--width <px>]
         //
         // Renders every section to PNG without a display, for reviewing the UI - and in
         // particular for diffing it across a bump of the shared theme, which restyles controls
@@ -19,7 +19,11 @@ sealed class Program
         var capture = Array.IndexOf(args, "--capture");
         if (capture >= 0)
         {
-            Capture.Run(capture + 1 < args.Length ? args[capture + 1] : "screenshots");
+            var width = Array.IndexOf(args, "--width");
+            Capture.Run(
+                capture + 1 < args.Length ? args[capture + 1] : "screenshots",
+                highContrast: Array.IndexOf(args, "--high-contrast") >= 0,
+                width: width >= 0 && width + 1 < args.Length && double.TryParse(args[width + 1], out var w) ? w : 1440);
             return;
         }
 

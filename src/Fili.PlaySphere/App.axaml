@@ -14,7 +14,6 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Fili.PlaySphere/Styles/Palette.Dark.axaml" />
-                <ResourceInclude Source="avares://Fili.PlaySphere/Styles/Tokens.axaml" />
                 <ResourceInclude Source="avares://Fili.PlaySphere/Styles/Icons.axaml" />
                 <ResourceInclude Source="avares://Fili.PlaySphere/Styles/CardTemplates.axaml" />
             </ResourceDictionary.MergedDictionaries>
@@ -22,8 +21,9 @@
     </Application.Resources>
 
     <Application.Styles>
-        <!-- Structure from the workspace theme; colour from Styles/Palette.*.axaml, which
-             override its tokens in Application.Resources above. Order matters: base first. -->
+        <!-- The look is Fili.MudAvalonia.Theme's (MudBlazor's); colour from Styles/Palette.*.axaml,
+             which override its tokens in Application.Resources above. Order matters: base first,
+             then the theme, then the app's own looks (Controls.axaml) and motion. -->
         <StyleInclude Source="avares://Fili.Theme.MudAvalonia/Themes/Base/FiliBaseTheme.axaml" />
         <StyleInclude Source="avares://Fili.Theme.MudAvalonia/FiliTheme.axaml" />
         <StyleInclude Source="avares://Fili.PlaySphere/Styles/Controls.axaml" />

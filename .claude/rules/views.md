@@ -26,7 +26,8 @@ paths:
   `ManageMenu` (Downloads, Settings, Play a ROM…) and `LinkMenu` (community links, Quit). The
   NavItems are the same instances as the bottom nav's, so selection and badges stay in sync.
 - A row's header is a horizontal `StackPanel` of a `start-icon` and a `TextBlock`: the shape the
-  theme's mini drawer hides the label in. A store's initials take the icon's place (`storeMark`).
+  theme's mini drawer hides the label in. A store's initials take the icon's place (a small
+  rounded MudAvatar on the store's art). The group headings are `overline` text.
   Anything else that must leave in the mini drawer carries `sidebarWide` (on a wrapper if the
   element binds its own `IsVisible`).
 - Rows run on a tap, Enter or Space (`MainView.axaml.cs`), never on selection: a TreeView selects
@@ -43,5 +44,6 @@ paths:
 ## Dialogs
 
 Overlay-based (works on mobile/browser, no native windows). `DialogService.ShowAsync` pushes a
-`DialogViewModel<TResult>`; the shell renders `TopDialog` over a scrim. Escape/scrim-tap dismissal
+`DialogViewModel<TResult>`; the shell renders `TopDialog` over a scrim (the theme's
+`overlay dark-background`; the dialog's paper is the app's `Border.dialog`). Escape/scrim-tap dismissal
 is handled in `MainView` code-behind.

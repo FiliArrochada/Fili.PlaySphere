@@ -10,9 +10,9 @@
                 <Panel>
                     <StackPanel Orientation="Horizontal" Spacing="4"
                                 HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,16,0">
-                        <Rectangle Width="6" Height="6" Fill="{DynamicResource AccentBrush}" />
-                        <Rectangle Width="6" Height="6" Fill="{DynamicResource Accent2Brush}" />
-                        <Rectangle Width="6" Height="6" Fill="{DynamicResource Accent3Brush}" />
+                        <Rectangle Width="6" Height="6" Fill="{DynamicResource FiliPrimaryBrush}" />
+                        <Rectangle Width="6" Height="6" Fill="{DynamicResource FiliSecondaryBrush}" />
+                        <Rectangle Width="6" Height="6" Fill="{DynamicResource FiliTertiaryBrush}" />
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
                         <Panel Width="46" Height="46" HorizontalAlignment="Center">
@@ -20,43 +20,40 @@
                             <Ellipse Width="14" Height="14" Fill="#E8FFFFFF"
                                      HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0" />
                         </Panel>
+                        <!-- The wordmark is brand art, not text in the type ramp. -->
                         <TextBlock FontSize="20" HorizontalAlignment="Center">
-                            <Run Text="FILIPLAY" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /><Run Text="SPHERE" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                            <Run Text="FILIPLAY" FontWeight="Bold" Foreground="{DynamicResource FiliTextPrimaryBrush}" /><Run Text="SPHERE" FontWeight="Bold" Foreground="{DynamicResource FiliPrimaryBrush}" />
                         </TextBlock>
                     </StackPanel>
                 </Panel>
             </Border>
 
             <StackPanel Margin="24,20" Spacing="14">
-                <TextBlock Classes="subtitle" Text="Welcome to your gaming universe" TextWrapping="Wrap" />
+                <TextBlock Classes="h6" Text="Welcome to your gaming universe" TextWrapping="Wrap" />
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <PathIcon Classes="sm" Data="{StaticResource IconLibrary}"
-                                  Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" />
-                        <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="370"
+                        <PathIcon Classes="small primary" Data="{StaticResource IconLibrary}" VerticalAlignment="Top" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="370"
                                    Text="One library across every console — arcade boards to disc drives." />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <PathIcon Classes="sm" Data="{StaticResource IconCloud}"
-                                  Foreground="{DynamicResource Accent2Brush}" VerticalAlignment="Top" />
-                        <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="370"
+                        <PathIcon Classes="small secondary" Data="{StaticResource IconCloud}" VerticalAlignment="Top" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="370"
                                    Text="Saves, achievements and collections stay organised in one place." />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <PathIcon Classes="sm" Data="{StaticResource IconGamepad}"
-                                  Foreground="{DynamicResource Accent3Brush}" VerticalAlignment="Top" />
-                        <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="370"
+                        <PathIcon Classes="small tertiary" Data="{StaticResource IconGamepad}" VerticalAlignment="Top" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="370"
                                    Text="Navigate with mouse, touch, keyboard or a controller-style d-pad." />
                     </StackPanel>
                 </StackPanel>
-                <TextBlock Classes="faint" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap"
+                <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" TextWrapping="Wrap"
                            Text="This is an interactive prototype — emulation and downloads are simulated." />
                 <Button Classes="filled primary" HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center" IsDefault="True"
                         Command="{Binding StartCommand}"
-                        AutomationProperties.Name="Start exploring">
-                    <TextBlock Text="Press Start" FontWeight="Bold" />
-                </Button>
+                        AutomationProperties.Name="Start exploring"
+                        Content="Press Start" />
             </StackPanel>
         </StackPanel>
     </Border>

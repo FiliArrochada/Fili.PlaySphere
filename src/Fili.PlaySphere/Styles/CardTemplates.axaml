@@ -19,72 +19,58 @@
                     <ctrl:CoverArtView CoverBrush="{Binding CoverBrush}"
                                        Initials="{Binding Initials}"
                                        CoverCornerRadius="0" />
-                    <!-- Favourite toggle -->
-                    <Button Classes="icon small" HorizontalAlignment="Right" VerticalAlignment="Top"
-                            Margin="0,4,4,0" Background="#6607070F" CornerRadius="16"
-                            MinWidth="32" MinHeight="32" Width="32" Height="32"
-                            Command="{x:Static s:AppCommands.ToggleFavourite}"
-                            CommandParameter="{Binding}"
-                            AutomationProperties.Name="{Binding FavouriteLabel}"
-                            ToolTip.Tip="{Binding FavouriteLabel}">
+                    <!-- Favourite: MudToggleIconButton, the filled heart in secondary while toggled, over a
+                         dark scrim that keeps it legible on any cover art. -->
+                    <ToggleButton Classes="icon secondary small" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                  Margin="0,4,4,0" Background="#6607070F"
+                                  IsChecked="{Binding IsFavourite, Mode=OneWay}"
+                                  Command="{x:Static s:AppCommands.ToggleFavourite}"
+                                  CommandParameter="{Binding}"
+                                  AutomationProperties.Name="{Binding FavouriteLabel}"
+                                  ToolTip.Tip="{Binding FavouriteLabel}">
                         <Panel>
-                            <PathIcon Classes="sm" Data="{StaticResource IconHeart}"
-                                      Foreground="{DynamicResource Accent2Brush}"
-                                      IsVisible="{Binding IsFavourite}" />
-                            <PathIcon Classes="sm" Data="{StaticResource IconHeartOutline}"
-                                      Foreground="#D9FFFFFF"
-                                      IsVisible="{Binding !IsFavourite}" />
+                            <PathIcon Data="{StaticResource IconHeartOutline}" />
+                            <PathIcon Data="{StaticResource IconHeart}" />
                         </Panel>
-                    </Button>
-                    <!-- Install/download status chip -->
-                    <Border Classes="tag success" HorizontalAlignment="Left" VerticalAlignment="Top"
-                            Margin="6,6,0,0" IsVisible="{Binding IsInstalled}">
-                        <TextBlock Text="Installed" />
-                    </Border>
-                    <Border Classes="tag accent" HorizontalAlignment="Left" VerticalAlignment="Top"
-                            Margin="6,6,0,0" IsVisible="{Binding IsBusy}">
-                        <TextBlock Text="{Binding StatusText}" />
-                    </Border>
-                    <Border Classes="tag danger" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    </ToggleButton>
+                    <!-- Install/download status: a static MudChip, filled so it reads on any cover art -->
+                    <ContentControl Classes="chip small success" HorizontalAlignment="Left" VerticalAlignment="Top"
+                            Margin="6,6,0,0" IsVisible="{Binding IsInstalled}" Content="Installed" />
+                    <ContentControl Classes="chip small primary" HorizontalAlignment="Left" VerticalAlignment="Top"
+                            Margin="6,6,0,0" IsVisible="{Binding IsBusy}" Content="{Binding StatusText}" />
+                    <ContentControl Classes="chip small error" HorizontalAlignment="Left" VerticalAlignment="Top"
                             Margin="6,6,0,0"
-                            IsVisible="{Binding InstallState, Converter={x:Static conv:Conv.IsFailedState}}">
-                        <TextBlock Text="Failed" />
-                    </Border>
+                            IsVisible="{Binding InstallState, Converter={x:Static conv:Conv.IsFailedState}}" Content="Failed" />
                     <!-- Download progress -->
-                    <ProgressBar Classes="thin" VerticalAlignment="Bottom"
+                    <ProgressBar Classes="primary rounded" VerticalAlignment="Bottom"
                                  Minimum="0" Maximum="100"
                                  Value="{Binding DownloadProgress}"
                                  IsVisible="{Binding IsBusy}" />
-                    <!-- Quick action: play / download -->
-                    <Button Classes="icon small" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                            Margin="0,0,6,6" Width="34" Height="34" MinWidth="34" MinHeight="34"
-                            CornerRadius="17" Background="{DynamicResource AccentBrush}"
-                            Foreground="{DynamicResource OnAccentBrush}"
+                    <!-- Quick action, MudFab: play, or download in the dark colour -->
+                    <Button Classes="fab primary small" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                            Margin="0,0,6,6"
                             Command="{x:Static s:AppCommands.PlayGame}" CommandParameter="{Binding}"
                             IsVisible="{Binding IsInstalled}"
                             AutomationProperties.Name="Play"
                             ToolTip.Tip="Play">
-                        <PathIcon Classes="sm" Data="{StaticResource IconPlay}"
-                                  Foreground="{DynamicResource OnAccentBrush}" />
+                        <PathIcon Data="{StaticResource IconPlay}" />
                     </Button>
-                    <Button Classes="icon small" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                            Margin="0,0,6,6" Width="34" Height="34" MinWidth="34" MinHeight="34"
-                            CornerRadius="17" Background="#8C07070F"
+                    <Button Classes="fab dark small" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                            Margin="0,0,6,6"
                             Command="{x:Static s:AppCommands.DownloadGame}" CommandParameter="{Binding}"
                             IsVisible="{Binding IsNotInstalled}"
                             AutomationProperties.Name="Download"
                             ToolTip.Tip="Download">
-                        <PathIcon Classes="sm" Data="{StaticResource IconDownload}"
-                                  Foreground="#F2FFFFFF" />
+                        <PathIcon Data="{StaticResource IconDownload}" />
                     </Button>
                 </Panel>
                 <StackPanel Margin="12,10,12,12" Spacing="3">
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                    <TextBlock Classes="subtitle2" Text="{Binding Title}"
                                TextTrimming="CharacterEllipsis" />
                     <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
                         <Run Text="{Binding ConsoleName}" /><Run Text=" · " /><Run Text="{Binding ReleaseYear}" />
                     </TextBlock>
-                    <TextBlock Classes="faint" FontSize="11" Text="{Binding LastPlayedText}"
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{Binding LastPlayedText}"
                                TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </StackPanel>
@@ -102,59 +88,51 @@
                                    CoverBrush="{Binding CoverBrush}" Initials="{Binding Initials}"
                                    InitialsFontSize="16" />
                 <StackPanel Grid.Column="1" Margin="12,0" Spacing="3" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                    <TextBlock Classes="subtitle2" Text="{Binding Title}"
                                TextTrimming="CharacterEllipsis" />
                     <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
                         <Run Text="{Binding ConsoleName}" /><Run Text=" · " /><Run Text="{Binding ReleaseYear}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
                     </TextBlock>
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Border Classes="tag success" IsVisible="{Binding IsInstalled}">
-                            <TextBlock Text="Installed" />
-                        </Border>
-                        <Border Classes="tag accent" IsVisible="{Binding IsBusy}">
-                            <TextBlock Text="{Binding StatusText}" />
-                        </Border>
-                        <Border Classes="tag danger"
-                                IsVisible="{Binding InstallState, Converter={x:Static conv:Conv.IsFailedState}}">
-                            <TextBlock Text="Failed" />
-                        </Border>
-                        <TextBlock Classes="faint" FontSize="11" Text="{Binding PlaytimeText}"
+                        <ContentControl Classes="chip text small success" IsVisible="{Binding IsInstalled}" Content="Installed" />
+                        <ContentControl Classes="chip text small primary" IsVisible="{Binding IsBusy}" Content="{Binding StatusText}" />
+                        <ContentControl Classes="chip text small error"
+                                IsVisible="{Binding InstallState, Converter={x:Static conv:Conv.IsFailedState}}" Content="Failed" />
+                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{Binding PlaytimeText}"
                                    VerticalAlignment="Center" />
                     </StackPanel>
                 </StackPanel>
-                <Button Grid.Column="2" Classes="icon"
-                        Command="{x:Static s:AppCommands.ToggleFavourite}" CommandParameter="{Binding}"
-                        AutomationProperties.Name="{Binding FavouriteLabel}"
-                        ToolTip.Tip="{Binding FavouriteLabel}">
+                <ToggleButton Grid.Column="2" Classes="icon secondary"
+                              IsChecked="{Binding IsFavourite, Mode=OneWay}"
+                              Command="{x:Static s:AppCommands.ToggleFavourite}"
+                              CommandParameter="{Binding}"
+                              AutomationProperties.Name="{Binding FavouriteLabel}"
+                              ToolTip.Tip="{Binding FavouriteLabel}">
                     <Panel>
-                        <PathIcon Classes="sm" Data="{StaticResource IconHeart}"
-                                  Foreground="{DynamicResource Accent2Brush}"
-                                  IsVisible="{Binding IsFavourite}" />
-                        <PathIcon Classes="sm" Data="{StaticResource IconHeartOutline}"
-                                  IsVisible="{Binding !IsFavourite}" />
+                        <PathIcon Data="{StaticResource IconHeartOutline}" />
+                        <PathIcon Data="{StaticResource IconHeart}" />
                     </Panel>
-                </Button>
-                <Button Grid.Column="3" Classes="filled primary" MinHeight="34" Padding="14,6"
+                </ToggleButton>
+                <Button Grid.Column="3" Classes="filled primary"
                         Command="{x:Static s:AppCommands.PlayGame}" CommandParameter="{Binding}"
                         IsVisible="{Binding IsInstalled}"
                         AutomationProperties.Name="Play">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <PathIcon Classes="sm" Data="{StaticResource IconPlay}"
-                                  Foreground="{DynamicResource OnAccentBrush}" />
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconPlay}" />
                         <TextBlock Text="Play" />
                     </StackPanel>
                 </Button>
-                <Button Grid.Column="3" Classes="ghost" MinHeight="34" Padding="14,6"
+                <Button Grid.Column="3" Classes="outlined"
                         Command="{x:Static s:AppCommands.DownloadGame}" CommandParameter="{Binding}"
                         IsVisible="{Binding IsNotInstalled}"
                         AutomationProperties.Name="Download">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <PathIcon Classes="sm" Data="{StaticResource IconDownload}" />
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconDownload}" />
                         <TextBlock Text="Get" />
                     </StackPanel>
                 </Button>
-                <PathIcon Grid.Column="4" Classes="sm" Data="{StaticResource IconChevronRight}"
-                          Foreground="{DynamicResource TextFaintBrush}" Margin="10,0,4,0" />
+                <PathIcon Grid.Column="4" Classes="small" Data="{StaticResource IconChevronRight}"
+                          Foreground="{DynamicResource FiliTextDisabledBrush}" Margin="10,0,4,0" />
             </Grid>
         </Button>
     </DataTemplate>
@@ -178,30 +156,27 @@
                     </Border>
                     <PathIcon Width="44" Height="44" Foreground="#E6FFFFFF"
                               Data="{Binding Console.IconKey, Converter={x:Static conv:Conv.Icon}}" />
-                    <Button Classes="icon small" HorizontalAlignment="Right" VerticalAlignment="Top"
-                            Margin="0,4,4,0" Background="#6607070F" CornerRadius="16"
-                            MinWidth="32" MinHeight="32" Width="32" Height="32"
-                            Command="{x:Static s:AppCommands.ToggleFavouriteConsole}"
-                            CommandParameter="{Binding Console}"
-                            AutomationProperties.Name="Toggle favourite console"
-                            ToolTip.Tip="Favourite">
+                    <!-- Favourite: MudToggleIconButton, the filled heart in secondary while toggled, over a
+                         dark scrim that keeps it legible on any cover art. -->
+                    <ToggleButton Classes="icon secondary small" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                  Margin="0,4,4,0" Background="#6607070F"
+                                  IsChecked="{Binding Console.IsFavourite, Mode=OneWay}"
+                                  Command="{x:Static s:AppCommands.ToggleFavouriteConsole}"
+                                  CommandParameter="{Binding Console}"
+                                  AutomationProperties.Name="Toggle favourite console"
+                                  ToolTip.Tip="Favourite">
                         <Panel>
-                            <PathIcon Classes="sm" Data="{StaticResource IconHeart}"
-                                      Foreground="{DynamicResource Accent2Brush}"
-                                      IsVisible="{Binding Console.IsFavourite}" />
-                            <PathIcon Classes="sm" Data="{StaticResource IconHeartOutline}"
-                                      Foreground="#D9FFFFFF"
-                                      IsVisible="{Binding !Console.IsFavourite}" />
+                            <PathIcon Data="{StaticResource IconHeartOutline}" />
+                            <PathIcon Data="{StaticResource IconHeart}" />
                         </Panel>
-                    </Button>
+                    </ToggleButton>
                 </Panel>
                 <StackPanel Margin="14,10,14,14" Spacing="4">
-                    <TextBlock Text="{Binding Console.Name}" FontWeight="Bold"
-                               FontSize="{DynamicResource FontSizeH3}" />
+                    <TextBlock Classes="subtitle1" Text="{Binding Console.Name}" />
                     <TextBlock Classes="caption">
                         <Run Text="{Binding Console.Category}" /><Run Text=" · " /><Run Text="{Binding Console.Era}" />
                     </TextBlock>
-                    <TextBlock Classes="muted" FontSize="{DynamicResource FontSizeCaption}"
+                    <TextBlock Classes="caption"
                                Text="{Binding CountsText}" />
                 </StackPanel>
             </StackPanel>
@@ -225,67 +200,54 @@
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
-                    <Border Width="46" Height="46" CornerRadius="12" Background="#5907070F"
+                    <!-- MudAvatar, rounded, on a dark scrim so the initials read on any store art. -->
+                    <Border Classes="avatar rounded" Background="#5907070F"
                             HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0">
-                        <TextBlock Text="{Binding Store.Initials}" FontWeight="Black" FontSize="16"
-                                   Foreground="#F0FFFFFF"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Store.Initials}" Foreground="#F0FFFFFF" />
                     </Border>
-                    <!-- Status badges: wrap so several never overflow the card. -->
+                    <!-- Status: static MudChips, filled so they read on the store art, wrapping so several never overflow the card. -->
                     <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Top"
                                Margin="60,8,8,0" ItemSpacing="6" LineSpacing="4">
-                        <Border Classes="tag success" IsVisible="{Binding Store.IsSteadyConnected}">
-                            <TextBlock Text="{Binding Store.StatusText}" />
-                        </Border>
-                        <Border Classes="tag accent" IsVisible="{Binding Store.IsBusy}">
-                            <TextBlock Text="{Binding Store.StatusText}" />
-                        </Border>
-                        <Border Classes="tag success" IsVisible="{Binding Store.HasLocalOnlyLibrary}">
-                            <TextBlock Text="{Binding Store.StatusText}" />
-                        </Border>
-                        <Border Classes="tag" IsVisible="{Binding Store.ShowNotConnectedBadge}">
-                            <TextBlock Text="{Binding Store.StatusText}" />
-                        </Border>
+                        <ContentControl Classes="chip small success" IsVisible="{Binding Store.IsSteadyConnected}" Content="{Binding Store.StatusText}" />
+                        <ContentControl Classes="chip small primary" IsVisible="{Binding Store.IsBusy}" Content="{Binding Store.StatusText}" />
+                        <ContentControl Classes="chip small success" IsVisible="{Binding Store.HasLocalOnlyLibrary}" Content="{Binding Store.StatusText}" />
+                        <ContentControl Classes="chip small" IsVisible="{Binding Store.ShowNotConnectedBadge}" Content="{Binding Store.StatusText}" />
                     </WrapPanel>
                 </Panel>
                 <StackPanel Margin="14,10,14,12" Spacing="5">
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="{Binding Store.Name}" FontWeight="Bold"
-                                   FontSize="{DynamicResource FontSizeH3}" VerticalAlignment="Center"
+                        <TextBlock Classes="subtitle1" Text="{Binding Store.Name}"
+                                   VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
-                        <Border Grid.Column="1" Classes="tag" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Store.Backend}" />
-                        </Border>
+                        <ContentControl Grid.Column="1" Classes="chip text small" VerticalAlignment="Center"
+                                        Content="{Binding Store.Backend}" />
                     </Grid>
                     <TextBlock Classes="caption" Text="{Binding CountsText}"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock Classes="faint" FontSize="11" TextWrapping="Wrap" MaxLines="2"
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" TextWrapping="Wrap" MaxLines="2"
                                TextTrimming="CharacterEllipsis"
                                Text="{Binding Store.BackendStatus}"
                                ToolTip.Tip="{Binding Store.BackendStatus}" />
-                    <TextBlock Classes="faint" FontSize="11" TextTrimming="CharacterEllipsis"
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" TextTrimming="CharacterEllipsis"
                                Text="{Binding Store.AccountName, StringFormat='Account: {0}'}"
                                IsVisible="{Binding Store.IsConnected}" />
-                    <TextBlock Classes="faint" FontSize="11" Text="{Binding Store.LastSyncedText}"
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{Binding Store.LastSyncedText}"
                                IsVisible="{Binding Store.IsConnected}" />
 
                     <!-- Icon-only actions: labels like "Sign in to Epic Games Store"
-                         cannot fit a card, so each action is an icon with a tooltip. -->
+                         cannot fit a card, so each action is a filled MudIconButton with a
+                         tooltip, the card's main action in primary and sign-out's icon in error. -->
                     <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,6,0,0">
                       <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Classes="cardIcon accentFill"
+                        <Button Classes="icon filled flat primary"
                                 IsVisible="{Binding Store.IsDisconnected}"
                                 Command="{x:Static s:AppCommands.ConnectStore}"
                                 CommandParameter="{Binding Store}"
                                 AutomationProperties.Name="{Binding Store.ConnectActionText}"
                                 ToolTip.Tip="{Binding Store.ConnectActionText}">
-                            <Button.Resources>
-                                <SolidColorBrush x:Key="FiliActionDefaultHoverBrush"
-                                                 Color="{DynamicResource FiliPrimaryDarkenColor}" />
-                            </Button.Resources>
                             <PathIcon Data="{Binding Store.ConnectActionIcon, Converter={x:Static conv:Conv.Icon}}" />
                         </Button>
-                        <Button Classes="cardIcon"
+                        <Button Classes="icon filled flat"
                                 IsVisible="{Binding Store.IsConnected}"
                                 IsEnabled="{Binding !Store.IsBusy}"
                                 Command="{x:Static s:AppCommands.SyncStore}"
@@ -295,7 +257,7 @@
                             <PathIcon Data="{StaticResource IconRetry}" />
                         </Button>
                         <!-- Folder import needs no connection at all. -->
-                        <Button Classes="cardIcon"
+                        <Button Classes="icon filled flat"
                                 IsVisible="{Binding Store.SupportsOfflineFolders}"
                                 Command="{x:Static s:AppCommands.AddStoreFolder}"
                                 CommandParameter="{Binding Store}"
@@ -303,19 +265,19 @@
                                 ToolTip.Tip="Add folder — import games from disk, no sign-in needed">
                             <PathIcon Data="{StaticResource IconFolder}" />
                         </Button>
-                        <Button Classes="cardIcon"
+                        <Button Classes="icon filled flat"
                                 IsVisible="{Binding Store.IsConnected}"
                                 Command="{x:Static s:AppCommands.DisconnectStore}"
                                 CommandParameter="{Binding Store}"
                                 AutomationProperties.Name="{Binding Store.DisconnectActionText}"
                                 ToolTip.Tip="{Binding Store.DisconnectActionText}">
-                            <PathIcon Data="{Binding Store.DisconnectActionIcon, Converter={x:Static conv:Conv.Icon}}"
-                                      Foreground="{DynamicResource DangerBrush}" />
+                            <PathIcon Classes="error"
+                                      Data="{Binding Store.DisconnectActionIcon, Converter={x:Static conv:Conv.Icon}}" />
                         </Button>
                       </StackPanel>
                       <!-- Hints that the card itself opens the store's details. -->
-                      <PathIcon Grid.Column="2" Classes="sm" Data="{StaticResource IconChevronRight}"
-                                Foreground="{DynamicResource TextFaintBrush}"
+                      <PathIcon Grid.Column="2" Classes="small" Data="{StaticResource IconChevronRight}"
+                                Foreground="{DynamicResource FiliTextDisabledBrush}"
                                 VerticalAlignment="Center" />
                     </Grid>
                 </StackPanel>
@@ -331,38 +293,33 @@
                 CommandParameter="{Binding Game}"
                 AutomationProperties.Name="{Binding Achievement.DisplayTitle}">
             <Grid ColumnDefinitions="Auto,*,Auto">
-                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="22"
-                        Background="{DynamicResource AccentSoftBrush}"
+                <!-- MudAvatar: a trophy outlined in warning once unlocked, a lock until then. -->
+                <Border Grid.Column="0" Classes="avatar outlined warning"
                         IsVisible="{Binding Achievement.IsUnlocked}">
-                    <PathIcon Data="{StaticResource IconTrophy}"
-                              Foreground="{DynamicResource WarningBrush}" />
+                    <PathIcon Data="{StaticResource IconTrophy}" />
                 </Border>
-                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="22"
-                        Background="{DynamicResource SurfaceHighBrush}"
+                <Border Grid.Column="0" Classes="avatar"
                         IsVisible="{Binding !Achievement.IsUnlocked}">
-                    <PathIcon Data="{StaticResource IconLock}"
-                              Foreground="{DynamicResource TextFaintBrush}" />
+                    <PathIcon Data="{StaticResource IconLock}" />
                 </Border>
                 <StackPanel Grid.Column="1" Margin="12,0" Spacing="3" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Achievement.DisplayTitle}" FontWeight="SemiBold"
+                    <TextBlock Classes="subtitle2" Text="{Binding Achievement.DisplayTitle}"
                                TextWrapping="Wrap" />
-                    <TextBlock Classes="muted" FontSize="{DynamicResource FontSizeCaption}"
+                    <TextBlock Classes="caption"
                                Text="{Binding Achievement.DisplayDescription}" TextWrapping="Wrap" />
-                    <TextBlock Classes="faint" FontSize="11" Text="{Binding GameTitle}"
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{Binding GameTitle}"
                                IsVisible="{Binding GameTitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    <ProgressBar Classes="thin" Minimum="0" Maximum="100" MaxWidth="220"
+                    <ProgressBar Classes="primary rounded" Minimum="0" Maximum="100" MaxWidth="220"
                                  HorizontalAlignment="Left" Margin="0,4,0,0" MinWidth="160"
                                  Value="{Binding Achievement.ProgressPercent}"
                                  IsVisible="{Binding Achievement.HasProgress}" />
-                    <TextBlock Classes="faint" FontSize="11" Text="{Binding Achievement.ProgressText}"
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{Binding Achievement.ProgressText}"
                                IsVisible="{Binding Achievement.HasProgress}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="4" HorizontalAlignment="Right"
                             VerticalAlignment="Center">
-                    <Border Classes="tag magenta" HorizontalAlignment="Right">
-                        <TextBlock Text="{Binding Achievement.RarityText}" />
-                    </Border>
-                    <TextBlock Classes="faint" FontSize="11" HorizontalAlignment="Right"
+                    <ContentControl Classes="chip text small secondary" HorizontalAlignment="Right" Content="{Binding Achievement.RarityText}" />
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" HorizontalAlignment="Right"
                                Text="{Binding Achievement.UnlockedDateText}" />
                 </StackPanel>
             </Grid>

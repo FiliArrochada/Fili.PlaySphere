@@ -19,7 +19,7 @@ public partial class CoverArtView : UserControl
         AvaloniaProperty.Register<CoverArtView, double>(nameof(InitialsFontSize), 26d);
 
     public static readonly StyledProperty<CornerRadius> CoverCornerRadiusProperty =
-        AvaloniaProperty.Register<CoverArtView, CornerRadius>(nameof(CoverCornerRadius), new CornerRadius(10));
+        AvaloniaProperty.Register<CoverArtView, CornerRadius>(nameof(CoverCornerRadius), new CornerRadius(4)); // MudBlazor's default radius, the theme's FiliCornerRadius
 
     public CoverArtView()
     {

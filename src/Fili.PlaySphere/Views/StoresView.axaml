@@ -11,8 +11,8 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="18" MaxWidth="1360">
             <StackPanel Spacing="2">
-                <TextBlock Classes="title" Text="Stores" />
-                <TextBlock Classes="muted"
+                <TextBlock Classes="h5" Text="Stores" />
+                <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}"
                            Text="Link your store accounts and bring every launcher's library into the sphere. Auth and sync are simulated in this prototype." />
             </StackPanel>
 
@@ -31,10 +31,10 @@
                 </ItemsControl.ItemsPanel>
             </ItemsControl>
 
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="8">
                     <ctrl:SectionHeader Title="How store linking works" />
-                    <TextBlock Classes="muted" TextWrapping="Wrap"
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap"
                                Text="Each store is driven by its own backend — steam-client for Steam, legendary for Epic, gogdl for GOG and nile for Amazon. Games already on this machine (local installs and folders you add) are imported automatically and stay playable with no sign-in, no store connection and no internet. Signing in to GOG or Epic is optional: it only adds the rest of your account's library. Stores with no backend fall back to “Connect (demo)”, which just loads fictional sample data." />
                 </StackPanel>
             </Border>

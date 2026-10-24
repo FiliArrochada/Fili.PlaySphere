@@ -15,21 +15,18 @@
         <StackPanel Margin="24,20" Spacing="18" MaxWidth="1100">
 
             <!-- ===== Header ===== -->
-            <Border Classes="panel" Padding="20">
+            <Border Classes="paper outlined" Padding="20">
                 <StackPanel Spacing="10">
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel Spacing="6">
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <PathIcon Data="{StaticResource IconStack}"
-                                          Foreground="{DynamicResource Accent3Brush}" />
-                                <TextBlock Classes="title" Text="{Binding Collection.Name}"
+                                <PathIcon Classes="tertiary" Data="{StaticResource IconStack}" />
+                                <TextBlock Classes="h5" Text="{Binding Collection.Name}"
                                            TextWrapping="Wrap" />
-                                <Border Classes="tag" VerticalAlignment="Center"
-                                        IsVisible="{Binding Collection.IsBuiltIn}">
-                                    <TextBlock Text="Built-in" />
-                                </Border>
+                                <ContentControl Classes="chip text small" VerticalAlignment="Center"
+                                        IsVisible="{Binding Collection.IsBuiltIn}" Content="Built-in" />
                             </StackPanel>
-                            <TextBlock Classes="muted" TextWrapping="Wrap"
+                            <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap"
                                        Text="{Binding Collection.Description}" />
                             <TextBlock Classes="caption">
                                 <Run Text="{Binding CountText}" /><Run Text=" · " /><Run Text="{Binding Collection.LastUpdatedText}" />
@@ -37,18 +34,17 @@
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
                                     VerticalAlignment="Top" IsVisible="{Binding IsEditable}">
-                            <Button Classes="ghost" Command="{Binding EditMetadataCommand}"
+                            <Button Classes="outlined" Command="{Binding EditMetadataCommand}"
                                     AutomationProperties.Name="Edit collection details">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <PathIcon Classes="sm" Data="{StaticResource IconEdit}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Classes="start-icon" Data="{StaticResource IconEdit}" />
                                     <TextBlock Text="Edit" />
                                 </StackPanel>
                             </Button>
                             <Button Classes="filled primary" Command="{Binding AddGamesCommand}"
                                     AutomationProperties.Name="Add games to collection">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <PathIcon Classes="sm" Data="{StaticResource IconPlus}"
-                                              Foreground="{DynamicResource OnAccentBrush}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Classes="start-icon" Data="{StaticResource IconPlus}" />
                                     <TextBlock Text="Add games" />
                                 </StackPanel>
                             </Button>
@@ -80,8 +76,7 @@
                                         CommandParameter="{Binding}"
                                         AutomationProperties.Name="Remove from collection"
                                         ToolTip.Tip="Remove from collection">
-                                    <PathIcon Classes="sm" Data="{StaticResource IconClose}"
-                                              Foreground="{DynamicResource DangerBrush}" />
+                                    <PathIcon Classes="error" Data="{StaticResource IconClose}" />
                                 </Button>
                             </Grid>
                         </Border>

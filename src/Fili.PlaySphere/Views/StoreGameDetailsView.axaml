@@ -15,8 +15,7 @@
         <StackPanel Margin="24,20" Spacing="20" MaxWidth="1100">
 
             <!-- ===== Hero ===== -->
-            <Border CornerRadius="{DynamicResource CardRadius}" ClipToBounds="True"
-                    BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1">
+            <Border Classes="card outlined" Padding="0" ClipToBounds="True">
                 <Panel>
                     <Border Background="{Binding Game.CoverBrush}" MinHeight="210" />
                     <Border>
@@ -35,24 +34,14 @@
                         <StackPanel Grid.Column="1" Margin="20,0,0,0" Spacing="8"
                                     VerticalAlignment="Bottom">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Border Classes="tag accent">
-                                    <TextBlock Text="{Binding Game.StoreName}" />
-                                </Border>
-                                <Border Classes="tag">
-                                    <TextBlock Text="{Binding Game.YearText}" />
-                                </Border>
-                                <Border Classes="tag magenta" IsVisible="{Binding Game.IsReal}">
-                                    <TextBlock Text="Real entitlement" />
-                                </Border>
-                                <Border Classes="tag success" IsVisible="{Binding Game.IsInstalled}">
-                                    <TextBlock Text="Installed" />
-                                </Border>
-                                <Border Classes="tag accent" IsVisible="{Binding Game.IsInstalling}">
-                                    <TextBlock Text="{Binding Game.StatusText}" />
-                                </Border>
+                                <ContentControl Classes="chip text small primary" Content="{Binding Game.StoreName}" />
+                                <ContentControl Classes="chip text small" Content="{Binding Game.YearText}" />
+                                <ContentControl Classes="chip text small secondary" IsVisible="{Binding Game.IsReal}" Content="Real entitlement" />
+                                <ContentControl Classes="chip text small success" IsVisible="{Binding Game.IsInstalled}" Content="Installed" />
+                                <ContentControl Classes="chip text small primary" IsVisible="{Binding Game.IsInstalling}" Content="{Binding Game.StatusText}" />
                             </StackPanel>
-                            <TextBlock Classes="display" Text="{Binding Game.Title}" TextWrapping="Wrap" />
-                            <TextBlock Classes="muted">
+                            <TextBlock Classes="h4" Text="{Binding Game.Title}" TextWrapping="Wrap" />
+                            <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}">
                                 <Run Text="{Binding Game.Developer}" /><Run Text=" · " /><Run Text="{Binding Game.GenresText}" />
                             </TextBlock>
 
@@ -62,9 +51,8 @@
                                         Command="{x:Static s:AppCommands.LaunchStoreGame}"
                                         CommandParameter="{Binding Game}"
                                         AutomationProperties.Name="Launch game">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <PathIcon Classes="sm" Data="{StaticResource IconPlay}"
-                                                  Foreground="{DynamicResource OnAccentBrush}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <PathIcon Classes="start-icon" Data="{StaticResource IconPlay}" />
                                         <TextBlock Text="Launch" />
                                     </StackPanel>
                                 </Button>
@@ -73,39 +61,34 @@
                                         Command="{x:Static s:AppCommands.InstallStoreGame}"
                                         CommandParameter="{Binding Game}"
                                         AutomationProperties.Name="Install game">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <PathIcon Classes="sm" Data="{StaticResource IconDownload}"
-                                                  Foreground="{DynamicResource OnAccentBrush}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <PathIcon Classes="start-icon" Data="{StaticResource IconDownload}" />
                                         <TextBlock Text="Install" />
-                                        <TextBlock Text="{Binding Game.SizeText}" Opacity="0.75" />
+                                        <TextBlock Text="{Binding Game.SizeText}" Margin="6,0,0,0" Opacity="0.75" />
                                     </StackPanel>
                                 </Button>
-                                <Button Classes="ghost" Margin="0,4,10,0"
+                                <Button Classes="outlined" Margin="0,4,10,0"
                                         IsVisible="{Binding Game.IsInstalling}"
                                         Command="{x:Static s:AppCommands.CancelStoreInstall}"
                                         CommandParameter="{Binding Game}"
                                         AutomationProperties.Name="Cancel install">
                                     <TextBlock Text="Cancel install" />
                                 </Button>
-                                <Button Classes="danger" Margin="0,4,10,0"
+                                <Button Classes="filled error" Margin="0,4,10,0"
                                         IsVisible="{Binding Game.IsInstalled}"
                                         Command="{x:Static s:AppCommands.UninstallStoreGame}"
                                         CommandParameter="{Binding Game}"
                                         AutomationProperties.Name="Uninstall game">
-                                    <Button.Resources>
-                                        <SolidColorBrush x:Key="FiliActionDefaultHoverBrush" Color="{DynamicResource FiliErrorHoverColor}" />
-                                    </Button.Resources>
                                     <TextBlock Text="Uninstall" />
                                 </Button>
-                                <Button Classes="ghost" Margin="0,4,10,0"
+                                <Button Classes="outlined" Margin="0,4,10,0"
                                         Command="{x:Static s:AppCommands.ToggleFavouriteStoreGame}"
                                         CommandParameter="{Binding Game}"
                                         AutomationProperties.Name="{Binding Game.FavouriteLabel}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <PathIcon Classes="sm" Data="{StaticResource IconHeart}"
-                                                  Foreground="{DynamicResource Accent2Brush}"
+                                    <StackPanel Orientation="Horizontal">
+                                        <PathIcon Classes="start-icon" Data="{StaticResource IconHeart}"
                                                   IsVisible="{Binding Game.IsFavourite}" />
-                                        <PathIcon Classes="sm" Data="{StaticResource IconHeartOutline}"
+                                        <PathIcon Classes="start-icon" Data="{StaticResource IconHeartOutline}"
                                                   IsVisible="{Binding !Game.IsFavourite}" />
                                         <TextBlock Text="Favourite" />
                                     </StackPanel>
@@ -114,7 +97,7 @@
 
                             <StackPanel Spacing="4" IsVisible="{Binding Game.IsInstalling}" MaxWidth="420"
                                         HorizontalAlignment="Left">
-                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding Game.DownloadProgress}" />
+                                <ProgressBar Classes="primary rounded medium" Minimum="0" Maximum="100" Value="{Binding Game.DownloadProgress}" />
                                 <TextBlock Classes="caption" Text="{Binding Game.StatusText}" />
                             </StackPanel>
                         </StackPanel>
@@ -131,10 +114,10 @@
             </WrapPanel>
 
             <!-- ===== About ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="8">
                     <ctrl:SectionHeader Title="About" />
-                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Game.Description}" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" Text="{Binding Game.Description}" />
                 </StackPanel>
             </Border>
 
@@ -151,7 +134,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:ScreenshotItem">
                                 <StackPanel Spacing="6">
-                                    <Border Width="220" Height="124" CornerRadius="10"
+                                    <Border Width="220" Height="124" CornerRadius="{DynamicResource FiliCornerRadius}"
                                             Background="{Binding Brush}" />
                                     <TextBlock Classes="caption" Text="{Binding Label}"
                                                HorizontalAlignment="Center" />
@@ -163,23 +146,23 @@
             </StackPanel>
 
             <!-- ===== Technical information ===== -->
-            <Border Classes="panel">
+            <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="4">
                     <ctrl:SectionHeader Title="Technical information" />
                     <Grid ColumnDefinitions="200,*" Margin="0,5">
-                        <TextBlock Classes="muted" Text="Store backend" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Store backend" />
                         <TextBlock Grid.Column="1" Text="{Binding BackendText}" />
                     </Grid>
                     <Grid ColumnDefinitions="200,*" Margin="0,5">
-                        <TextBlock Classes="muted" Text="DRM" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="DRM" />
                         <TextBlock Grid.Column="1" Text="{Binding DrmStatusText}" />
                     </Grid>
                     <Grid ColumnDefinitions="200,*" Margin="0,5">
-                        <TextBlock Classes="muted" Text="Install location" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Install location" />
                         <TextBlock Grid.Column="1" Text="{Binding InstallPathText}" />
                     </Grid>
                     <Grid ColumnDefinitions="200,*" Margin="0,5">
-                        <TextBlock Classes="muted" Text="Download size" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Download size" />
                         <TextBlock Grid.Column="1" Text="{Binding Game.SizeText}" />
                     </Grid>
                 </StackPanel>
@@ -206,7 +189,7 @@
                                                        Initials="{Binding Initials}"
                                                        CoverCornerRadius="0" />
                                     <StackPanel Margin="12,8,12,10" Spacing="2">
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                        <TextBlock Classes="subtitle2" Text="{Binding Title}"
                                                    TextTrimming="CharacterEllipsis" />
                                         <TextBlock Classes="caption" Text="{Binding StatusText}" />
                                     </StackPanel>

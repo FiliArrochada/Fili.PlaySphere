@@ -13,19 +13,19 @@
         <StackPanel Margin="24,20" Spacing="16" MaxWidth="900">
 
             <!-- ===== Game summary ===== -->
-            <Border Classes="panel" Padding="16">
+            <Border Classes="paper outlined" Padding="16">
                 <Grid ColumnDefinitions="Auto,*,Auto">
                     <ctrl:CoverArtView Width="96" Height="64" InitialsFontSize="18"
                                        CoverBrush="{Binding Game.CoverBrush}"
                                        Initials="{Binding Game.Initials}" />
                     <StackPanel Grid.Column="1" Margin="14,0" Spacing="6" VerticalAlignment="Center">
-                        <TextBlock Classes="subtitle" Text="{Binding Game.Title}" TextWrapping="Wrap" />
+                        <TextBlock Classes="h6" Text="{Binding Game.Title}" TextWrapping="Wrap" />
                         <TextBlock Classes="caption">
                             <Run Text="{Binding Game.ConsoleName}" /><Run Text=" · " /><Run Text="{Binding SummaryText}" />
                         </TextBlock>
-                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent}" />
+                        <ProgressBar Classes="primary rounded medium" Minimum="0" Maximum="100" Value="{Binding Percent}" />
                     </StackPanel>
-                    <Button Grid.Column="2" Classes="ghost" VerticalAlignment="Center"
+                    <Button Grid.Column="2" Classes="outlined" VerticalAlignment="Center"
                             Command="{x:Static s:AppCommands.OpenGame}" CommandParameter="{Binding Game}"
                             AutomationProperties.Name="Open game details">
                         <TextBlock Text="Game details" />

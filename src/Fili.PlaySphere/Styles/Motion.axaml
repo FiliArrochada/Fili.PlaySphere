@@ -1,42 +1,17 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- All animation/transition styles live in this detachable style set.
-         ThemeManager removes it when the reduced-motion preference is on,
-         so every animation degrades to an instant state change. -->
+    <!-- The app's own motion, in one detachable style set: ThemeManager removes it when the
+         reduced-motion preference is on, so each animation here degrades to an instant state
+         change. It reaches only the app's own looks. The theme's motion - the ripple, popup
+         fades, the skeleton pulse, the drawer and the progress animations - is the theme's,
+         and this switch does not reach it. -->
 
     <Styles.Resources>
         <x:Boolean x:Key="IsMotionStyleSet">True</x:Boolean>
+        <!-- The clickable card's press scale (CardButtonTheme binds it). A resource rather than
+             a style so it stays scoped to that ControlTheme, and is gone with this set. -->
+        <Transitions x:Key="CardPressTransitions">
+            <TransformOperationsTransition Property="{x:Static Visual.RenderTransformProperty}" Duration="0:0:0.08" />
+        </Transitions>
     </Styles.Resources>
-
-    <Style Selector="Button">
-        <Setter Property="Transitions">
-            <Transitions>
-                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08" />
-            </Transitions>
-        </Setter>
-    </Style>
-
-    <Style Selector="Border.card">
-        <Setter Property="Transitions">
-            <Transitions>
-                <BrushTransition Property="Background" Duration="0:0:0.15" />
-            </Transitions>
-        </Setter>
-    </Style>
-
-    <Style Selector="Border.skeletonBlock">
-        <Style.Animations>
-            <Animation Duration="0:0:1.4" IterationCount="INFINITE" Easing="SineEaseInOut">
-                <KeyFrame Cue="0%">
-                    <Setter Property="Opacity" Value="0.45" />
-                </KeyFrame>
-                <KeyFrame Cue="50%">
-                    <Setter Property="Opacity" Value="1" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="Opacity" Value="0.45" />
-                </KeyFrame>
-            </Animation>
-        </Style.Animations>
-    </Style>
 </Styles>

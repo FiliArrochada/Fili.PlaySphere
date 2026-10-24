@@ -153,14 +153,14 @@ Fili.PlaySphere.iOS/        iOS bootstrap
 - **Navigation** — `NavigationService` keeps a back stack; top-level sections are cached singletons so filters and state survive switching, detail pages are pushed per visit
 - **Dialogs** — overlay-based (`DialogService`), so they behave identically on desktop, mobile and browser
 - **Item commands** — static `AppCommands` (`OpenGame`, `ToggleFavourite`, …) bound in shared DataTemplates via `{x:Static}` instead of fragile ancestor lookups
-- **Theming** — control structure from [Fili.Theme.MudAvalonia](https://www.nuget.org/packages/Fili.MudAvalonia.Theme) (MudBlazor's look on Avalonia: the drawer is its MudDrawer and MudNavMenu, icon buttons its MudIconButton); palette ResourceDictionaries with identical keys swapped at runtime; consume themed brushes with `DynamicResource`. Animations live in a single detachable style set for the reduced-motion preference
+- **Theming** — the UI is MudBlazor, drawn by [Fili.MudAvalonia.Theme](https://www.nuget.org/packages/Fili.MudAvalonia.Theme): its type ramp, buttons, chips, cards, avatars, badges and drawer, its 4px radius and its control sizes, used through its classes; the app keeps looks of its own only where MudBlazor has no component. Palette ResourceDictionaries override the theme's colour tokens and are swapped at runtime; consume themed brushes with `DynamicResource`. The app's own animations live in a single detachable style set for the reduced-motion preference
 - **Icons & artwork** — hand-drawn `StreamGeometry` icons and generated gradient/initials cover art; no icon packages, no external images
 
 ## Accessibility
 
 - Visible focus rings and directional (d-pad/arrow) focus navigation throughout
-- Touch targets ≥ 40 px, `AutomationProperties.Name` on all icon-only actions
-- State is never conveyed by colour alone (badges pair colour with text/shape)
+- MudBlazor's control sizes; `AutomationProperties.Name` and a tooltip on all icon-only actions
+- State is never conveyed by colour alone (chips pair colour with text, icons with shape)
 - High-contrast theme and reduced-motion preference in **Settings → Appearance / Accessibility**
 
 ## Known limitations
