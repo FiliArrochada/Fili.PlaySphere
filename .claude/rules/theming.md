@@ -12,7 +12,7 @@ paths:
 ## The UI is MudBlazor, drawn by the theme
 
 The look comes from the NuGet package `Fili.MudAvalonia.Theme` (assembly and `avares://` paths
-`Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props` (0.29.0). It replaces
+`Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props` (1.0.0, on Avalonia 12.1.5). It replaces
 `FluentTheme` and carries its own forked base, so there is no `Avalonia.Themes.*` reference here.
 Its public surface is its README's class list, `docs/controls.md` and `docs/mudblazor-parity.md`;
 write a screen as you would in MudBlazor and use the class the parity doc names.
@@ -28,7 +28,7 @@ write a screen as you would in MudBlazor and use the class the parity doc names.
   - buttons: unclassed (text), `outlined`, `filled` with a colour (`filled primary`,
     `filled error`), `small`/`large`; icon buttons `icon` (`icon filled flat` for a card action);
     a toggled icon is `ToggleButton Classes="icon secondary"` with the two glyphs in a `Panel`
-    (MudToggleIconButton); FABs `fab`;
+    (MudToggleIconButton), and the button sizes both glyphs; FABs `fab`;
   - a static tag or status is `ContentControl Classes="chip text small {colour}"` (filled,
     `chip small {colour}`, where it sits on cover art); a clickable one is `Button.chip`, a
     filter `ToggleButton Classes="chip outlined"` with `Classes.primary` bound to `IsChecked`;
@@ -51,8 +51,8 @@ write a screen as you would in MudBlazor and use the class the parity doc names.
 - **Its control themes are keyed by TYPE:** a plain `<CheckBox>`, `<ComboBox>`, `<TextBox>` or
   `<ProgressBar>` is themed with no class — so **never write a blanket style on a type the
   theme templates** (`ThemeAdoptionTests` fails one), and a new theme version can change an
-  untouched screen. Before a bump, read every row and "Upgrading from …" section of the theme's
-  `docs/versions.md` up to the new version, and render the screens before and after (the
+  untouched screen. Before a bump, read the "What changed" and "Upgrading from …" sections of
+  each of the theme's version pages (`docs/versions/`) up to the new version, and render the screens before and after (the
   Desktop head's `--capture` mode, with `--high-contrast` and `--width 400` too).
 - **Never name an app class something the theme claims** (grep its README's 169-class list
   first): a collision silently mixes the two styles' setters. The look-alikes the app once kept
@@ -69,7 +69,8 @@ the theme's tokens:
   `FiliCornerRadius`, elevation 24 and a line for high contrast.
 - `Button.star` — the game rating (MudRating is a control of its own).
 - `CardButtonTheme` — the clickable card (MudCard has no action area), with the
-  action-default state layer and its own focus ring.
+  action-default state layer; its keyboard focus ring is the theme's, which a control the app
+  templates itself takes too.
 - `Button.pad` / `padRound` — the on-screen controller's size and shape, on `filled` buttons.
 - Layout classes: `settingRow`, `techRow`, `skeletonCard`, `sidebarWide`, the shell's width
   classes.
@@ -85,7 +86,7 @@ the theme's tokens:
 - **A palette is the theme's `Fili*` Color tokens and the brand art, nothing else.** The app uses
   the theme's brushes (`FiliPrimaryBrush`, `FiliTextSecondaryBrush`, `FiliSurfaceBrush`,
   `FiliLinesDefaultBrush`, …) directly; it keeps no brush of its own that repeats one. Its own
-  keys are `FocusBrush` (the card's focus ring), the gradients and `IsHighContrast`.
+  keys are the gradients and `IsHighContrast`.
 - The overrides live in the palettes rather than `App.axaml` on purpose: ThemeManager swaps the
   whole dictionary, so the theme's controls follow High Contrast instead of staying cyan. The app
   runs the `Dark` variant under both palettes, so elevation is a shadow in high contrast too; a

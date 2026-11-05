@@ -6,25 +6,25 @@
     <ItemGroup>
         <!-- Avalonia packages -->
         <!-- Important: keep version in sync! -->
-        <PackageVersion Include="Avalonia" Version="12.1.4" />
-        <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.4" />
+        <PackageVersion Include="Avalonia" Version="12.1.5" />
+        <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.5" />
         <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1" />
-        <PackageVersion Include="Avalonia.Desktop" Version="12.1.4" />
+        <PackageVersion Include="Avalonia.Desktop" Version="12.1.5" />
         <!-- Headless and Skia are what the Desktop head's capture mode renders with. -->
-        <PackageVersion Include="Avalonia.Headless" Version="12.1.4" />
-        <PackageVersion Include="Avalonia.Skia" Version="12.1.4" />
-        <PackageVersion Include="Avalonia.iOS" Version="12.1.4" />
-        <PackageVersion Include="Avalonia.Browser" Version="12.1.4" />
-        <PackageVersion Include="Avalonia.Android" Version="12.1.4" />
+        <PackageVersion Include="Avalonia.Headless" Version="12.1.5" />
+        <PackageVersion Include="Avalonia.Skia" Version="12.1.5" />
+        <PackageVersion Include="Avalonia.iOS" Version="12.1.5" />
+        <PackageVersion Include="Avalonia.Browser" Version="12.1.5" />
+        <PackageVersion Include="Avalonia.Android" Version="12.1.5" />
 
         <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />
 
         <!-- The theme. Package id Fili.MudAvalonia.Theme, assembly
-             Fili.Theme.MudAvalonia. Version 0.29.0 needs the Avalonia version above (12.1.4
-             or later) and themes controls by type, so a bump can restyle a screen this repo
+             Fili.Theme.MudAvalonia. Version 1.0.0 needs the Avalonia version above (12.1.5
+             or later, below 13) and themes controls by type, so a bump can restyle a screen this repo
              never touched: its version notes list what each upgrade moves, and the Desktop
              head's capture mode renders every section to compare before and after. -->
-        <PackageVersion Include="Fili.MudAvalonia.Theme" Version="0.31.0" />
+        <PackageVersion Include="Fili.MudAvalonia.Theme" Version="1.0.0" />
 
         <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
 

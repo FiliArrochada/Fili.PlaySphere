@@ -29,8 +29,8 @@
                                   AutomationProperties.Name="{Binding FavouriteLabel}"
                                   ToolTip.Tip="{Binding FavouriteLabel}">
                         <Panel>
-                            <PathIcon Width="24" Height="24" Data="{StaticResource IconHeartOutline}" />
-                            <PathIcon Width="24" Height="24" Data="{StaticResource IconHeart}" />
+                            <PathIcon Data="{StaticResource IconHeartOutline}" />
+                            <PathIcon Data="{StaticResource IconHeart}" />
                         </Panel>
                     </ToggleButton>
                     <!-- Install/download status: a static MudChip, filled so it reads on any cover art -->
@@ -109,8 +109,8 @@
                               AutomationProperties.Name="{Binding FavouriteLabel}"
                               ToolTip.Tip="{Binding FavouriteLabel}">
                     <Panel>
-                        <PathIcon Width="24" Height="24" Data="{StaticResource IconHeartOutline}" />
-                        <PathIcon Width="24" Height="24" Data="{StaticResource IconHeart}" />
+                        <PathIcon Data="{StaticResource IconHeartOutline}" />
+                        <PathIcon Data="{StaticResource IconHeart}" />
                     </Panel>
                 </ToggleButton>
                 <Button Grid.Column="3" Classes="filled primary"
@@ -166,8 +166,8 @@
                                   AutomationProperties.Name="Toggle favourite console"
                                   ToolTip.Tip="Favourite">
                         <Panel>
-                            <PathIcon Width="24" Height="24" Data="{StaticResource IconHeartOutline}" />
-                            <PathIcon Width="24" Height="24" Data="{StaticResource IconHeart}" />
+                            <PathIcon Data="{StaticResource IconHeartOutline}" />
+                            <PathIcon Data="{StaticResource IconHeart}" />
                         </Panel>
                     </ToggleButton>
                 </Panel>

@@ -13,8 +13,8 @@
             <!-- A clickable card: the whole card is one focusable, clickable surface. MudCard has
                  no action area, so this stays the app's, drawn in the theme's terms: MudCard's
                  surface, line and radius at rest, the action-default hover tint over the content
-                 as a state layer, the theme's tokens throughout. The focus ring is the app's
-                 own: a card is a large target whose state layer alone is easy to miss. -->
+                 as a state layer, the theme's tokens throughout. The focus ring is the theme's
+                 keyboard ring, which a control the app templates itself takes too. -->
             <ControlTheme x:Key="CardButtonTheme" TargetType="Button">
                 <Setter Property="Background" Value="{DynamicResource FiliSurfaceBrush}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource FiliLinesDefaultBrush}" />
