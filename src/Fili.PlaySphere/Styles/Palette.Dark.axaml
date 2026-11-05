@@ -23,6 +23,14 @@
 
     <x:Boolean x:Key="IsHighContrast">False</x:Boolean>
 
+    <!-- A store's initials on its art in the drawer: dark text straight on the art. -->
+    <SolidColorBrush x:Key="StoreMarkScrimBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="StoreMarkTextBrush" Color="#0B0B16" />
+
+    <!-- A save slot's icon on the default avatar ground (FiliLinesInputsColor): the primary
+         cyan, which holds well over 3:1 on this palette's dark ground. -->
+    <SolidColorBrush x:Key="SaveSlotIconBrush" Color="#23D9E7" />
+
     <!-- ==========================================================================
          Fili.MudAvalonia.Theme token overrides.
 
@@ -127,4 +135,13 @@
     <Color x:Key="FiliOverlayDarkColor">#CC07070F</Color>
     <Color x:Key="FiliAvatarTextColor">#F1F2FF</Color>
     <Color x:Key="FiliBadgeTextColor">#F1F2FF</Color>
+
+    <!-- The keyboard focus ring (FiliFocusRing*): the arcade cyan, 3px, over a 2px stroke in
+         the background colour against the control. The cyan holds against every surface here
+         and the dark inner stroke against light cover art, so the ring keeps its 3:1 on both.
+         Set here, in the application's resources, because the thickness is read by each
+         window's adorner layer, where the ring is drawn. -->
+    <SolidColorBrush x:Key="FiliFocusRingBrush" Color="#6EF2FF" />
+    <SolidColorBrush x:Key="FiliFocusRingInnerBrush" Color="#0B0B16" />
+    <x:Double x:Key="FiliFocusRingThickness">3</x:Double>
 </ResourceDictionary>

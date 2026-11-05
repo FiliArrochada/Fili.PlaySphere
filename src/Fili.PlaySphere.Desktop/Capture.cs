@@ -80,15 +80,21 @@ internal static class Capture
         {
             model.OpenSectionByTitle(section);
 
-            // Two passes: the first builds the section's templates, the second lets the styles
-            // those templates triggered settle before the frame is taken.
-            for (var i = 0; i < 2; i++)
+            // Let the section settle before the frame is taken: its templates built, the styles
+            // they triggered applied, a simulated load (a few hundred ms of real time) finished,
+            // and every transition run to its end. Headless time only moves when the render
+            // timer is ticked, so without the ticks a row's background stays frozen part way
+            // through its transition and the previous section's drawer link still looks tinted.
+            var settle = System.Diagnostics.Stopwatch.StartNew();
+            while (settle.ElapsedMilliseconds < 600)
             {
                 Dispatcher.UIThread.RunJobs();
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
                 window.Measure(new Size(window.Width, window.Height));
                 window.Arrange(new Rect(0, 0, window.Width, window.Height));
-                Dispatcher.UIThread.RunJobs();
+                System.Threading.Thread.Sleep(16);
             }
+            Dispatcher.UIThread.RunJobs();
 
             var path = Path.Combine(outputDirectory, $"{section.ToLowerInvariant()}.png");
 

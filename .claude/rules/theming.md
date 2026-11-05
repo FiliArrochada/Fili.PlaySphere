@@ -86,7 +86,15 @@ the theme's tokens:
 - **A palette is the theme's `Fili*` Color tokens and the brand art, nothing else.** The app uses
   the theme's brushes (`FiliPrimaryBrush`, `FiliTextSecondaryBrush`, `FiliSurfaceBrush`,
   `FiliLinesDefaultBrush`, …) directly; it keeps no brush of its own that repeats one. Its own
-  keys are the gradients and `IsHighContrast`.
+  keys are the gradients, `IsHighContrast`, the drawer's store-initials scrim and text
+  (`StoreMarkScrimBrush`, `StoreMarkTextBrush`) and a save slot's icon on the default avatar
+  ground (`SaveSlotIconBrush`: the primary on Arcade Dark, black on high contrast's near-white
+  ground). `PaletteTokenTests` pins them and the focus-ring keys per palette.
+- **The keyboard focus ring is the theme's, coloured by the palette:** `FiliFocusRingBrush`,
+  `FiliFocusRingInnerBrush` and `FiliFocusRingThickness` - Arcade Dark's 3px cyan over a dark
+  inner stroke (it holds 3:1 on the dark surfaces and on light cover art), high contrast's 4px
+  of white. They live in the palettes, i.e. the application's resources, because the thickness
+  is read by each window's adorner layer.
 - The overrides live in the palettes rather than `App.axaml` on purpose: ThemeManager swaps the
   whole dictionary, so the theme's controls follow High Contrast instead of staying cyan. The app
   runs the `Dark` variant under both palettes, so elevation is a shadow in high contrast too; a
@@ -98,7 +106,9 @@ the theme's tokens:
   Darken and Lighten its HSL lightness -/+ 0.075 with MudColor's rounding); the palette comments
   say how, so recompute all three when a colour changes. `FiliOverlayDarkColor`,
   `FiliAvatarTextColor` and `FiliBadgeTextColor` are set too, so scrims, avatars and badges stay
-  in the palette.
+  in the palette; high contrast's avatar text is black, as the theme's own high contrast has it,
+  because a plain avatar's ground there is near-white lines-inputs (`PaletteTokenTests` checks
+  4.5:1 in both palettes).
 - **Drawer links are `FiliDrawerTextColor`**, as `.mud-nav-link` inherits the drawer's text
   colour; the active link is primary. Change the token, never a Foreground on the rows.
 
@@ -129,10 +139,11 @@ no `FiliButtonTextTransform` globally.
 
 ## Other style files
 
-- `Styles/Motion.axaml` is the app's own motion, detached wholesale when reduced motion is on
-  (`ThemeManager.ApplyReducedMotion`); today that is only the clickable card's press scale. The
-  switch does **not** reach the theme's animations — ripple, popup fades, the skeleton pulse,
-  progress — which keep running.
+- Reduced motion (`ThemeManager.ApplyReducedMotion`) does two things: it sets the theme's
+  `FiliReducedMotion` in the application's resources, which stops every animation and
+  transition the theme starts itself (ripple, popup fades, the skeleton pulse, state-layer
+  fades) except an indeterminate progress indicator's; and it detaches `Styles/Motion.axaml`,
+  the app's own motion, wholesale - today only the clickable card's press scale.
 - Icons are hand-drawn `StreamGeometry` resources in `Styles/Icons.axaml` (even-odd fill; no
   icon package), drawn as `PathIcon`s so the theme's icon classes size and colour them. Every
   one is drawn in a 24x24 box, Material's: the theme draws a glyph in that viewBox rather than

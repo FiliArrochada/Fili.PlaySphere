@@ -2,12 +2,14 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Services;
 using Fili.PlaySphere.ViewModels;
+using Fili.PlaySphere.ViewModels.Dialogs;
 using Fili.PlaySphere.Views;
 using Xunit;
 
@@ -113,6 +115,110 @@ public class ShellDrawerTests
         var focused = Assert.IsAssignableFrom<Control>(shell.Window.FocusManager?.GetFocusedElement());
         Assert.NotSame(opener, focused);
         Assert.True(focused.Focusable && focused.IsEffectivelyVisible && focused.IsEnabled);
+        shell.Window.Close();
+    });
+
+    private static Control Focused(Shell shell) =>
+        Assert.IsAssignableFrom<Control>(shell.Window.FocusManager?.GetFocusedElement());
+
+    private static void Press(Shell shell, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        shell.Window.KeyPressQwerty(key, modifiers);
+        shell.Window.KeyReleaseQwerty(key, modifiers);
+        Pump(shell.Window);
+    }
+
+    private static Shell ShowWithCollectionDialog()
+    {
+        var shell = Show(1440);
+        _ = shell.Model.Dialogs.ShowAsync(new CollectionEditDialogViewModel());
+        Pump(shell.Window);
+        return shell;
+    }
+
+    [Fact]
+    public Task TabInsideADialogShowsTheFocusRing() => UiThread.RunAsync(() =>
+    {
+        // The overlay moves focus itself, so it must move it as a Tab would: otherwise
+        // :focus-visible never sets and the theme draws no ring where focus went.
+        var shell = ShowWithCollectionDialog();
+
+        Press(shell, PhysicalKey.Tab);
+
+        var focused = Focused(shell);
+        Assert.True(shell.Find<ContentControl>("DialogHost").IsVisualAncestorOf(focused));
+        Assert.Contains(":focus-visible", focused.Classes);
+        shell.Window.Close();
+    });
+
+    [Fact]
+    public Task TabStepsOverAButtonWhoseCommandCannotRun() => UiThread.RunAsync(() =>
+    {
+        // With no name yet the dialog's Create cannot run: Tab passes it and cycles to the
+        // first field rather than stopping on Cancel for good.
+        var shell = ShowWithCollectionDialog();
+        var host = shell.Find<ContentControl>("DialogHost");
+        var cancel = host.GetVisualDescendants().OfType<Button>().Single(b => b.IsCancel);
+        var create = host.GetVisualDescendants().OfType<Button>().Single(b => b.IsDefault);
+        Assert.False(create.IsEffectivelyEnabled);
+
+        Assert.True(cancel.Focus(NavigationMethod.Tab));
+        Press(shell, PhysicalKey.Tab);
+
+        var focused = Focused(shell);
+        Assert.NotSame(cancel, focused);
+        Assert.NotSame(create, focused);
+        Assert.IsAssignableFrom<TextBox>(focused.FindAncestorOfType<TextBox>(includeSelf: true));
+        Assert.True(host.IsVisualAncestorOf(focused));
+
+        Press(shell, PhysicalKey.Tab, RawInputModifiers.Shift);
+        Assert.Same(cancel, Focused(shell));
+        shell.Window.Close();
+    });
+
+    [Fact]
+    public Task ArrowKeysStayInsideTheMoreSheet() => UiThread.RunAsync(() =>
+    {
+        // XYFocus is on for the shell; an arrow the sheet's list does not use must not carry
+        // focus out to the page under the scrim.
+        var shell = Show(400);
+        shell.Model.IsMoreMenuOpen = true;
+        Pump(shell.Window);
+        var sheet = shell.Find<Border>("MoreSheet");
+        Assert.True(sheet.IsVisualAncestorOf(Focused(shell)) || Focused(shell) == sheet);
+
+        foreach (var key in new[] { PhysicalKey.ArrowDown, PhysicalKey.ArrowDown, PhysicalKey.ArrowDown,
+                     PhysicalKey.ArrowDown, PhysicalKey.ArrowDown, PhysicalKey.ArrowDown, PhysicalKey.ArrowRight,
+                     PhysicalKey.ArrowLeft, PhysicalKey.ArrowUp, PhysicalKey.ArrowUp, PhysicalKey.ArrowUp,
+                     PhysicalKey.ArrowUp, PhysicalKey.ArrowUp, PhysicalKey.ArrowUp, PhysicalKey.ArrowUp })
+        {
+            Press(shell, key);
+            var focused = Focused(shell);
+            Assert.True(sheet.IsVisualAncestorOf(focused) || focused == sheet, $"{key} moved focus to {focused}");
+        }
+        shell.Window.Close();
+    });
+
+    [Fact]
+    public Task TheNotificationsPopoverHoldsFocusUntilEscapeClosesIt() => UiThread.RunAsync(() =>
+    {
+        var shell = Show(1440);
+        var bell = shell.View.GetVisualDescendants().OfType<Button>()
+            .Single(b => AutomationProperties.GetName(b) == "Notifications and activity");
+        Assert.True(bell.Focus(NavigationMethod.Tab));
+        Press(shell, PhysicalKey.Enter);
+        Assert.True(shell.Model.IsNotificationsOpen);
+
+        var sheet = shell.Find<Border>("NotificationsSheet");
+        for (var i = 0; i < 6; i++)
+        {
+            Assert.True(sheet.IsVisualAncestorOf(Focused(shell)), $"tab {i} left the popover");
+            Press(shell, PhysicalKey.Tab);
+        }
+
+        Press(shell, PhysicalKey.Escape);
+        Assert.False(shell.Model.IsNotificationsOpen);
+        Assert.Same(bell, Focused(shell));
         shell.Window.Close();
     });
 

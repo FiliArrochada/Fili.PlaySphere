@@ -2,7 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -26,6 +28,7 @@ public partial class MainView : UserControl
     private INotifyPropertyChanged? _subscribedDialogs;
     private Control? _activeOverlay;
     private IInputElement? _focusBeforeOverlay;
+    private bool _keyboardInput;
     private bool _syncingNav;
     private bool _syncQueued;
 
@@ -34,6 +37,11 @@ public partial class MainView : UserControl
         InitializeComponent();
         SizeChanged += OnShellSizeChanged;
         AddHandler(KeyDownEvent, OnShellKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, OnOverlayArrowKey, RoutingStrategies.Bubble);
+        // Whether the last input was a key or a pointer: focus an overlay moves shows the
+        // keyboard's ring only when a key opened or closed it.
+        AddHandler(KeyDownEvent, (_, _) => _keyboardInput = true, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerPressedEvent, (_, _) => _keyboardInput = false, RoutingStrategies.Tunnel, handledEventsToo: true);
 
         MoreScrim.PointerPressed += (_, _) => ViewModel?.ToggleMoreMenuCommand.Execute(null);
         NotificationsScrim.PointerPressed += (_, _) => ViewModel?.ToggleNotificationsCommand.Execute(null);
@@ -98,25 +106,46 @@ public partial class MainView : UserControl
             UpdateOverlayFocus();
     }
 
-    private void UpdateOverlayFocus()
+    // ===== Overlays: the dialog host, the More sheet and the notifications popover =====
+    //
+    // An open overlay holds the keyboard: focus moves into it when it opens, Tab and Shift+Tab
+    // cycle through what can take focus inside it, an arrow key (or a D-pad) moves to the
+    // nearest control inside it in that direction rather than letting XYFocus leave it, and
+    // focus returns to what had it before once it closes. Focus moved by a key is moved as a
+    // keyboard move (NavigationMethod.Tab / Directional), so the theme's focus ring shows.
+
+    private Control? OverlayOnTop()
     {
         var vm = ViewModel;
-        Control? overlay = vm?.Dialogs.HasOpenDialog == true
-            ? DialogHost
-            : vm?.IsMoreMenuOpen == true ? MoreSheet : null;
+        if (vm is null)
+            return null;
+        if (vm.Dialogs.HasOpenDialog)
+            return DialogHost;
+        if (vm.IsMoreMenuOpen)
+            return MoreSheet;
+        return vm.IsNotificationsOpen ? NotificationsSheet : null;
+    }
+
+    private NavigationMethod OverlayFocusMethod => _keyboardInput ? NavigationMethod.Tab : NavigationMethod.Unspecified;
+
+    private IInputElement? FocusedElement => TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+
+    private void UpdateOverlayFocus()
+    {
+        var overlay = OverlayOnTop();
 
         if (ReferenceEquals(overlay, _activeOverlay))
         {
             if (overlay == DialogHost)
-                Dispatcher.UIThread.Post(() => FocusFirstInOverlay(DialogHost));
+                Dispatcher.UIThread.Post(() => FocusFirstInOverlay(DialogHost, OverlayFocusMethod));
             return;
         }
 
         _activeOverlay = overlay;
         if (overlay is not null)
         {
-            _focusBeforeOverlay ??= TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
-            Dispatcher.UIThread.Post(() => FocusFirstInOverlay(overlay));
+            _focusBeforeOverlay ??= FocusedElement;
+            Dispatcher.UIThread.Post(() => FocusFirstInOverlay(overlay, OverlayFocusMethod));
             return;
         }
 
@@ -124,50 +153,136 @@ public partial class MainView : UserControl
         _focusBeforeOverlay = null;
         Dispatcher.UIThread.Post(() =>
         {
-            if (previous is { IsEffectivelyVisible: true, IsEnabled: true, Focusable: true } && previous.Focus())
+            var method = OverlayFocusMethod;
+            if (previous is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true, Focusable: true }
+                && previous.Focus(method))
                 return;
 
-            FocusableControls(this).FirstOrDefault()?.Focus();
+            FocusFirstOf(FocusableControls(this), method, KeyModifiers.None);
         });
     }
 
-    private static void FocusFirstInOverlay(Control overlay)
+    private static void FocusFirstInOverlay(Control overlay, NavigationMethod method)
     {
-        var first = FocusableControls(overlay).FirstOrDefault();
-        (first ?? overlay).Focus();
+        // A dialog that put focus on a field of its own (OnLoaded) keeps it.
+        if (TopLevel.GetTopLevel(overlay)?.FocusManager?.GetFocusedElement() is Control focused
+            && focused.IsEffectivelyVisible && overlay.IsVisualAncestorOf(focused))
+            return;
+
+        if (!FocusFirstOf(FocusableControls(overlay), method, KeyModifiers.None))
+            overlay.Focus(method);
     }
 
-    private static List<Control> FocusableControls(Control overlay)
+    private static bool FocusFirstOf(IEnumerable<Control> controls, NavigationMethod method, KeyModifiers modifiers)
     {
-        var controls = overlay.GetVisualDescendants().OfType<Control>()
-            .Where(control => control.Focusable && control.IsEffectivelyVisible && control.IsEnabled)
-            .ToList();
-        return controls;
+        foreach (var control in controls)
+            if (control.Focus(method, modifiers))
+                return true;
+        return false;
     }
+
+    /// <summary>
+    /// What a key can move focus to inside <paramref name="root"/>, in visual order: focusable,
+    /// shown, enabled (a button whose command cannot run is not), a tab stop, and not a part a
+    /// template only uses to place its focus ring.
+    /// </summary>
+    private static List<Control> FocusableControls(Control root) =>
+        root.GetVisualDescendants().OfType<Control>()
+            .Where(control => control.Focusable
+                && control.IsEffectivelyVisible
+                && control.IsEffectivelyEnabled
+                && KeyboardNavigation.GetIsTabStop(control)
+                && !TemplatedControl.GetIsTemplateFocusTarget(control))
+            .ToList();
 
     private bool KeepTabWithinOverlay(KeyEventArgs e)
     {
         if (_activeOverlay is not { } overlay)
             return false;
 
+        e.Handled = true;
         var controls = FocusableControls(overlay);
         if (controls.Count == 0)
         {
-            overlay.Focus();
-            e.Handled = true;
+            overlay.Focus(NavigationMethod.Tab, e.KeyModifiers);
             return true;
         }
 
-        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Control;
-        var index = controls.IndexOf(focused!);
-        var backwards = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
-        var next = backwards
-            ? index <= 0 ? controls.Count - 1 : index - 1
-            : index < 0 || index == controls.Count - 1 ? 0 : index + 1;
-        controls[next].Focus();
-        e.Handled = true;
+        var index = IndexOfFocused(controls);
+        var step = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1;
+        if (index < 0)
+            index = step > 0 ? -1 : controls.Count;
+
+        // Step on until a control takes focus: one can refuse it (its command just became
+        // unable to run), and stopping there would leave Tab stuck where it is.
+        for (var tried = 0; tried < controls.Count; tried++)
+        {
+            index = (index + step + controls.Count) % controls.Count;
+            if (controls[index].Focus(NavigationMethod.Tab, e.KeyModifiers))
+                break;
+        }
         return true;
     }
+
+    private int IndexOfFocused(List<Control> controls)
+    {
+        if (FocusedElement is not Control focused)
+            return -1;
+        // The focused element may be a part inside one of the controls (a TextBox's presenter).
+        for (var i = 0; i < controls.Count; i++)
+            if (controls[i] == focused || controls[i].IsVisualAncestorOf(focused))
+                return i;
+        return -1;
+    }
+
+    private void OnOverlayArrowKey(object? sender, KeyEventArgs e)
+    {
+        // Bubbling, so a control that uses the arrow itself (a TreeView, a TextBox's caret)
+        // has had it first; what reaches here unhandled would be XYFocus's to move.
+        if (_activeOverlay is not { } overlay || e.Handled)
+            return;
+        if (e.Key is not (Key.Up or Key.Down or Key.Left or Key.Right))
+            return;
+
+        e.Handled = true;
+        var controls = FocusableControls(overlay);
+        if (controls.Count == 0)
+            return;
+
+        var index = IndexOfFocused(controls);
+        if (index < 0)
+        {
+            FocusFirstOf(controls, NavigationMethod.Directional, e.KeyModifiers);
+            return;
+        }
+
+        var current = controls[index];
+        var from = Centre(current, overlay);
+        var candidates = new List<(Control Control, double Score)>();
+        foreach (var control in controls)
+        {
+            if (control == current || control.IsVisualAncestorOf(current) || current.IsVisualAncestorOf(control))
+                continue;
+            var to = Centre(control, overlay);
+            var (along, across) = e.Key switch
+            {
+                Key.Up => (from.Y - to.Y, to.X - from.X),
+                Key.Down => (to.Y - from.Y, to.X - from.X),
+                Key.Left => (from.X - to.X, to.Y - from.Y),
+                _ => (to.X - from.X, to.Y - from.Y),
+            };
+            if (along > 1)
+                candidates.Add((control, along + 2 * System.Math.Abs(across)));
+        }
+
+        foreach (var (control, _) in candidates.OrderBy(c => c.Score))
+            if (control.Focus(NavigationMethod.Directional, e.KeyModifiers))
+                return;
+    }
+
+    private static Point Centre(Control control, Visual relativeTo) =>
+        control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), relativeTo)
+        ?? default;
 
     private void OnNavItemChanged(object? sender, PropertyChangedEventArgs e)
     {

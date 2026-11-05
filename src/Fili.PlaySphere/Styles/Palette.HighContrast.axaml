@@ -19,6 +19,15 @@
 
     <x:Boolean x:Key="IsHighContrast">True</x:Boolean>
 
+    <!-- A store's initials on its art in the drawer: white over a black scrim at 80%, so the
+         initials clear 4.5:1 whatever the art's colour (dark text on the mid-tone art did not). -->
+    <SolidColorBrush x:Key="StoreMarkScrimBrush" Color="#CC000000" />
+    <SolidColorBrush x:Key="StoreMarkTextBrush" Color="#FFFFFF" />
+
+    <!-- A save slot's icon on the default avatar ground (FiliLinesInputsColor, near-white here):
+         black, about 7.5:1; the yellow primary was about 1.6:1 on it. -->
+    <SolidColorBrush x:Key="SaveSlotIconBrush" Color="#000000" />
+
     <!-- Fili.MudAvalonia.Theme token overrides - High Contrast.
          The theme's controls must follow this palette too, or an accessible run
          would keep cyan chrome around high-contrast content. Same keys as
@@ -104,8 +113,17 @@
 
     <!-- The scrim behind the More sheet and the dialogs (MudOverlay's DarkBackground), and the
          default avatar's and badge's text: the theme's own values are MudBlazor's grey scrim and
-         a 70% white, which would sit outside this palette. -->
+         a 70% white, which would sit outside this palette. The avatar's text is black, as the
+         theme's own high contrast has it: its ground here is lines-inputs, near-white #9C9CA8,
+         where black is about 7.5:1 and white only 2.7:1. -->
     <Color x:Key="FiliOverlayDarkColor">#E6000000</Color>
-    <Color x:Key="FiliAvatarTextColor">#FFFFFF</Color>
+    <Color x:Key="FiliAvatarTextColor">#000000</Color>
     <Color x:Key="FiliBadgeTextColor">#FFFFFF</Color>
+
+    <!-- The keyboard focus ring: the theme's high contrast ring, 4px of white (two 2px white
+         strokes). Restated so both palettes carry the same keys and a swap back from Arcade
+         Dark resets the ring. -->
+    <SolidColorBrush x:Key="FiliFocusRingBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FiliFocusRingInnerBrush" Color="#FFFFFF" />
+    <x:Double x:Key="FiliFocusRingThickness">2</x:Double>
 </ResourceDictionary>

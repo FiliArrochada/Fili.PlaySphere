@@ -235,10 +235,18 @@
                                                     <!-- The store's initials stand where a link's icon does: a
                                                          small rounded MudAvatar on the store's art, pulled back
                                                          into the 12px the theme leaves before a nav link's text,
-                                                         as it places a `start-icon`. -->
+                                                         as it places a `start-icon`. The palette's scrim and text
+                                                         keep the initials legible on the art (clear and dark in
+                                                         Arcade Dark, a black scrim under white in high contrast). -->
                                                     <Border Classes="avatar small rounded" Background="{Binding CoverBrush}"
                                                             Margin="-12,0,12,0" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Initials}" Foreground="#0B0B16" />
+                                                        <Border Background="{DynamicResource StoreMarkScrimBrush}"
+                                                                CornerRadius="{DynamicResource FiliCornerRadius}"
+                                                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                                            <TextBlock Text="{Binding Initials}"
+                                                                       Foreground="{DynamicResource StoreMarkTextBrush}"
+                                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                        </Border>
                                                     </Border>
                                                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
                                                 </StackPanel>
@@ -366,10 +374,13 @@
         <!-- ================= Notifications flyout =================
              MudPopover's paper: the surface at elevation 8, the default radius. A line too,
              since the app runs the Dark variant in high contrast, where the shadow does not
-             show on black. -->
+             show on black. Its transparent scrim takes every click outside it, so it is an
+             overlay like the More sheet: focus moves into it, Tab and the arrows stay in it,
+             Escape or a click outside closes it (MainView.axaml.cs). -->
         <Panel IsVisible="{Binding IsNotificationsOpen}">
             <Border Background="Transparent" Name="NotificationsScrim" />
-            <Border Classes="paper elevation8" Padding="16" Width="340" MaxHeight="440"
+            <Border Classes="paper elevation8" Name="NotificationsSheet" Padding="16" Width="340" MaxHeight="440"
+                    Focusable="True" KeyboardNavigation.TabNavigation="Cycle"
                     BorderBrush="{DynamicResource FiliLinesDefaultBrush}" BorderThickness="1"
                     HorizontalAlignment="Right" VerticalAlignment="Top"
                     Margin="12,56,12,0">

@@ -80,7 +80,7 @@
                                             <Border Classes="card outlined" Padding="12">
                                                 <Grid ColumnDefinitions="Auto,*,Auto">
                                                     <Border Classes="avatar rounded" VerticalAlignment="Center">
-                                                        <PathIcon Classes="primary" Data="{StaticResource IconSave}" />
+                                                        <PathIcon Foreground="{DynamicResource SaveSlotIconBrush}" Data="{StaticResource IconSave}" />
                                                     </Border>
                                                     <StackPanel Grid.Column="1" Margin="12,0" Spacing="3"
                                                                 VerticalAlignment="Center">

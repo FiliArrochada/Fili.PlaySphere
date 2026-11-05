@@ -47,3 +47,19 @@ Overlay-based (works on mobile/browser, no native windows). `DialogService.ShowA
 `DialogViewModel<TResult>`; the shell renders `TopDialog` over a scrim (the theme's
 `overlay dark-background`; the dialog's paper is the app's `Border.dialog`). Escape/scrim-tap dismissal
 is handled in `MainView` code-behind.
+
+## Overlays hold the keyboard
+
+The dialog host, the More sheet and the notifications popover (its transparent scrim takes every
+click outside it) are overlays, topmost first in that order. While one is open, `MainView`
+code-behind moves focus into it, cycles Tab/Shift+Tab inside it, keeps an arrow key or D-pad press
+that its controls leave unhandled inside it (XYFocus would otherwise carry focus out), and on
+close returns focus to what had it, or the first focusable control if that is gone.
+
+- A key moves focus as a keyboard move (`Focus(NavigationMethod.Tab | Directional, modifiers)`):
+  a bare `Focus()` leaves `:focus-visible` unset, so the theme draws no ring. Focus moved on open
+  or close is a Tab move only when the last input was a key.
+- What a key can reach is focusable, effectively visible, **effectively enabled** (a button whose
+  command cannot run is not) and a tab stop; Tab steps on until a control accepts focus.
+- `ShellDrawerTests` pins the ring, the disabled-command skip, arrows in the More sheet and the
+  popover's Tab/Escape.
