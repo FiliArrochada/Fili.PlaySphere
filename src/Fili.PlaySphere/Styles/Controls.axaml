@@ -56,11 +56,6 @@
                 <Style Selector="^:pressed">
                     <Setter Property="RenderTransform" Value="scale(0.98)" />
                 </Style>
-                <Style Selector="^:focus-visible /template/ Border#PART_Root">
-                    <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
-                    <Setter Property="BorderThickness" Value="2" />
-                    <Setter Property="BoxShadow" Value="0 0 12 0 #506EF2FF" />
-                </Style>
             </ControlTheme>
         </ResourceDictionary>
     </Styles.Resources>

@@ -76,7 +76,11 @@ public static class ThemeManager
     public static void ApplyReducedMotion(bool reduced)
     {
         var app = Application.Current;
-        if (app == null || _motionStyles == null)
+        if (app == null)
+            return;
+
+        app.Resources["FiliReducedMotion"] = reduced;
+        if (_motionStyles == null)
             return;
 
         if (reduced && _motionAttached)

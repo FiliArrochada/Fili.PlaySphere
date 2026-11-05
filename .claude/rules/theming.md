@@ -12,7 +12,7 @@ paths:
 ## The UI is MudBlazor, drawn by the theme
 
 The look comes from the NuGet package `Fili.MudAvalonia.Theme` (assembly and `avares://` paths
-`Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props` (0.20.0). It replaces
+`Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props` (0.29.0). It replaces
 `FluentTheme` and carries its own forked base, so there is no `Avalonia.Themes.*` reference here.
 Its public surface is its README's class list, `docs/controls.md` and `docs/mudblazor-parity.md`;
 write a screen as you would in MudBlazor and use the class the parity doc names.

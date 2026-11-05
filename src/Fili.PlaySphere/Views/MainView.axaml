@@ -156,7 +156,7 @@
                             ToolTip.Tip="Downloads">
                         <HeaderedContentControl Classes="badge secondary overlap"
                                                 Header="{Binding Downloads.PendingCount, Converter={x:Static conv:Conv.BadgeCount}}">
-                            <PathIcon Data="{StaticResource IconDownload}" />
+                            <PathIcon Classes="medium" Data="{StaticResource IconDownload}" />
                         </HeaderedContentControl>
                     </Button>
 
@@ -356,7 +356,8 @@
              closing and the scrim tap are the view model's and MainView.axaml.cs's. -->
         <Panel IsVisible="{Binding IsMoreMenuOpen}">
             <Border Classes="overlay dark-background" Name="MoreScrim" />
-            <Border Classes="paper elevation8" Padding="0,8"
+            <Border Classes="paper elevation8" Name="MoreSheet" Padding="0,8"
+                    Focusable="True" KeyboardNavigation.TabNavigation="Cycle"
                     VerticalAlignment="Bottom" Margin="8,0,8,64">
                 <TreeView Name="MoreNav" Classes="nav" ItemsSource="{Binding OverflowNavItems}" />
             </Border>
@@ -417,6 +418,8 @@
         <Panel IsVisible="{Binding Dialogs.HasOpenDialog}">
             <Border Classes="overlay dark-background" Name="DialogScrim" />
             <ContentControl Content="{Binding Dialogs.TopDialog}"
+                            Name="DialogHost" Focusable="True"
+                            KeyboardNavigation.TabNavigation="Cycle"
                             HorizontalAlignment="Center" VerticalAlignment="Center"
                             Margin="16" MaxWidth="560" />
         </Panel>

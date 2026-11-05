@@ -49,8 +49,8 @@
                 <Button Classes="icon" Command="{Binding TogglePauseCommand}"
                         AutomationProperties.Name="Pause or resume" ToolTip.Tip="Pause / resume (P)">
                     <Panel>
-                        <PathIcon Data="{StaticResource IconPause}" IsVisible="{Binding !IsPaused}" />
-                        <PathIcon Data="{StaticResource IconPlay}" IsVisible="{Binding IsPaused}" />
+                        <PathIcon Classes="medium" Data="{StaticResource IconPause}" IsVisible="{Binding !IsPaused}" />
+                        <PathIcon Classes="medium" Data="{StaticResource IconPlay}" IsVisible="{Binding IsPaused}" />
                     </Panel>
                 </Button>
                 <Button Classes="icon" Command="{Binding ResetMachineCommand}"

@@ -1,5 +1,7 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -21,6 +23,9 @@ public partial class MainView : UserControl
     private const double MediumMax = 1160;
 
     private MainViewModel? _subscribed;
+    private INotifyPropertyChanged? _subscribedDialogs;
+    private Control? _activeOverlay;
+    private IInputElement? _focusBeforeOverlay;
     private bool _syncingNav;
     private bool _syncQueued;
 
@@ -53,19 +58,115 @@ public partial class MainView : UserControl
         // File pickers need the TopLevel; it exists once we're in the tree.
         ViewModel?.AttachTopLevel(TopLevel.GetTopLevel(this));
         QueueNavSync();
+        UpdateOverlayFocus();
     }
 
     protected override void OnDataContextChanged(System.EventArgs e)
     {
         base.OnDataContextChanged(e);
         if (_subscribed != null)
+        {
+            _subscribed.PropertyChanged -= OnShellPropertyChanged;
             foreach (var item in _subscribed.NavItems)
                 item.PropertyChanged -= OnNavItemChanged;
+        }
+        if (_subscribedDialogs != null)
+            _subscribedDialogs.PropertyChanged -= OnDialogsPropertyChanged;
         _subscribed = ViewModel;
         if (_subscribed != null)
+        {
+            _subscribed.PropertyChanged += OnShellPropertyChanged;
             foreach (var item in _subscribed.NavItems)
                 item.PropertyChanged += OnNavItemChanged;
+            _subscribedDialogs = _subscribed.Dialogs as INotifyPropertyChanged;
+            if (_subscribedDialogs != null)
+                _subscribedDialogs.PropertyChanged += OnDialogsPropertyChanged;
+        }
         QueueNavSync();
+        UpdateOverlayFocus();
+    }
+
+    private void OnShellPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainViewModel.IsMoreMenuOpen) or nameof(MainViewModel.IsNotificationsOpen))
+            UpdateOverlayFocus();
+    }
+
+    private void OnDialogsPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(IDialogService.HasOpenDialog) or nameof(IDialogService.TopDialog))
+            UpdateOverlayFocus();
+    }
+
+    private void UpdateOverlayFocus()
+    {
+        var vm = ViewModel;
+        Control? overlay = vm?.Dialogs.HasOpenDialog == true
+            ? DialogHost
+            : vm?.IsMoreMenuOpen == true ? MoreSheet : null;
+
+        if (ReferenceEquals(overlay, _activeOverlay))
+        {
+            if (overlay == DialogHost)
+                Dispatcher.UIThread.Post(() => FocusFirstInOverlay(DialogHost));
+            return;
+        }
+
+        _activeOverlay = overlay;
+        if (overlay is not null)
+        {
+            _focusBeforeOverlay ??= TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+            Dispatcher.UIThread.Post(() => FocusFirstInOverlay(overlay));
+            return;
+        }
+
+        var previous = _focusBeforeOverlay as Control;
+        _focusBeforeOverlay = null;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (previous is { IsEffectivelyVisible: true, IsEnabled: true, Focusable: true } && previous.Focus())
+                return;
+
+            FocusableControls(this).FirstOrDefault()?.Focus();
+        });
+    }
+
+    private static void FocusFirstInOverlay(Control overlay)
+    {
+        var first = FocusableControls(overlay).FirstOrDefault();
+        (first ?? overlay).Focus();
+    }
+
+    private static List<Control> FocusableControls(Control overlay)
+    {
+        var controls = overlay.GetVisualDescendants().OfType<Control>()
+            .Where(control => control.Focusable && control.IsEffectivelyVisible && control.IsEnabled)
+            .ToList();
+        return controls;
+    }
+
+    private bool KeepTabWithinOverlay(KeyEventArgs e)
+    {
+        if (_activeOverlay is not { } overlay)
+            return false;
+
+        var controls = FocusableControls(overlay);
+        if (controls.Count == 0)
+        {
+            overlay.Focus();
+            e.Handled = true;
+            return true;
+        }
+
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Control;
+        var index = controls.IndexOf(focused!);
+        var backwards = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        var next = backwards
+            ? index <= 0 ? controls.Count - 1 : index - 1
+            : index < 0 || index == controls.Count - 1 ? 0 : index + 1;
+        controls[next].Focus();
+        e.Handled = true;
+        return true;
     }
 
     private void OnNavItemChanged(object? sender, PropertyChangedEventArgs e)
@@ -166,6 +267,9 @@ public partial class MainView : UserControl
     private void OnShellKeyDown(object? sender, KeyEventArgs e)
     {
         if (ViewModel is not { } vm)
+            return;
+
+        if (e.Key == Key.Tab && KeepTabWithinOverlay(e))
             return;
 
         // Escape: close topmost overlay, otherwise navigate back.

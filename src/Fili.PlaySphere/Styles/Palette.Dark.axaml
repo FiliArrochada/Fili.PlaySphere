@@ -4,8 +4,6 @@
          Every themed brush is consumed with DynamicResource so ThemeManager
          can swap this dictionary for Palette.HighContrast at runtime. -->
 
-    <SolidColorBrush x:Key="FocusBrush" Color="#6EF2FF" />
-
     <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
         <GradientStop Color="#23D9E7" Offset="0" />
         <GradientStop Color="#4E9BFF" Offset="0.55" />

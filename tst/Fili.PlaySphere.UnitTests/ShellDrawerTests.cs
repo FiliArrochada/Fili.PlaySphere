@@ -97,6 +97,26 @@ public class ShellDrawerTests
     });
 
     [Fact]
+    public Task ClosingAnOverlayFallsBackWhenItsOpenerIsDisabled() => UiThread.RunAsync(() =>
+    {
+        var shell = Show(400);
+        var opener = shell.View.GetVisualDescendants().OfType<Button>()
+            .Single(button => AutomationProperties.GetName(button) == "More destinations");
+        Assert.True(opener.Focus());
+
+        shell.Model.IsMoreMenuOpen = true;
+        Pump(shell.Window);
+        opener.IsEnabled = false;
+        shell.Model.IsMoreMenuOpen = false;
+        Pump(shell.Window);
+
+        var focused = Assert.IsAssignableFrom<Control>(shell.Window.FocusManager?.GetFocusedElement());
+        Assert.NotSame(opener, focused);
+        Assert.True(focused.Focusable && focused.IsEffectivelyVisible && focused.IsEnabled);
+        shell.Window.Close();
+    });
+
+    [Fact]
     public Task TheActiveLinkIsTheSectionOnScreen() => UiThread.RunAsync(() =>
     {
         var shell = Show(1440);
