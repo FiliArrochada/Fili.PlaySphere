@@ -20,11 +20,11 @@
         <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />
 
         <!-- The theme. Package id Fili.MudAvalonia.Theme, assembly
-             Fili.Theme.MudAvalonia. Version 1.0.0 needs the Avalonia version above (12.1.5
+             Fili.Theme.MudAvalonia. Version 1.0.1 needs the Avalonia version above (12.1.5
              or later, below 13) and themes controls by type, so a bump can restyle a screen this repo
              never touched: its version notes list what each upgrade moves, and the Desktop
              head's capture mode renders every section to compare before and after. -->
-        <PackageVersion Include="Fili.MudAvalonia.Theme" Version="1.0.0" />
+        <PackageVersion Include="Fili.MudAvalonia.Theme" Version="1.0.1" />
 
         <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
 
