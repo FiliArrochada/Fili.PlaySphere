@@ -2,7 +2,7 @@
 
 A cross-platform, retro-arcade-inspired **multi-console emulator frontend prototype** built with [Avalonia UI 12](https://avaloniaui.net/). Browse, organise, download and launch games from a fictional universe of consoles — arcade cabinets to disc-based machines — in one unified interface.
 
-> **Prototype notice:** this is an interactive UI prototype. Emulation, downloading, accounts and cloud sync are all simulated behind clean service interfaces so real implementations can be plugged in later. All games, consoles and artwork are original and fictional.
+> **Prototype notice:** this is a prototype with real parts. The Game Boy / Game Boy Color core plays ROMs, and the Steam, Epic, GOG and Amazon backends import and launch installed games; other consoles, downloads, installs and cloud sync are simulated behind service interfaces so real implementations can be plugged in later. The demo universe's games, consoles and artwork are original and fictional.
 
 ## Features
 
@@ -27,16 +27,16 @@ Prerequisites: [.NET SDK](https://dotnet.microsoft.com/download) 10 (every proje
 dotnet build Fili.PlaySphere.sln
 
 # Desktop (Windows, macOS, Linux) — the usual dev loop
-dotnet run --project Fili.PlaySphere.Desktop
+dotnet run --project src/Fili.PlaySphere.Desktop
 
 # Browser (WebAssembly) — serves on https://localhost:7169
-dotnet run --project Fili.PlaySphere.Browser
+dotnet run --project src/Fili.PlaySphere.Browser
 
 # Android (requires the API 36 platform; see note below)
-dotnet build Fili.PlaySphere.Android
+dotnet build src/Fili.PlaySphere.Android
 
 # iOS (compiles anywhere; deploying requires a Mac)
-dotnet build Fili.PlaySphere.iOS
+dotnet build src/Fili.PlaySphere.iOS
 ```
 
 ### Build configurations
@@ -44,7 +44,7 @@ dotnet build Fili.PlaySphere.iOS
 Besides `Debug` and `Release` there is **`Debug_DataTest`** — the same debugging experience as `Debug`, but every bit of persisted state lives in a separate app-data folder, so you can throw test data at the app without disturbing your normal install:
 
 ```powershell
-dotnet run --project Fili.PlaySphere.Desktop -c Debug_DataTest
+dotnet run --project src/Fili.PlaySphere.Desktop -c Debug_DataTest
 ```
 
 | | `Debug` / `Release` | `Debug_DataTest` |
@@ -60,13 +60,11 @@ The demo universe is part of what makes this a *data* test: only this configurat
 **Android SDK note:** .NET 10 Android targets API 36. If your Android SDK lacks it, install it with:
 
 ```powershell
-dotnet build Fili.PlaySphere.Android -t:InstallAndroidDependencies -f net10.0-android `
+dotnet build src/Fili.PlaySphere.Android -t:InstallAndroidDependencies -f net10.0-android `
   "-p:AndroidSdkDirectory=$env:LOCALAPPDATA\Android\Sdk" -p:AcceptAndroidSDKLicenses=true
 ```
 
 The Android project automatically prefers `%LOCALAPPDATA%\Android\Sdk` when the API 36 platform is present there.
-
-**TFM note:** the shared UI project and Desktop head target `net8.0`; the Browser/Android/iOS heads target `net10.0-*` because the Avalonia 12 platform packages only ship net10 assemblies.
 
 ## Emulation cores
 
@@ -124,6 +122,7 @@ Inside a data-test build the `LoadDemoContent` flag in that build’s own `confi
 ## Project structure
 
 ```
+src/
 Fili.PlaySphere/            Shared UI project — all features live here
   Models/                  Observable domain models + generated placeholder art
   Services/                Interfaces + mocks, composition root, navigation,
@@ -136,12 +135,15 @@ Fili.PlaySphere/            Shared UI project — all features live here
                            shared card templates
 Fili.PlaySphere.Domain/             Domain models shared by frontend and content packs
 Fili.PlaySphere.DemoContent/        Fictional demo universe (loaded via config.json)
+Fili.PlaySphere.Stores/             Store backends (Steam, legendary, nile, GOG), OAuth, folder import
 Fili.PlaySphere.Emulation/          Emulator-core abstractions (IEmulatorCore)
 Fili.PlaySphere.Emulation.GameBoy/  Game Boy / Game Boy Color core
 Fili.PlaySphere.Desktop/    Windows / macOS / Linux bootstrap
 Fili.PlaySphere.Browser/    WebAssembly bootstrap
 Fili.PlaySphere.Android/    Android bootstrap
 Fili.PlaySphere.iOS/        iOS bootstrap
+tst/
+Fili.PlaySphere.UnitTests/  Headless UI tests (xunit v3, Avalonia.Headless) on the real App
 ```
 
 ## Architecture in brief
@@ -164,7 +166,7 @@ Fili.PlaySphere.iOS/        iOS bootstrap
 
 ## Known limitations
 
-- "Play", "Export" and similar actions show explanatory dialogs — no real emulation or I/O
-- Settings and collections are in-memory only; nothing persists across restarts
+- On the fictional demo games, "Play", "Export" and similar actions show explanatory dialogs; real play is through ROMs and store backends
+- Settings persist in `config.json`; favourites, ratings and collections are in memory only and do not survive a restart
 - Scroll position isn't preserved across navigation (section state is)
 - Gamepads are read on desktop only; the browser, Android and iOS heads rely on whatever the platform maps to keys
