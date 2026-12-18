@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Services;
@@ -88,6 +89,44 @@ public class PaletteTokenTests
             Assert.IsType<Color>(app.FindResource("FiliLinesInputsColor"))));
 
         Assert.True(Contrast(text, ground) >= 4.5, $"{text} on {ground}: {Contrast(text, ground):0.00}:1");
+    });
+
+    public static TheoryData<AppTheme, string> PaletteColours()
+    {
+        var data = new TheoryData<AppTheme, string>();
+        foreach (var theme in new[] { AppTheme.ArcadeDark, AppTheme.HighContrast })
+            foreach (var colour in new[] { "Primary", "Secondary", "Tertiary", "Info", "Success", "Warning", "Error", "Dark" })
+                data.Add(theme, colour);
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(PaletteColours))]
+    public Task AColoursTextAndLinesAreThePalettesAndReadOnItsGrounds(AppTheme theme, string colour) => UiThread.RunAsync(() =>
+    {
+        // Since the theme's 1.1.0 and 1.2.0 a colour paints text with `…TextColor` and lines and
+        // glyphs with `…NonTextColor`. A palette that leaves them out shows the theme's purple
+        // there - which may well pass a contrast check, so the keys must be the palette's own.
+        var source = theme == AppTheme.HighContrast ? "Palette.HighContrast.axaml" : "Palette.Dark.axaml";
+        var palette = new ResourceInclude(new Uri("avares://Fili.PlaySphere/"))
+        {
+            Source = new Uri($"avares://Fili.PlaySphere/Styles/{source}"),
+        }.Loaded;
+        var (textKey, lineKey) = ($"Fili{colour}TextColor", $"Fili{colour}NonTextColor");
+        Assert.True(palette.ContainsKey(textKey), $"{source} does not set {textKey}");
+        Assert.True(palette.ContainsKey(lineKey), $"{source} does not set {lineKey}");
+
+        var (text, line, page, surface) = WithPalette(theme, app => (
+            Assert.IsType<Color>(app.FindResource(textKey)),
+            Assert.IsType<Color>(app.FindResource(lineKey)),
+            Assert.IsType<Color>(app.FindResource("FiliBackgroundColor")),
+            Assert.IsType<Color>(app.FindResource("FiliSurfaceColor"))));
+
+        foreach (var ground in new[] { page, surface })
+        {
+            Assert.True(Contrast(text, ground) >= 4.5, $"{textKey} {text} on {ground}: {Contrast(text, ground):0.00}:1");
+            Assert.True(Contrast(line, ground) >= 3, $"{lineKey} {line} on {ground}: {Contrast(line, ground):0.00}:1");
+        }
     });
 
     private static double Contrast(Color a, Color b)

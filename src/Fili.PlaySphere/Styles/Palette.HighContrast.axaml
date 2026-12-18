@@ -83,6 +83,26 @@
     <Color x:Key="FiliDarkDarkenColor">#000000</Color>
     <Color x:Key="FiliDarkLightenColor">#151515</Color>
 
+    <!-- Text and line/glyph colours (the theme's 1.1.0 and 1.2.0 keys), by Palette.Dark's rule:
+         every pastel here reads as itself, so only `dark` (black) is lifted, to a grey that
+         reaches 4.5:1 as text and 3:1 as a line. -->
+    <Color x:Key="FiliPrimaryTextColor">#FFD400</Color>
+    <Color x:Key="FiliPrimaryNonTextColor">#FFD400</Color>
+    <Color x:Key="FiliSecondaryTextColor">#FF9DDB</Color>
+    <Color x:Key="FiliSecondaryNonTextColor">#FF9DDB</Color>
+    <Color x:Key="FiliTertiaryTextColor">#C8B4FF</Color>
+    <Color x:Key="FiliTertiaryNonTextColor">#C8B4FF</Color>
+    <Color x:Key="FiliInfoTextColor">#9CD4FF</Color>
+    <Color x:Key="FiliInfoNonTextColor">#9CD4FF</Color>
+    <Color x:Key="FiliSuccessTextColor">#9CFFC0</Color>
+    <Color x:Key="FiliSuccessNonTextColor">#9CFFC0</Color>
+    <Color x:Key="FiliWarningTextColor">#FFE066</Color>
+    <Color x:Key="FiliWarningNonTextColor">#FFE066</Color>
+    <Color x:Key="FiliErrorTextColor">#FF9AA8</Color>
+    <Color x:Key="FiliErrorNonTextColor">#FF9AA8</Color>
+    <Color x:Key="FiliDarkTextColor">#7C7C7C</Color>
+    <Color x:Key="FiliDarkNonTextColor">#7C7C7C</Color>
+
     <Color x:Key="FiliBackgroundColor">#000000</Color>
     <Color x:Key="FiliBackgroundGrayColor">#000000</Color>
     <Color x:Key="FiliSurfaceColor">#0D0D0D</Color>

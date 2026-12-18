@@ -12,7 +12,7 @@ paths:
 ## The UI is MudBlazor, drawn by the theme
 
 The look comes from the NuGet package `Fili.MudAvalonia.Theme` (assembly and `avares://` paths
-`Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props` (1.0.1, on Avalonia 12.1.5). It replaces
+`Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props` (1.2.1, on Avalonia 12.2.2). It replaces
 `FluentTheme` and carries its own forked base, so there is no `Avalonia.Themes.*` reference here.
 Its public surface is its README's class list, `docs/controls.md` and `docs/mudblazor-parity.md`;
 write a screen as you would in MudBlazor and use the class the parity doc names.
@@ -99,8 +99,11 @@ the theme's tokens:
   whole dictionary, so the theme's controls follow High Contrast instead of staying cyan. The app
   runs the `Dark` variant under both palettes, so elevation is a shadow in high contrast too; a
   raised surface that must stand off black keeps a line (the top bar, the popover, the dialog).
-- **A colour is five tokens.** Every `Fili{Color}Color` a palette overrides comes with its
-  `…ContrastTextColor`, `…HoverColor`, `…DarkenColor` and `…LightenColor`, and
+- **A colour is seven tokens.** Every `Fili{Color}Color` a palette overrides comes with its
+  `…ContrastTextColor`, `…HoverColor`, `…DarkenColor` and `…LightenColor`, its
+  `…TextColor` (the colour as text, 4.5:1; theme 1.1.0) and `…NonTextColor` (as a line or
+  glyph, 3:1; theme 1.2.0) - each the colour itself where it reads, else its hue lightened
+  until it does, and `PaletteTokenTests` checks both are the palette's own - and
   `FiliActionDefaultColor` with `FiliActionDefaultHoverColor`; left out, a state keeps the
   theme's own value. The shades are derived as MudBlazor derives them (Hover the colour at 0x0F,
   Darken and Lighten its HSL lightness -/+ 0.075 with MudColor's rounding); the palette comments

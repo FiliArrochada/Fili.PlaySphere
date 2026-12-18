@@ -48,7 +48,7 @@
          brush derived from it.
          ========================================================================== -->
 
-    <!-- A colour is five tokens: the colour, its contrast text, and the three shades the
+    <!-- A colour is five tokens (and two more below): the colour, its contrast text, and the three shades the
          theme paints its states in - `…Hover` (the colour at MudBlazor's HoverOpacity, 0.06 ->
          0F: text and outlined hover, a selected row, a selected outlined chip), `…Darken` (a
          filled control's hover, focus and press) and `…Lighten`. Override the colour alone and
@@ -100,6 +100,30 @@
     <Color x:Key="FiliDarkHoverColor">#0F07070F</Color>
     <Color x:Key="FiliDarkDarkenColor">#000000</Color>
     <Color x:Key="FiliDarkLightenColor">#14142A</Color>
+
+    <!-- And two more since the theme's 1.1.0 and 1.2.0: a colour as TEXT (a link, a text button,
+         a selected tab, row or nav link, a colour class on text) is `…TextColor`, and as a LINE
+         or GLYPH (a checked box, a switch, a slider, a progress bar, a focused underline, a tab
+         indicator, a coloured icon) is `…NonTextColor`. Left out, they keep the theme's purple.
+         Each is the colour itself where it already reads - text at 4.5:1 on the page, the surface
+         and the colour at 12% over either; a line at 3:1 on those, a filled field's fill and the
+         6% hover tint - and otherwise the same hue lightened (HSL) until it does. -->
+    <Color x:Key="FiliPrimaryTextColor">#23D9E7</Color>
+    <Color x:Key="FiliPrimaryNonTextColor">#23D9E7</Color>
+    <Color x:Key="FiliSecondaryTextColor">#FF368C</Color>
+    <Color x:Key="FiliSecondaryNonTextColor">#FF2E88</Color>
+    <Color x:Key="FiliTertiaryTextColor">#A273FF</Color>
+    <Color x:Key="FiliTertiaryNonTextColor">#9D6BFF</Color>
+    <Color x:Key="FiliInfoTextColor">#4E9BFF</Color>
+    <Color x:Key="FiliInfoNonTextColor">#4E9BFF</Color>
+    <Color x:Key="FiliSuccessTextColor">#3DFF8A</Color>
+    <Color x:Key="FiliSuccessNonTextColor">#3DFF8A</Color>
+    <Color x:Key="FiliWarningTextColor">#FFD447</Color>
+    <Color x:Key="FiliWarningNonTextColor">#FFD447</Color>
+    <Color x:Key="FiliErrorTextColor">#FF5470</Color>
+    <Color x:Key="FiliErrorNonTextColor">#FF5470</Color>
+    <Color x:Key="FiliDarkTextColor">#7C7CC2</Color>
+    <Color x:Key="FiliDarkNonTextColor">#7070BC</Color>
 
     <Color x:Key="FiliBackgroundColor">#0B0B16</Color>
     <Color x:Key="FiliBackgroundGrayColor">#07070F</Color>
