@@ -19,8 +19,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- GOG API client. Referenced by path until GogNet is published to NuGet. -->
-    <ProjectReference Include="..\..\..\Gog.NET\src\GogNet\GogNet.csproj" />
+    <!-- GOG API client (public, anonymous endpoints only), from nuget.org. -->
+    <PackageReference Include="GogNet" />
   </ItemGroup>
 
   <ItemGroup>

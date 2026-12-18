@@ -26,6 +26,9 @@
              head's capture mode renders every section to compare before and after. -->
         <PackageVersion Include="Fili.MudAvalonia.Theme" Version="1.2.1" />
 
+        <!-- GOG API client: public, anonymous endpoints (box art, tile logos). -->
+        <PackageVersion Include="GogNet" Version="2.0.0.1" />
+
         <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
 
         <!-- Gamepad input on the Desktop head: SDL3 bindings with the native SDL3 library
