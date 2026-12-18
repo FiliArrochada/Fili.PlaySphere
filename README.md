@@ -113,7 +113,7 @@ Signing in is purely additive: it appends the rest of your account's library on 
 
 Stores without any of the above fall back to the simulated flow with fictional demo entitlements. Each store card shows its backend status (real vs simulated). Automated installs through the backends, Steam's online library (needs a Web API key) and Amazon in-app sign-in remain outstanding.
 
-A complete capability list with real-vs-simulated status lives in **[FUNCTIONALITY.md](FUNCTIONALITY.md)** — that registry is updated with every functional change.
+What exists, real or simulated and how each part is checked, is in **[docs/built.md](docs/built.md)**; what is left is in [docs/plan.md](docs/plan.md), and the reasons in [docs/decisions.md](docs/decisions.md).
 
 ## Demo content
 

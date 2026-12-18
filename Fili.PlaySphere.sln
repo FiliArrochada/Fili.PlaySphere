@@ -23,7 +23,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		AGENTS.md = AGENTS.md
 		Directory.Build.props = Directory.Build.props
 		Directory.Packages.props = Directory.Packages.props
-		FUNCTIONALITY.md = FUNCTIONALITY.md
+		docs\built.md = docs\built.md
+		docs\plan.md = docs\plan.md
+		docs\decisions.md = docs\decisions.md
 		LICENSE.txt = LICENSE.txt
 		README.md = README.md
 	EndProjectSection

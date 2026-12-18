@@ -10,8 +10,13 @@ Steam/Epic/GOG/Amazon). Except for the Game Boy core, emulation, downloading, st
 sync are mocked behind service interfaces. `tst/Fili.PlaySphere.UnitTests` holds headless UI tests
 that run the real `App` (xunit v3, Avalonia.Headless).
 
-**MANDATORY: `FUNCTIONALITY.md` at the repo root is the functionality registry. Whenever you add,
-remove or change any functionality, update that file in the same change — no exceptions.**
+**The trail of work:** `docs/built.md` is what exists (area by area, with the code, the test or
+live run that checks it, and since when), `docs/plan.md` what is left, and `docs/decisions.md` the
+owner's decisions (D1…, in their own words, dated), open questions (Q1…) and choices made without
+the owner (C1…). **Whenever you add, remove or change functionality, update built.md in the same
+change**, and move a finished plan item there. A decision the owner makes in a session goes into
+decisions.md in that session; a recommendation they have not confirmed is a question. A git
+script's commit body names the decision, question or plan row it carries out.
 
 Published identities stay dotless: `com.filiarrochada.filiplaysphere`, the `%AppData%\FiliPlaySphere`
 app-data folder (moving it would orphan an install's config, saves and store sessions).
@@ -137,3 +142,4 @@ All frontend features live in **Fili.PlaySphere**:
 - `.claude/rules/stores.md` — store backends, OAuth, offline folders, the two account invariants.
 - `.claude/rules/theming.md` — palettes, using the theme's classes, what stays the app's own, style files.
 - `.claude/rules/views.md` — responsive shell, sidebar, dialogs.
+- `docs/built.md`, `docs/plan.md`, `docs/decisions.md` — the trail of work (above); `README.md`.
