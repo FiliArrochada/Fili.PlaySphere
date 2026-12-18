@@ -209,9 +209,12 @@ public partial class MainViewModel : ViewModelBase
         SelectSection(item);
     }
 
-    /// <summary>Called by the shell view once a TopLevel exists (file pickers need it).</summary>
-    public void AttachTopLevel(Avalonia.Controls.TopLevel? topLevel) =>
+    /// <summary>Called by the shell view once a TopLevel exists (file pickers and the gamepad need it).</summary>
+    public void AttachTopLevel(Avalonia.Controls.TopLevel? topLevel)
+    {
         _services.FilePicker.TopLevel = topLevel;
+        _services.GamepadNavigator.Attach(topLevel);
+    }
 
     /// <summary>Section jump used by AppCommands.OpenSection (Home links, empty states).</summary>
     public void OpenSectionByTitle(string title)

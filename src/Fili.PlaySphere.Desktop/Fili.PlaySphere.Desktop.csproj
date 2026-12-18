@@ -5,6 +5,8 @@
     See https://docs.avaloniaui.net/docs/guides/platforms/platform-specific-code/dotnet for more details.-->
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <!-- SDL3's gamepad API passes events and handles by pointer. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -16,6 +18,8 @@
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Headless" />
     <PackageReference Include="Avalonia.Skia" />
+    <!-- Reads gamepads (and the virtual pad a game-streaming client creates). -->
+    <PackageReference Include="ppy.SDL3-CS" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport" >
       <IncludeAssets Condition="'$(Configuration)' != 'Debug' and '$(Configuration)' != 'Debug_DataTest'">None</IncludeAssets>
       <PrivateAssets Condition="'$(Configuration)' != 'Debug' and '$(Configuration)' != 'Debug_DataTest'">All</PrivateAssets>

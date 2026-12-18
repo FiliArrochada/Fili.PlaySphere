@@ -28,6 +28,10 @@
 
         <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
 
+        <!-- Gamepad input on the Desktop head: SDL3 bindings with the native SDL3 library
+             bundled per runtime (zlib-licensed SDL, MIT bindings). -->
+        <PackageVersion Include="ppy.SDL3-CS" Version="2026.1002.1" />
+
         <!-- Tests: xunit v3 under the VSTest adapter, so plain `dotnet test` runs them. -->
         <PackageVersion Include="xunit.v3" Version="3.1.0" />
         <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />

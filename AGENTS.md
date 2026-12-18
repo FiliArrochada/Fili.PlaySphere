@@ -81,6 +81,14 @@ All frontend features live in **Fili.PlaySphere**:
   frame loop, blits `VideoBuffer` into a Bgra8888 `WriteableBitmap` (row-by-row `Marshal.Copy`, no
   unsafe), keyboard map + on-screen pad in code-behind, `XYFocus` disabled inside the player so
   arrow keys reach the game. Pages get `OnDeactivated()` (pause + save battery on navigate-away).
+- **Gamepad:** a head supplies an `IGamepadService` through `GamepadInput.Factory` before the app
+  starts (Desktop: `SdlGamepadService`, SDL3 on its own thread, gamepad subsystem only, merged
+  pads, left stick as D-pad); elsewhere it is `NullGamepadService`. `GamepadNavigator` (attached
+  to the TopLevel in `MainViewModel.AttachTopLevel`) raises the matching key on the focused
+  element with `KeyDeviceType.Gamepad`, so screens need no gamepad code of their own; a page
+  wanting raw buttons calls `Capture` (the player does, in `OnActivated`), and Guide always stays
+  Escape so a game can be left. Keep `Fili.PlaySphere` free of SDL: it is shared with the
+  browser and mobile heads.
 - **`Services/AppCommands.cs`:** static app-wide commands (`OpenGame`, `ToggleFavourite`,
   `PauseDownload`, …) bound in item DataTemplates via `{x:Static s:AppCommands.X}` to avoid
   ancestor-lookup bindings. Initialized in `App.OnFrameworkInitializationCompleted`; `AttachShell`

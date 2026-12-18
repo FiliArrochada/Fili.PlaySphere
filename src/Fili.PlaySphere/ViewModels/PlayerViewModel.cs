@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Emulation;
 using Fili.PlaySphere.Emulation.GameBoy;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Services.Gamepad;
 
 namespace Fili.PlaySphere.ViewModels;
 
@@ -26,10 +27,13 @@ public partial class PlayerViewModel : PageViewModel
     private DateTime _fpsWindowStart = DateTime.Now;
     private int _framesInWindow;
     private bool _userPaused;
+    private readonly GamepadNavigator _gamepad;
+    private IDisposable? _gamepadCapture;
 
     public PlayerViewModel(AppServices services, IEmulatorCore core, string romFileName)
     {
         _core = core;
+        _gamepad = services.GamepadNavigator;
         _romFileName = romFileName;
 
         Screen = new WriteableBitmap(
@@ -92,12 +96,43 @@ public partial class PlayerViewModel : PageViewModel
     [RelayCommand]
     private void ToggleTouchControls() => ShowTouchControls = !ShowTouchControls;
 
-    public override void OnActivated() => ApplyPauseState(pausedByNavigation: false);
+    public override void OnActivated()
+    {
+        ApplyPauseState(pausedByNavigation: false);
+        _gamepadCapture ??= _gamepad.Capture(OnGamepadButton);
+    }
 
     public override void OnDeactivated()
     {
+        _gamepadCapture?.Dispose();
+        _gamepadCapture = null;
+        foreach (var button in Enum.GetValues<EmulatorButton>())
+            _core.SetButton(button, false);
         ApplyPauseState(pausedByNavigation: true);
         SaveBattery();
+    }
+
+    /// <summary>
+    /// The pad drives the console directly while the player is on screen. Face buttons map by
+    /// position, as on the original hardware: the bottom one is B, the right one is A. Guide
+    /// never arrives here; the navigator keeps it to leave the game.
+    /// </summary>
+    private void OnGamepadButton(GamepadButton button, bool pressed)
+    {
+        EmulatorButton? target = button switch
+        {
+            GamepadButton.DPadUp => EmulatorButton.Up,
+            GamepadButton.DPadDown => EmulatorButton.Down,
+            GamepadButton.DPadLeft => EmulatorButton.Left,
+            GamepadButton.DPadRight => EmulatorButton.Right,
+            GamepadButton.East => EmulatorButton.A,
+            GamepadButton.South => EmulatorButton.B,
+            GamepadButton.Start => EmulatorButton.Start,
+            GamepadButton.Back => EmulatorButton.Select,
+            _ => null,
+        };
+        if (target is { } emulatorButton)
+            _core.SetButton(emulatorButton, pressed);
     }
 
     private void ApplyPauseState(bool pausedByNavigation)

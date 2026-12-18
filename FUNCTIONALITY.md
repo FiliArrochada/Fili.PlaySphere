@@ -4,7 +4,7 @@
 
 **Legend:** ✅ real · 🔶 simulated / mock (interface-first, real backend pluggable) · 🚧 partial
 
-Last updated: 2026-11-05 (Avalonia 12.1.5 and Fili.MudAvalonia.Theme 1.0.1; net10.0, the UI fully MudBlazor through the theme, Arcade Dark palette kept)
+Last updated: 2026-11-09 (gamepad input through SDL3 on the Desktop head; Avalonia 12.1.5 and Fili.MudAvalonia.Theme 1.0.1, net10.0)
 
 ---
 
@@ -20,6 +20,7 @@ Last updated: 2026-11-05 (Avalonia 12.1.5 and Fili.MudAvalonia.Theme 1.0.1; net1
 | Notifications / activity flyout | 🔶 | In-memory feed; real events (installs, syncs) publish into it. An overlay like the dialogs: focus moves in, Tab and the arrows stay in it, Escape or a click outside closes it and focus returns to the bell |
 | Profile | 🔶 | Placeholder dialog, no accounts |
 | Directional (XY / gamepad-style) focus navigation | ✅ | Disabled inside the emulator player |
+| **Gamepad navigation** (Desktop head) | ✅ | Every connected pad, read through SDL3 (`ppy.SDL3-CS`, `SdlGamepadService`), including the virtual pad a streaming client (Moonlight via Sunshine) creates. `GamepadNavigator` turns buttons into the keys the UI already handles, marked `KeyDeviceType.Gamepad`: D-pad / left stick = arrows (repeat while held), South (A) = Enter, East (B) and Guide = Escape, North (Y) = Ctrl+K search, shoulders = Shift+Tab / Tab; the first direction with nothing focused lands on the first control. Ignored while the window is inactive. Browser/Android/iOS have no service yet (`NullGamepadService`). Not yet tried with a physical pad or through Moonlight (`GamepadNavigatorTests`) |
 | Overlay dialog system (keyboard/touch/mouse dismissable) | ✅ | Confirm, message, collection edit, select games, download options, save details, welcome. Every overlay (dialog, More sheet, notifications) holds the keyboard: focus moves into it, Tab/Shift+Tab cycle inside it skipping buttons whose command cannot run, unhandled arrow/D-pad presses stay inside it, focus returns on close; keyboard moves show the theme's focus ring (`ShellDrawerTests`) |
 | Heroic-style grouped sidebar | ✅ | Account block at top, then LIBRARY / STORES / MANAGE groups and pinned footer utilities. Each group is the theme's MudNavMenu (`nav` on a `TreeView`) fed by `MainViewModel` (`LibraryNavItems`, `StoreMenu`, `ManageMenu`, `LinkMenu`); the active link is always the section on screen, and a row runs on a click, Enter or Space, never because an arrow key passed over it (`MainView.axaml.cs`, pinned by `ShellDrawerTests`) |
 | Sidebar store links (one row per storefront), folding under the Stores group | ✅ | Stores is a MudNavGroup: "All stores" (the Stores section), then Steam / Epic / GOG / Amazon straight to their store page, status in the tooltip; the list follows `StoreService.Stores`, so it follows detection; the group's own arrow folds it away like Heroic’s store submenu (`IsStoreListExpanded`) |
@@ -104,6 +105,7 @@ Last updated: 2026-11-05 (Avalonia 12.1.5 and Fili.MudAvalonia.Theme 1.0.1; net1
 | Open ROM via file picker (.gb/.gbc) | ✅ | Home hero + Consoles empty state |
 | Player screen: ~59.7 fps loop, pixel-perfect scaling, FPS counter, pause/reset | ✅ | |
 | Input: keyboard (arrows/Z/X/Enter/Space, P pause, R reset) + on-screen touch pad | ✅ | |
+| Input: gamepad (Desktop head) | ✅ | The player captures the pad while on screen: D-pad / left stick, East = A, South = B (by position, as on the hardware), Start, Back = Select; Guide leaves the game. Buttons are let go when the player is left |
 | Battery-backed cartridge saves persisted per ROM | ✅ | `.sav` files in app-data; fail-soft on browser |
 | Save states | ❌ planned | |
 | Game Boy Advance core | ❌ planned | Separate ARM core project |

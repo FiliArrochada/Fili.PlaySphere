@@ -1,5 +1,6 @@
 ﻿using System;
 using Avalonia;
+using Fili.PlaySphere.Services.Gamepad;
 
 namespace Fili.PlaySphere.Desktop;
 
@@ -26,6 +27,9 @@ sealed class Program
                 width: width >= 0 && width + 1 < args.Length && double.TryParse(args[width + 1], out var w) ? w : 1440);
             return;
         }
+
+        // Controllers, read through SDL3 (including a streaming client's virtual pad).
+        GamepadInput.Factory = () => new SdlGamepadService();
 
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }

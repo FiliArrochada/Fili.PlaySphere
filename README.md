@@ -77,7 +77,7 @@ Real emulation is arriving core by core, starting with the Game Boy family:
 - **Fili.PlaySphere.Emulation** — core abstractions every console core implements (`IEmulatorCore`: frame stepping, 0xAARRGGBB framebuffer, buttons, battery-RAM persistence)
 - **Fili.PlaySphere.Emulation.GameBoy** — Game Boy / Game Boy Color (DMG + CGB) core: full SM83 interpreter, MBC1/2/3/5 mappers, scanline PPU with CGB palettes/VRAM banks, timer, joypad, OAM DMA + CGB HDMA and double-speed mode. Audio is register-stubbed (no synthesis yet), and the core has not yet been validated against hardware test ROMs. Game Boy Advance is different (ARM) hardware and will be a separate core.
 
-**Playing:** hit **Play a ROM…** on Home (or in the Consoles empty state) and pick a `.gb`/`.gbc` file. The player screen runs the core at ~59.7 fps with pixel-perfect scaling, keyboard controls (arrows, `Z` = B, `X` = A, `Enter` = Start, `Space` = Select, `P` = pause, `R` = reset) and an on-screen touch pad for mobile. Battery-backed cartridge saves persist to the app-data folder automatically.
+**Playing:** hit **Play a ROM…** on Home (or in the Consoles empty state) and pick a `.gb`/`.gbc` file. The player screen runs the core at ~59.7 fps with pixel-perfect scaling, keyboard controls (arrows, `Z` = B, `X` = A, `Enter` = Start, `Space` = Select, `P` = pause, `R` = reset), gamepad controls on desktop (D-pad or left stick, the right face button = A, the bottom one = B, Start, Back = Select, Guide to leave the game) and an on-screen touch pad for mobile. Battery-backed cartridge saves persist to the app-data folder automatically.
 
 ## Store management
 
@@ -159,6 +159,7 @@ Fili.PlaySphere.iOS/        iOS bootstrap
 ## Accessibility
 
 - Visible focus rings and directional (d-pad/arrow) focus navigation throughout
+- Gamepad navigation on desktop (read through SDL3, so a game-streaming client's virtual pad works too): D-pad or left stick to move, A to select, B or Guide to go back, Y to search, the shoulder buttons to jump between areas
 - MudBlazor's control sizes; `AutomationProperties.Name` and a tooltip on all icon-only actions
 - State is never conveyed by colour alone (chips pair colour with text, icons with shape)
 - High-contrast theme and reduced-motion preference in **Settings → Appearance / Accessibility**
@@ -168,4 +169,4 @@ Fili.PlaySphere.iOS/        iOS bootstrap
 - "Play", "Export" and similar actions show explanatory dialogs — no real emulation or I/O
 - Settings and collections are in-memory only; nothing persists across restarts
 - Scroll position isn't preserved across navigation (section state is)
-- Gamepad support relies on OS-level mapping to keyboard/XY focus events
+- Gamepads are read on desktop only; the browser, Android and iOS heads rely on whatever the platform maps to keys

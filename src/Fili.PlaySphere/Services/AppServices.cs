@@ -1,5 +1,6 @@
 using Fili.PlaySphere.Content;
 using Fili.PlaySphere.DemoContent;
+using Fili.PlaySphere.Services.Gamepad;
 
 namespace Fili.PlaySphere.Services;
 
@@ -29,6 +30,8 @@ public class AppServices
         Dialogs = new DialogService();
         Emulation = new EmulationService();
         FilePicker = new FilePickerService();
+        // A head that reads controllers (Desktop) supplies the service; elsewhere there is none.
+        GamepadNavigator = new GamepadNavigator(GamepadInput.Factory?.Invoke() ?? new NullGamepadService());
 
         // Store artwork resolves in the background; games show generated art until it lands.
         CoverImages = new CoverImageService(Config);
@@ -51,4 +54,5 @@ public class AppServices
     public IEmulationService Emulation { get; }
     public FilePickerService FilePicker { get; }
     public CoverImageService CoverImages { get; }
+    public GamepadNavigator GamepadNavigator { get; }
 }
