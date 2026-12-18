@@ -9,8 +9,11 @@ never reused; a decision is superseded, never edited away.
 None recorded yet. When the records were gathered (2026-12-18), no owner's words about this app
 were found: the repo's docs and commit messages state its rules without quoting anyone, MemPalace
 holds only agents' summaries of the work, there is no handoff for it, and the transcripts of the
-sessions that built it (2026-07 to 2026-11) are no longer kept. The rules the app follows are
-therefore listed below as choices made without the owner, for the owner to confirm or reverse.
+sessions that built it (2026-07 to 2026-11) are no longer kept. The transcripts still kept (from
+2026-11-14) were searched again the same day for the topic of every question and choice below;
+none of the owner's own messages or question-dialog answers speaks of this app. The rules the app
+follows are therefore listed below as choices made without the owner, for the owner to confirm or
+reverse.
 
 Workspace-wide decisions that also bind this repo are in the workspace `AGENTS.md` and are not
 repeated here: the publisher `FiliArrochada` and the `com.filiarrochada.*` ids, the all-rights-reserved
