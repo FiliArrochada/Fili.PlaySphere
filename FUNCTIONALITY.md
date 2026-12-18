@@ -15,6 +15,7 @@ Last updated: 2026-11-05 (Avalonia 12.1.5 and Fili.MudAvalonia.Theme 1.0.1; net1
 | Responsive shell (drawer / mini drawer / bottom nav + "More" sheet) | ✅ | Width classes: compact <720, medium <1160, wide. The drawer is the theme's MudDrawer, a `SplitView`: open on wide, the 56px mini drawer (icons only) on medium, gone on compact. Styles use `:is(UserControl)` and set the drawer's mode and open state, never local values — both are required for the classes to take effect |
 | Back-stack navigation, cached top-level sections | ✅ | `NavigationService`; section state survives switching |
 | Global search entry (Ctrl+K), Escape to dismiss/back | ✅ | |
+| Application icon | ✅ | Approved icon on desktop, Android and browser; iOS asset catalog is present but not verified on a Mac |
 | Downloads indicator with pending badge | ✅ | Counts simulated queue items; the count is the theme's MudBadge on the top bar's downloads icon and on the bottom nav, hidden at zero |
 | Notifications / activity flyout | 🔶 | In-memory feed; real events (installs, syncs) publish into it. An overlay like the dialogs: focus moves in, Tab and the arrows stay in it, Escape or a click outside closes it and focus returns to the bell |
 | Profile | 🔶 | Placeholder dialog, no accounts |

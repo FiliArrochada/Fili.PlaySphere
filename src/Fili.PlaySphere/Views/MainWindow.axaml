@@ -6,7 +6,7 @@
         xmlns:views="using:Fili.PlaySphere.Views"
         mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
         x:Class="Fili.PlaySphere.Views.MainWindow"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/fili-icon.ico"
         Title="FiliPlaySphere"
         Width="1280" Height="800"
         MinWidth="360" MinHeight="480"

@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <BundleResource Include="Assets.xcassets\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Avalonia.iOS" />
   </ItemGroup>
 
