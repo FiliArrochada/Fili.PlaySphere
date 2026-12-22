@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Headless;
 using Fili.PlaySphere.UnitTests;
@@ -13,11 +14,19 @@ namespace Fili.PlaySphere.UnitTests;
 
 public class TestAppBuilder
 {
-    public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>()
+    /// <summary>
+    /// The app follows the OS language when config.json names none, so the run fixes it: tests
+    /// read the English text whatever language the machine running them has.
+    /// </summary>
+    public static AppBuilder BuildAvaloniaApp()
+    {
+        CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("en-GB");
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-GB");
+        return AppBuilder.Configure<App>()
             .UseSkia()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .WithInterFont();
+    }
 }
 
 /// <summary>

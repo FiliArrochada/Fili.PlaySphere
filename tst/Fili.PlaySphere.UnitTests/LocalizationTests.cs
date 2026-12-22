@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -154,28 +155,60 @@ public sealed partial class LocalizationTests
     }
 
     /// <summary>
-    /// Read directly, not through the fallback: with English the only language, a tag that was not
-    /// understood would still end at English.
+    /// Run under an OS language the app does not ship, so only the preference can pick the
+    /// language. A Brazilian tag gets European Portuguese, the nearest the app has.
     /// </summary>
     [Theory]
-    [InlineData("eng")]
-    [InlineData("en")]
-    [InlineData("en-GB")]
-    [InlineData(" EN-us ")]
-    public void ALanguageIsFoundByItsCodeOrTag(string preference) =>
-        Assert.Equal("eng", Localizer.Normalize(preference), ignoreCase: true);
+    [InlineData("eng", "eng")]
+    [InlineData("en", "eng")]
+    [InlineData("en-GB", "eng")]
+    [InlineData(" EN-us ", "eng")]
+    [InlineData("por", "por")]
+    [InlineData("pt", "por")]
+    [InlineData("pt-PT", "por")]
+    [InlineData(" PT-br ", "por")]
+    public void ALanguageIsFoundByItsCodeOrTag(string preference, string expected) =>
+        UnderOsLanguage("de-DE", () =>
+        {
+            var localizer = new Localizer();
+            localizer.SetLanguage(preference);
+            Assert.Equal(expected, localizer.Current.Iso6392);
+        });
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("klingon")]
     [InlineData("tlh")]
-    public void AnUnknownLanguageFallsBackToEnglish(string? preference)
+    public void AnUnknownLanguageFollowsTheOs(string? preference)
     {
-        var localizer = new Localizer();
-        localizer.Use(Shouting.Create());
-        localizer.SetLanguage(preference);
-        Assert.Equal("eng", localizer.Current.Iso6392);
+        UnderOsLanguage("pt-PT", () =>
+        {
+            var localizer = new Localizer();
+            localizer.SetLanguage(preference);
+            Assert.Equal("por", localizer.Current.Iso6392);
+        });
+        UnderOsLanguage("de-DE", () =>
+        {
+            var localizer = new Localizer();
+            localizer.Use(Shouting.Create());
+            localizer.SetLanguage(preference);
+            Assert.Equal("eng", localizer.Current.Iso6392);
+        });
+    }
+
+    private static void UnderOsLanguage(string culture, Action test)
+    {
+        var before = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        try
+        {
+            test();
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
     }
 
     private static Game InstalledGame() => new()

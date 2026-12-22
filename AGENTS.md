@@ -133,7 +133,8 @@ All frontend features live in **Fili.PlaySphere**:
 - **No text a person reads is written in a view or in code.** A view binds
   `{loc:Localize Area_Thing}` (`xmlns:loc="using:Fili.PlaySphere.Services"`); a view model or
   service reads `AppServices.Localizer.Current.Area_Thing`, never `Localizer.Instance`. Add the key
-  to the area's `IMessages` and `English` files, in key order; text two areas share is `Common_`.
+  to the area's `IMessages` file and to every language's (`English`, `Portuguese`, which is
+  European Portuguese: ecrã, ficheiro, transferir), in key order; text two areas share is `Common_`.
   Values go in as `{0}` with `string.Format` and a doc comment saying what each takes, never by
   joining translated pieces; counts get `_One`/`_Many`. Logic never compares translated text: an
   option list is a (value, label) pair. Text a page builds in code is reread in
