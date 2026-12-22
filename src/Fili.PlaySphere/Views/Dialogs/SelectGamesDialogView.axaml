@@ -1,15 +1,16 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:vm="using:Fili.PlaySphere.ViewModels.Dialogs"
              xmlns:ctrl="using:Fili.PlaySphere.Controls"
              x:Class="Fili.PlaySphere.Views.Dialogs.SelectGamesDialogView"
              x:DataType="vm:SelectGamesDialogViewModel">
     <Border Classes="dialog" Width="480" MaxWidth="480">
         <Grid RowDefinitions="Auto,Auto,*,Auto" MaxHeight="560">
-            <TextBlock Grid.Row="0" Classes="h6" Text="Add games" Margin="0,0,0,12" />
+            <TextBlock Grid.Row="0" Classes="h6" Text="{loc:Localize Common_AddGames}" Margin="0,0,0,12" />
 
-            <TextBox Grid.Row="1" Text="{Binding Filter}" PlaceholderText="Filter games…"
-                     Margin="0,0,0,10" AutomationProperties.Name="Filter games">
+            <TextBox Grid.Row="1" Text="{Binding Filter}" PlaceholderText="{loc:Localize SelectGamesDialog_FilterGames}"
+                     Margin="0,0,0,10" AutomationProperties.Name="{loc:Localize SelectGamesDialog_FilterGamesName}">
                 <TextBox.InnerLeftContent>
                     <PathIcon Classes="start-icon" Data="{StaticResource IconSearch}" />
                 </TextBox.InnerLeftContent>
@@ -45,9 +46,9 @@
                 <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding SelectionSummary}" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
                     <Button Command="{Binding CancelCommand}" IsCancel="True"
-                            Content="Cancel" />
+                            Content="{loc:Localize Common_Cancel}" />
                     <Button Classes="filled primary" Command="{Binding AddCommand}" IsDefault="True"
-                            Content="Add selected" />
+                            Content="{loc:Localize SelectGamesDialog_AddSelected}" />
                 </StackPanel>
             </Grid>
         </Grid>

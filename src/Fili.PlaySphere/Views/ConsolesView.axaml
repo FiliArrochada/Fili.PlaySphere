@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -13,9 +14,9 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="16" MaxWidth="1360">
             <StackPanel Spacing="2">
-                <TextBlock Classes="h5" Text="Consoles" />
+                <TextBlock Classes="h5" Text="{loc:Localize Common_Consoles}" />
                 <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}"
-                           Text="Every platform in your sphere — from coin-op cabinets to disc drives." />
+                           Text="{loc:Localize Consoles_Intro}" />
             </StackPanel>
 
             <ItemsControl ItemsSource="{Binding Consoles}"
@@ -29,9 +30,9 @@
 
             <ctrl:EmptyStateView IsVisible="{Binding Consoles.Count, Converter={x:Static conv:Conv.IsZero}}"
                                  IconKey="IconGamepad"
-                                 Title="No consoles yet"
-                                 Message="Demo content is turned off. Play a Game Boy ROM directly, or enable the demo universe in Settings → Developer."
-                                 ActionText="Play a ROM…"
+                                 Title="{loc:Localize Consoles_NoConsolesYet}"
+                                 Message="{loc:Localize Consoles_DemoContentIsTurnedOffPlay}"
+                                 ActionText="{loc:Localize Consoles_PlayAROM}"
                                  ActionCommand="{x:Static s:AppCommands.OpenRom}" />
         </StackPanel>
     </ScrollViewer>

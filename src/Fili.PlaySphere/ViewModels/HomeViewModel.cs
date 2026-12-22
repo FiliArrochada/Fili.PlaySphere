@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels;
 
@@ -16,9 +17,19 @@ public partial class HomeViewModel : PageViewModel
     public HomeViewModel(AppServices services)
     {
         _services = services;
+        _playtimeText = string.Format(T.Home_PlaytimeHours, 0);
     }
 
-    public override string Title => "Home";
+    public override string Title => T.Shell_Home;
+
+    private ITranslations T => _services.Localizer.Current;
+
+    protected override void OnLanguageChanged()
+    {
+        if (_loaded)
+            Refresh();
+        base.OnLanguageChanged();
+    }
 
     [ObservableProperty]
     private bool _isLoading = true;
@@ -41,7 +52,7 @@ public partial class HomeViewModel : PageViewModel
     [ObservableProperty] private string _totalGamesText = "0";
     [ObservableProperty] private string _totalConsolesText = "0";
     [ObservableProperty] private string _installedText = "0";
-    [ObservableProperty] private string _playtimeText = "0h";
+    [ObservableProperty] private string _playtimeText;
     [ObservableProperty] private string _achievementsText = "0";
 
     public override async void OnActivated()
@@ -80,6 +91,7 @@ public partial class HomeViewModel : PageViewModel
             var games = library.GamesForConsole(console.Id).ToList();
             FavouriteConsoles.Add(new ConsoleListItem
             {
+                Localizer = _services.Localizer,
                 Console = console,
                 GameCount = games.Count,
                 InstalledCount = games.Count(g => g.IsInstalled)
@@ -93,6 +105,7 @@ public partial class HomeViewModel : PageViewModel
             StoreSummaries.Add(new StoreListItem
             {
                 Store = store,
+                Language = _services.Localizer.Current,
                 GameCount = storeGames.Count,
                 InstalledCount = storeGames.Count(g => g.IsInstalled)
             });
@@ -102,7 +115,7 @@ public partial class HomeViewModel : PageViewModel
                        ?? library.Collections.FirstOrDefault();
         FeaturedCollection = featured == null
             ? null
-            : new CollectionListItem(featured, library.GamesForCollection(featured).ToList());
+            : new CollectionListItem(featured, library.GamesForCollection(featured).ToList(), _services.Localizer);
 
         RecentAchievements.Clear();
         foreach (var achievement in library.Achievements
@@ -124,7 +137,7 @@ public partial class HomeViewModel : PageViewModel
         TotalConsolesText = library.Consoles.Count.ToString();
         InstalledText = library.Games.Count(g => g.IsInstalled).ToString();
         var minutes = library.Games.Sum(g => g.PlaytimeMinutes);
-        PlaytimeText = $"{minutes / 60}h";
+        PlaytimeText = string.Format(T.Home_PlaytimeHours, minutes / 60);
         AchievementsText = $"{library.Achievements.Count(a => a.IsUnlocked)}/{library.Achievements.Count}";
     }
 

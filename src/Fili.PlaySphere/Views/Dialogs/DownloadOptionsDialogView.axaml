@@ -1,12 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:vm="using:Fili.PlaySphere.ViewModels.Dialogs"
              xmlns:ctrl="using:Fili.PlaySphere.Controls"
              x:Class="Fili.PlaySphere.Views.Dialogs.DownloadOptionsDialogView"
              x:DataType="vm:DownloadOptionsDialogViewModel">
     <Border Classes="dialog" Width="440" MaxWidth="440">
         <StackPanel Spacing="14">
-            <TextBlock Classes="h6" Text="Download options" />
+            <TextBlock Classes="h6" Text="{loc:Localize DownloadOptionsDialog_DownloadOptions}" />
 
             <Grid ColumnDefinitions="Auto,*">
                 <ctrl:CoverArtView Width="76" Height="50" InitialsFontSize="14"
@@ -21,37 +22,37 @@
             </Grid>
 
             <Grid ColumnDefinitions="*,Auto" MinHeight="40">
-                <TextBlock Text="Region" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Localize Common_Region}" VerticalAlignment="Center" />
                 <ComboBox Grid.Column="1" MinWidth="130"
                           ItemsSource="{Binding Regions}" SelectedItem="{Binding SelectedRegion}"
-                          AutomationProperties.Name="Download region" />
+                          AutomationProperties.Name="{loc:Localize DownloadOptionsDialog_DownloadRegion}" />
             </Grid>
             <Grid ColumnDefinitions="*,Auto" MinHeight="40">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="Wi-Fi only" />
-                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Wait for an unmetered connection." />
+                    <TextBlock Text="{loc:Localize Common_WiFiOnly}" />
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize DownloadOptionsDialog_WiFiOnlyHelp}" />
                 </StackPanel>
                 <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding WifiOnly}"
                               OnContent="" OffContent=""
-                              AutomationProperties.Name="Wi-Fi only" />
+                              AutomationProperties.Name="{loc:Localize Common_WiFiOnly}" />
             </Grid>
             <Grid ColumnDefinitions="*,Auto" MinHeight="40">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="Install when finished" />
-                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Unpack and add to your library automatically." />
+                    <TextBlock Text="{loc:Localize DownloadOptionsDialog_InstallWhenFinished}" />
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize DownloadOptionsDialog_InstallWhenFinishedHelp}" />
                 </StackPanel>
                 <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding AutoInstall}"
                               OnContent="" OffContent=""
-                              AutomationProperties.Name="Install when finished" />
+                              AutomationProperties.Name="{loc:Localize DownloadOptionsDialog_InstallWhenFinished}" />
             </Grid>
 
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
                 <Button Command="{Binding CancelCommand}" IsCancel="True"
-                        Content="Cancel" />
+                        Content="{loc:Localize Common_Cancel}" />
                 <Button Classes="filled primary" Command="{Binding StartDownloadCommand}" IsDefault="True">
                     <StackPanel Orientation="Horizontal">
                         <PathIcon Classes="start-icon" Data="{StaticResource IconDownload}" />
-                        <TextBlock Text="Start download" />
+                        <TextBlock Text="{loc:Localize DownloadOptionsDialog_StartDownload}" />
                     </StackPanel>
                 </Button>
             </StackPanel>

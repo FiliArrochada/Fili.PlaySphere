@@ -13,7 +13,7 @@ public partial class ConsolesViewModel : PageViewModel
         _services = services;
     }
 
-    public override string Title => "Consoles";
+    public override string Title => _services.Localizer.Current.Common_Consoles;
 
     public ObservableCollection<ConsoleListItem> Consoles { get; } = new();
 
@@ -26,6 +26,7 @@ public partial class ConsolesViewModel : PageViewModel
             Consoles.Add(new ConsoleListItem
             {
                 Console = console,
+                Localizer = _services.Localizer,
                 GameCount = games.Count,
                 InstalledCount = games.Count(g => g.IsInstalled)
             });

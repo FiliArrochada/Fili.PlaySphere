@@ -158,7 +158,7 @@ public class ShellDrawerTests
     private static Shell ShowWithCollectionDialog()
     {
         var shell = Show(1440);
-        _ = shell.Model.Dialogs.ShowAsync(new CollectionEditDialogViewModel());
+        _ = shell.Model.Dialogs.ShowAsync(new CollectionEditDialogViewModel(new Fili.PlaySphere.Translations.Languages.English()));
         Pump(shell.Window);
         return shell;
     }

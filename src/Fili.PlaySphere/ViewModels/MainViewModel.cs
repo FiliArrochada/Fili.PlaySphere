@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels;
 
@@ -39,17 +40,19 @@ public partial class MainViewModel : ViewModelBase
         var settings = new SettingsViewModel(services);
         _search = new SearchViewModel(services);
 
+        // Keys are the sections' stable English names (AppCommands.OpenSection, PFS_START_SECTION);
+        // the titles shown follow the UI language.
         NavItems = new List<NavItem>
         {
-            new("Home", "IconHome", home),
-            new("Library", "IconLibrary", library),
-            new("Consoles", "IconGamepad", consoles),
-            new("Stores", "IconStore", stores),
-            new("Collections", "IconStack", collections),
-            new("Downloads", "IconDownload", downloads),
-            new("Saves", "IconSave", saves),
-            new("Achievements", "IconTrophy", achievements),
-            new("Settings", "IconSettings", settings),
+            new("Home", T.Shell_Home, "IconHome", home),
+            new("Library", T.Library_Title, "IconLibrary", library),
+            new("Consoles", T.Common_Consoles, "IconGamepad", consoles),
+            new("Stores", T.Common_Stores, "IconStore", stores),
+            new("Collections", T.Common_Collections, "IconStack", collections),
+            new("Downloads", T.Common_Downloads, "IconDownload", downloads),
+            new("Saves", T.Common_Saves, "IconSave", saves),
+            new("Achievements", T.Common_Achievements, "IconTrophy", achievements),
+            new("Settings", T.Settings_Settings, "IconSettings", settings),
         };
 
         // Sidebar groups, Heroic-style: library destinations, the store list,
@@ -57,7 +60,7 @@ public partial class MainViewModel : ViewModelBase
         // so selection highlighting and badges stay in sync across sidebar,
         // rail and bottom nav.
         LibraryNavItems = Pick("Home", "Library", "Consoles", "Collections", "Saves", "Achievements");
-        StoresNavItem = NavItems.First(i => i.Title == "Stores");
+        StoresNavItem = NavItems.First(i => i.Key == "Stores");
         ManageNavItems = Pick("Downloads", "Settings");
 
         // The drawer's nav menus. Stores is a group: "All stores" (the section) and one link per
@@ -66,25 +69,26 @@ public partial class MainViewModel : ViewModelBase
         StoreMenu = new ObservableCollection<object>();
         RebuildStoreMenu();
         services.Stores.Stores.CollectionChanged += (_, _) => RebuildStoreMenu();
-        ManageMenu = [.. ManageNavItems, new SidebarAction("Play a ROM…", "IconPlay",
-            "Open a ROM file and play it", new RelayCommand(() => AppCommands.OpenRom.Execute(null)))];
-        LinkMenu = BuildLinkMenu();
+        _manageMenu = new ObservableCollection<object>(ManageNavItems);
+        _manageMenu.Add(BuildPlayRomAction());
+        _linkMenu = new ObservableCollection<SidebarAction>(BuildLinkMenu());
 
         // Compact bottom bar: first four destinations plus a "More" flyout.
         CompactNavItems = NavItems.Take(4).ToList();
         OverflowNavItems = NavItems.Skip(4).ToList();
 
-        IReadOnlyList<NavItem> Pick(params string[] titles) =>
-            titles.Select(t => NavItems.First(i => i.Title == t)).ToList();
+        IReadOnlyList<NavItem> Pick(params string[] keys) =>
+            keys.Select(k => NavItems.First(i => i.Key == k)).ToList();
 
         if (services.Navigation is INotifyPropertyChanged navigationChanges)
             navigationChanges.PropertyChanged += OnNavigationChanged;
         if (services.Downloads is INotifyPropertyChanged downloadChanges)
             downloadChanges.PropertyChanged += OnDownloadsChanged;
+        services.Localizer.PropertyChanged += OnLanguageChanged;
 
         services.Navigation.GoToSection(
             Environment.GetEnvironmentVariable("PFS_START_SECTION") is { Length: > 0 } startSection
-                ? NavItems.FirstOrDefault(i => i.Title == startSection)?.Page ?? home
+                ? NavItems.FirstOrDefault(i => i.Key == startSection)?.Page ?? home
                 : home);
         // Dev launch override, like PFS_START_SECTION/PFS_SKIP_WELCOME: start with
         // the sidebar collapsed to its rail (used for UI verification/screenshots).
@@ -114,10 +118,16 @@ public partial class MainViewModel : ViewModelBase
     public ObservableCollection<object> StoreMenu { get; }
 
     /// <summary>The drawer's MANAGE group: <see cref="ManageNavItems"/>, then Play a ROM.</summary>
-    public IReadOnlyList<object> ManageMenu { get; }
+    public IReadOnlyList<object> ManageMenu => _manageMenu;
+
+    private readonly ObservableCollection<object> _manageMenu;
 
     /// <summary>The drawer's last group: community and support links, then Quit on desktop.</summary>
-    public IReadOnlyList<SidebarAction> LinkMenu { get; }
+    public IReadOnlyList<SidebarAction> LinkMenu => _linkMenu;
+
+    private readonly ObservableCollection<SidebarAction> _linkMenu;
+
+    private ITranslations T => _services.Localizer.Current;
 
     private void RebuildStoreMenu()
     {
@@ -127,22 +137,53 @@ public partial class MainViewModel : ViewModelBase
             StoreMenu.Add(store);
     }
 
+    private SidebarAction BuildPlayRomAction() =>
+        new(T.Home_PlayAROM, "IconPlay", T.Shell_OpenRomAndPlay,
+            new RelayCommand(() => AppCommands.OpenRom.Execute(null)));
+
     private List<SidebarAction> BuildLinkMenu()
     {
         var links = new List<SidebarAction>
         {
-            new("Documentation", "IconBook", "Documentation (opens in your browser)",
-                OpenLinkCommand, AppLinks.Documentation),
-            new("Community", "IconChat", "Community (opens in your browser)",
-                OpenLinkCommand, AppLinks.Community),
-            new("Report a problem", "IconWarning", "Report a problem (opens in your browser)",
-                OpenLinkCommand, AppLinks.ReportProblem),
-            new("Support the project", "IconHeart", "Support the project (opens in your browser)",
-                OpenLinkCommand, AppLinks.Support),
+            Link(T.Shell_Documentation, "IconBook", AppLinks.Documentation),
+            Link(T.Shell_Community, "IconChat", AppLinks.Community),
+            Link(T.Shell_ReportAProblem, "IconWarning", AppLinks.ReportProblem),
+            Link(T.Shell_SupportTheProject, "IconHeart", AppLinks.Support),
         };
         if (CanQuit)
-            links.Add(new SidebarAction("Quit", "IconSignOut", "Quit", QuitCommand));
+            links.Add(new SidebarAction(T.Shell_Quit, "IconSignOut", T.Shell_Quit, QuitCommand));
         return links;
+
+        SidebarAction Link(string title, string iconKey, string url) =>
+            new(title, iconKey, string.Format(T.Shell_OpensInYourBrowser, title), OpenLinkCommand, url);
+    }
+
+    /// <summary>
+    /// The UI language changed: the nav items keep their instances (selection and badges ride on
+    /// them) and take the new titles; the command rows are replaced in place.
+    /// </summary>
+    private void OnLanguageChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(Localizer.Current))
+            return;
+        foreach (var item in NavItems)
+            item.Title = item.Key switch
+            {
+                "Home" => T.Shell_Home,
+                "Library" => T.Library_Title,
+                "Consoles" => T.Common_Consoles,
+                "Stores" => T.Common_Stores,
+                "Collections" => T.Common_Collections,
+                "Downloads" => T.Common_Downloads,
+                "Saves" => T.Common_Saves,
+                "Achievements" => T.Common_Achievements,
+                "Settings" => T.Settings_Settings,
+                _ => item.Title,
+            };
+        _manageMenu[_manageMenu.Count - 1] = BuildPlayRomAction();
+        var links = BuildLinkMenu();
+        for (var i = 0; i < links.Count && i < _linkMenu.Count; i++)
+            _linkMenu[i] = links[i];
     }
 
     /// <summary>
@@ -219,7 +260,7 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Section jump used by AppCommands.OpenSection (Home links, empty states).</summary>
     public void OpenSectionByTitle(string title)
     {
-        var item = NavItems.FirstOrDefault(i => i.Title == title);
+        var item = NavItems.FirstOrDefault(i => i.Key == title);
         if (item != null)
             SelectSection(item);
     }
@@ -252,7 +293,7 @@ public partial class MainViewModel : ViewModelBase
         {
             // No browser, sandboxed platform, malformed URI: show the address.
         }
-        await _services.Dialogs.ShowMessageAsync("Open in your browser", url, "IconGlobe");
+        await _services.Dialogs.ShowMessageAsync(T.Shell_OpenInYourBrowser, url, "IconGlobe");
     }
 
     [RelayCommand]
@@ -261,10 +302,8 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private Task ShowAbout() =>
         _services.Dialogs.ShowMessageAsync(
-            "About Fili.PlaySphere",
-            "FiliPlaySphere 0.1.0 — interactive interface prototype. Emulation, " +
-            "downloads, accounts and cloud services are mocked.\n\n" +
-            $"App data: {AppConfig.ConfigDirectory}",
+            string.Format(T.Shell_AboutTitle, "Fili.PlaySphere"),
+            string.Format(T.Shell_AboutMessage, "FiliPlaySphere 0.1.0", AppConfig.ConfigDirectory),
             "IconInfo");
 
     [RelayCommand]
@@ -283,8 +322,8 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private Task OpenProfile() =>
         _services.Dialogs.ShowMessageAsync(
-            "Player One",
-            "Profiles and accounts are placeholders in this prototype. Your library, saves and achievements are stored locally.",
+            T.Shell_PlayerOne,
+            T.Shell_ProfilePlaceholder,
             "IconUser");
 
     [RelayCommand]

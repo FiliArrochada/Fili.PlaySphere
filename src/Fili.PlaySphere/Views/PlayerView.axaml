@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -40,7 +41,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <ContentControl Classes="chip text small primary" Content="{Binding SystemLabel}" />
                     <ContentControl Classes="chip text small" Content="{Binding CoreLabel}" />
-                    <ContentControl Classes="chip text small secondary" IsVisible="{Binding IsPaused}" Content="Paused" />
+                    <ContentControl Classes="chip text small secondary" IsVisible="{Binding IsPaused}" Content="{loc:Localize Common_Paused}" />
                     <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}"
                                Text="{Binding FpsText}" VerticalAlignment="Center" />
                     <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
@@ -49,27 +50,27 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
                 <Button Classes="icon" Command="{Binding TogglePauseCommand}"
-                        AutomationProperties.Name="Pause or resume" ToolTip.Tip="Pause / resume (P)">
+                        AutomationProperties.Name="{loc:Localize Player_PauseOrResume}" ToolTip.Tip="{loc:Localize Player_PauseResumeP}">
                     <Panel>
                         <PathIcon Data="{StaticResource IconPause}" IsVisible="{Binding !IsPaused}" />
                         <PathIcon Data="{StaticResource IconPlay}" IsVisible="{Binding IsPaused}" />
                     </Panel>
                 </Button>
                 <Button Classes="icon" Command="{Binding SaveStateCommand}"
-                        AutomationProperties.Name="Save state" ToolTip.Tip="Save state (F5)">
+                        AutomationProperties.Name="{loc:Localize Player_SaveState}" ToolTip.Tip="{loc:Localize Player_SaveStateF5}">
                     <PathIcon Data="{StaticResource IconSave}" />
                 </Button>
                 <Button Classes="icon" Command="{Binding LoadStateCommand}"
-                        AutomationProperties.Name="Load state" ToolTip.Tip="Load state (F8)">
+                        AutomationProperties.Name="{loc:Localize Player_LoadState}" ToolTip.Tip="{loc:Localize Player_LoadStateF8}">
                     <PathIcon Data="{StaticResource IconImport}" />
                 </Button>
                 <Button Classes="icon" Command="{Binding ResetMachineCommand}"
-                        AutomationProperties.Name="Reset console" ToolTip.Tip="Reset (R)">
+                        AutomationProperties.Name="{loc:Localize Player_ResetConsole}" ToolTip.Tip="{loc:Localize Player_ResetR}">
                     <PathIcon Data="{StaticResource IconRetry}" />
                 </Button>
                 <Button Classes="icon" Command="{Binding ToggleTouchControlsCommand}"
-                        AutomationProperties.Name="Toggle on-screen controls"
-                        ToolTip.Tip="On-screen controls">
+                        AutomationProperties.Name="{loc:Localize Player_ToggleOnScreenControls}"
+                        ToolTip.Tip="{loc:Localize Player_OnScreenControls}">
                     <PathIcon Data="{StaticResource IconGamepad}" />
                 </Button>
             </StackPanel>
@@ -84,7 +85,7 @@
                        RenderOptions.BitmapInterpolationMode="None" />
                 <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}"
                            HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                           Text="Keys: arrows · Z = B · X = A · Enter = Start · Space = Select" />
+                           Text="{loc:Localize Player_KeysHelp}" />
             </Panel>
         </Border>
 
@@ -94,21 +95,21 @@
             <!-- D-pad -->
             <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto">
                 <Button Name="BtnUp" Classes="pad filled" Grid.Row="0" Grid.Column="1"
-                        AutomationProperties.Name="D-pad up">
+                        AutomationProperties.Name="{loc:Localize Player_DPadUp}">
                     <PathIcon Data="{StaticResource IconChevronDown}"
                               RenderTransform="rotate(180deg)" />
                 </Button>
                 <Button Name="BtnLeft" Classes="pad filled" Grid.Row="1" Grid.Column="0"
-                        AutomationProperties.Name="D-pad left">
+                        AutomationProperties.Name="{loc:Localize Player_DPadLeft}">
                     <PathIcon Data="{StaticResource IconChevronRight}"
                               RenderTransform="rotate(180deg)" />
                 </Button>
                 <Button Name="BtnRight" Classes="pad filled" Grid.Row="1" Grid.Column="2"
-                        AutomationProperties.Name="D-pad right">
+                        AutomationProperties.Name="{loc:Localize Player_DPadRight}">
                     <PathIcon Data="{StaticResource IconChevronRight}" />
                 </Button>
                 <Button Name="BtnDown" Classes="pad filled" Grid.Row="2" Grid.Column="1"
-                        AutomationProperties.Name="D-pad down">
+                        AutomationProperties.Name="{loc:Localize Player_DPadDown}">
                     <PathIcon Data="{StaticResource IconChevronDown}" />
                 </Button>
             </Grid>
@@ -125,9 +126,9 @@
             <!-- A / B -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                 <Button Name="BtnB" Classes="pad padRound filled" Margin="0,24,0,0"
-                        AutomationProperties.Name="B button" Content="B" />
+                        AutomationProperties.Name="{loc:Localize Player_BButton}" Content="B" />
                 <Button Name="BtnA" Classes="pad padRound filled" Margin="0,0,0,24"
-                        AutomationProperties.Name="A button" Content="A" />
+                        AutomationProperties.Name="{loc:Localize Player_AButton}" Content="A" />
             </StackPanel>
         </Grid>
     </Grid>

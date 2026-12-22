@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -27,9 +28,9 @@
                             <Run Text="{Binding Developer}" /><Run Text=" · " /><Run Text="{Binding YearText}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
                         </TextBlock>
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <ContentControl Classes="chip text small success" IsVisible="{Binding IsInstalled}" Content="Installed" />
+                            <ContentControl Classes="chip text small success" IsVisible="{Binding IsInstalled}" Content="{loc:Localize Common_Installed}" />
                             <ContentControl Classes="chip text small primary" IsVisible="{Binding IsInstalling}" Content="{Binding StatusText}" />
-                            <ContentControl Classes="chip text small secondary" IsVisible="{Binding IsOffline}" Content="Offline folder" />
+                            <ContentControl Classes="chip text small secondary" IsVisible="{Binding IsOffline}" Content="{loc:Localize StoreDetails_OfflineFolder}" />
                             <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{Binding PlaytimeText}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
@@ -53,26 +54,26 @@
                                 IsVisible="{Binding IsInstalled}"
                                 Command="{x:Static s:AppCommands.LaunchStoreGame}"
                                 CommandParameter="{Binding}"
-                                AutomationProperties.Name="Launch">
+                                AutomationProperties.Name="{loc:Localize Common_Launch}">
                             <StackPanel Orientation="Horizontal">
                                 <PathIcon Classes="start-icon" Data="{StaticResource IconPlay}" />
-                                <TextBlock Text="Launch" />
+                                <TextBlock Text="{loc:Localize Common_Launch}" />
                             </StackPanel>
                         </Button>
                         <Button Classes="outlined"
                                 IsVisible="{Binding IsNotInstalled}"
                                 Command="{x:Static s:AppCommands.InstallStoreGame}"
                                 CommandParameter="{Binding}"
-                                AutomationProperties.Name="Install">
+                                AutomationProperties.Name="{loc:Localize Common_Install}">
                             <StackPanel Orientation="Horizontal">
                                 <PathIcon Classes="start-icon" Data="{StaticResource IconDownload}" />
-                                <TextBlock Text="Install" />
+                                <TextBlock Text="{loc:Localize Common_Install}" />
                             </StackPanel>
                         </Button>
                         <Button Classes="icon" IsVisible="{Binding IsInstalling}"
                                 Command="{x:Static s:AppCommands.CancelStoreInstall}"
                                 CommandParameter="{Binding}"
-                                AutomationProperties.Name="Cancel install" ToolTip.Tip="Cancel install">
+                                AutomationProperties.Name="{loc:Localize Common_CancelInstall}" ToolTip.Tip="{loc:Localize Common_CancelInstall}">
                             <PathIcon Classes="error" Data="{StaticResource IconClose}" />
                         </Button>
                     </StackPanel>
@@ -109,11 +110,11 @@
                                 <ContentControl Classes="chip text small" Content="{Binding Store.Backend}" />
                                 <ContentControl Classes="chip text small success" IsVisible="{Binding Store.IsSteadyConnected}" Content="{Binding Store.StatusText}" />
                                 <ContentControl Classes="chip text small primary" IsVisible="{Binding Store.IsBusy}" Content="{Binding Store.StatusText}" />
-                                <ContentControl Classes="chip text small secondary" IsVisible="{Binding Store.DrmFree}" Content="DRM-free" />
+                                <ContentControl Classes="chip text small secondary" IsVisible="{Binding Store.DrmFree}" Content="{loc:Localize StoreDetails_DRMFree}" />
                             </StackPanel>
                             <TextBlock Classes="h4" Text="{Binding Store.Name}" TextWrapping="Wrap" />
                             <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}"
-                                       Text="{Binding Store.AccountName, StringFormat='Account: {0}'}"
+                                       Text="{Binding AccountText}"
                                        IsVisible="{Binding Store.IsConnected}" />
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
@@ -146,7 +147,7 @@
                 </Panel>
             </Border>
 
-            <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" Text="{Binding Store.Description}" />
+            <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" Text="{Binding DescriptionText}" />
 
             <!-- Real backend status -->
             <Border Classes="paper outlined" Padding="12">
@@ -155,9 +156,9 @@
                               Data="{StaticResource IconChip}" />
                     <StackPanel Spacing="2" MaxWidth="800">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Classes="subtitle2" Text="Backend" />
-                            <ContentControl Classes="chip text small success" IsVisible="{Binding Store.HasRealBackend}" Content="Real" />
-                            <ContentControl Classes="chip text small" IsVisible="{Binding !Store.HasRealBackend}" Content="Simulated" />
+                            <TextBlock Classes="subtitle2" Text="{loc:Localize StoreDetails_Backend}" />
+                            <ContentControl Classes="chip text small success" IsVisible="{Binding Store.HasRealBackend}" Content="{loc:Localize StoreDetails_Real}" />
+                            <ContentControl Classes="chip text small" IsVisible="{Binding !Store.HasRealBackend}" Content="{loc:Localize StoreDetails_Simulated}" />
                         </StackPanel>
                         <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                    TextWrapping="Wrap" Text="{Binding Store.BackendStatus}" />
@@ -174,33 +175,33 @@
                     <PathIcon Classes="small success" VerticalAlignment="Top" Margin="0,2,0,0"
                               Data="{StaticResource IconFolder}" />
                     <StackPanel Spacing="2" MaxWidth="800">
-                        <TextBlock Classes="subtitle2" Text="Playable without signing in" />
+                        <TextBlock Classes="subtitle2" Text="{loc:Localize StoreDetails_PlayableWithoutSigningIn}" />
                         <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                    TextWrapping="Wrap"
-                                   Text="These games were found on this machine, so they run offline with no store connection. Signing in only adds the rest of your account's library." />
+                                   Text="{loc:Localize StoreDetails_OfflineFoldersHelp}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <!-- ===== Stats ===== -->
             <WrapPanel IsVisible="{Binding HasGames}">
-                <ctrl:StatTile IconKey="IconLibrary" Label="Games" Value="{Binding GamesStat}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconCheck" Label="Installed" Value="{Binding InstalledStat}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconHeart" Label="Favourites" Value="{Binding FavouriteStat}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconClock" Label="Playtime" Value="{Binding PlaytimeStat}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconLibrary" Label="{loc:Localize StoreDetails_Games}" Value="{Binding GamesStat}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconCheck" Label="{loc:Localize Common_Installed}" Value="{Binding InstalledStat}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconHeart" Label="{loc:Localize Common_Favourites}" Value="{Binding FavouriteStat}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconClock" Label="{loc:Localize StoreDetails_Playtime}" Value="{Binding PlaytimeStat}" Margin="0,0,12,12" />
             </WrapPanel>
 
             <!-- ===== Offline folder imports (GOG / Epic) ===== -->
             <Border Classes="paper outlined" Padding="16" IsVisible="{Binding Store.SupportsOfflineFolders}">
                 <StackPanel Spacing="8">
-                    <ctrl:SectionHeader Title="Offline game folders"
-                                        Subtitle="No sign-in required"
-                                        ActionText="Add folder…"
+                    <ctrl:SectionHeader Title="{loc:Localize StoreDetails_OfflineGameFolders}"
+                                        Subtitle="{loc:Localize StoreDetails_NoSignInRequired}"
+                                        ActionText="{loc:Localize StoreDetails_AddFolder}"
                                         ActionCommand="{x:Static s:AppCommands.AddStoreFolder}"
                                         ActionCommandParameter="{Binding Store}" />
                     <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                TextWrapping="Wrap"
-                               Text="{Binding Store.OfflineImportHint}" />
+                               Text="{Binding OfflineImportHintText}" />
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding OfflineGamesText}"
                                    VerticalAlignment="Center" />
@@ -208,10 +209,10 @@
                                 IsVisible="{Binding HasOfflineFolders}"
                                 Command="{x:Static s:AppCommands.RescanStoreFolders}"
                                 CommandParameter="{Binding Store}"
-                                AutomationProperties.Name="Rescan offline folders">
+                                AutomationProperties.Name="{loc:Localize StoreDetails_RescanOfflineFolders}">
                             <StackPanel Orientation="Horizontal">
                                 <PathIcon Classes="start-icon" Data="{StaticResource IconRetry}" />
-                                <TextBlock Text="Rescan" />
+                                <TextBlock Text="{loc:Localize StoreDetails_Rescan}" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -235,8 +236,8 @@
                                         <Button Grid.Column="3" Classes="icon" Margin="6,0,0,0"
                                                 Command="{x:Static s:AppCommands.RemoveStoreFolder}"
                                                 CommandParameter="{Binding}"
-                                                AutomationProperties.Name="Remove folder"
-                                                ToolTip.Tip="Stop scanning this folder">
+                                                AutomationProperties.Name="{loc:Localize StoreDetails_RemoveFolder}"
+                                                ToolTip.Tip="{loc:Localize StoreDetails_StopScanningThisFolder}">
                                             <PathIcon Classes="error" Data="{StaticResource IconClose}" />
                                         </Button>
                                     </Grid>
@@ -258,28 +259,34 @@
 
             <!-- ===== Library (shown whenever there are games, connected or not) ===== -->
             <StackPanel Spacing="10" IsVisible="{Binding HasGames}">
-                <ctrl:SectionHeader Title="Library" />
+                <ctrl:SectionHeader Title="{loc:Localize StoreDetails_Library}" />
                 <Grid ColumnDefinitions="*,Auto">
-                    <TextBox PlaceholderText="Search this store…" Text="{Binding SearchText}"
+                    <TextBox PlaceholderText="{loc:Localize StoreDetails_SearchThisStore}" Text="{Binding SearchText}"
                              Margin="0,0,10,0"
-                             AutomationProperties.Name="Search this store's games">
+                             AutomationProperties.Name="{loc:Localize StoreDetails_SearchThisStoreSGames}">
                         <TextBox.InnerLeftContent>
                             <PathIcon Classes="start-icon" Data="{StaticResource IconSearch}" />
                         </TextBox.InnerLeftContent>
                     </TextBox>
                     <ComboBox Grid.Column="1" MinWidth="150"
                               ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
-                              AutomationProperties.Name="Sort this store's games" />
+                              AutomationProperties.Name="{loc:Localize StoreDetails_SortThisStoreSGames}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FilterOption">
+                                <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </Grid>
                 <WrapPanel>
                     <!-- MudChip, outlined and primary while selected: a MudChipSet's SelectedColor. -->
-                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="All"
+                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="{loc:Localize Common_All}"
                                   IsChecked="{Binding IsAllFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="All" />
-                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="Installed"
+                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="{loc:Localize Common_Installed}"
                                   IsChecked="{Binding IsInstalledFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="Installed" />
-                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="Favourites"
+                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="{loc:Localize Common_Favourites}"
                                   IsChecked="{Binding IsFavouritesFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="Favourites" />
                 </WrapPanel>
@@ -289,8 +296,8 @@
 
                 <ctrl:EmptyStateView IsVisible="{Binding HasNoResults}"
                                      IconKey="IconSearch"
-                                     Title="No games match"
-                                     Message="Try a different search term or filter." />
+                                     Title="{loc:Localize Common_NoGamesMatch}"
+                                     Message="{loc:Localize StoreDetails_NoResultsMessage}" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -36,8 +37,8 @@
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <ContentControl Classes="chip text small primary" Content="{Binding Game.StoreName}" />
                                 <ContentControl Classes="chip text small" Content="{Binding Game.YearText}" />
-                                <ContentControl Classes="chip text small secondary" IsVisible="{Binding Game.IsReal}" Content="Real entitlement" />
-                                <ContentControl Classes="chip text small success" IsVisible="{Binding Game.IsInstalled}" Content="Installed" />
+                                <ContentControl Classes="chip text small secondary" IsVisible="{Binding Game.IsReal}" Content="{loc:Localize StoreGameDetails_RealEntitlement}" />
+                                <ContentControl Classes="chip text small success" IsVisible="{Binding Game.IsInstalled}" Content="{loc:Localize Common_Installed}" />
                                 <ContentControl Classes="chip text small primary" IsVisible="{Binding Game.IsInstalling}" Content="{Binding Game.StatusText}" />
                             </StackPanel>
                             <TextBlock Classes="h4" Text="{Binding Game.Title}" TextWrapping="Wrap" />
@@ -50,20 +51,20 @@
                                         IsVisible="{Binding Game.IsInstalled}"
                                         Command="{x:Static s:AppCommands.LaunchStoreGame}"
                                         CommandParameter="{Binding Game}"
-                                        AutomationProperties.Name="Launch game">
+                                        AutomationProperties.Name="{loc:Localize StoreGameDetails_LaunchGame}">
                                     <StackPanel Orientation="Horizontal">
                                         <PathIcon Classes="start-icon" Data="{StaticResource IconPlay}" />
-                                        <TextBlock Text="Launch" />
+                                        <TextBlock Text="{loc:Localize Common_Launch}" />
                                     </StackPanel>
                                 </Button>
                                 <Button Classes="filled primary" Margin="0,4,10,0"
                                         IsVisible="{Binding Game.IsNotInstalled}"
                                         Command="{x:Static s:AppCommands.InstallStoreGame}"
                                         CommandParameter="{Binding Game}"
-                                        AutomationProperties.Name="Install game">
+                                        AutomationProperties.Name="{loc:Localize StoreGameDetails_InstallGame}">
                                     <StackPanel Orientation="Horizontal">
                                         <PathIcon Classes="start-icon" Data="{StaticResource IconDownload}" />
-                                        <TextBlock Text="Install" />
+                                        <TextBlock Text="{loc:Localize Common_Install}" />
                                         <TextBlock Text="{Binding Game.SizeText}" Margin="6,0,0,0" Opacity="0.75" />
                                     </StackPanel>
                                 </Button>
@@ -71,15 +72,15 @@
                                         IsVisible="{Binding Game.IsInstalling}"
                                         Command="{x:Static s:AppCommands.CancelStoreInstall}"
                                         CommandParameter="{Binding Game}"
-                                        AutomationProperties.Name="Cancel install">
-                                    <TextBlock Text="Cancel install" />
+                                        AutomationProperties.Name="{loc:Localize Common_CancelInstall}">
+                                    <TextBlock Text="{loc:Localize Common_CancelInstall}" />
                                 </Button>
                                 <Button Classes="filled error" Margin="0,4,10,0"
                                         IsVisible="{Binding Game.IsInstalled}"
                                         Command="{x:Static s:AppCommands.UninstallStoreGame}"
                                         CommandParameter="{Binding Game}"
-                                        AutomationProperties.Name="Uninstall game">
-                                    <TextBlock Text="Uninstall" />
+                                        AutomationProperties.Name="{loc:Localize StoreGameDetails_UninstallGame}">
+                                    <TextBlock Text="{loc:Localize StoreGameDetails_Uninstall}" />
                                 </Button>
                                 <Button Classes="outlined" Margin="0,4,10,0"
                                         Command="{x:Static s:AppCommands.ToggleFavouriteStoreGame}"
@@ -90,7 +91,7 @@
                                                   IsVisible="{Binding Game.IsFavourite}" />
                                         <PathIcon Classes="start-icon" Data="{StaticResource IconHeartOutline}"
                                                   IsVisible="{Binding !Game.IsFavourite}" />
-                                        <TextBlock Text="Favourite" />
+                                        <TextBlock Text="{loc:Localize Common_Favourite}" />
                                     </StackPanel>
                                 </Button>
                             </WrapPanel>
@@ -107,23 +108,23 @@
 
             <!-- ===== Stats ===== -->
             <WrapPanel>
-                <ctrl:StatTile IconKey="IconClock" Label="Playtime" Value="{Binding Game.PlaytimeText}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconClock" Label="Last played" Value="{Binding Game.LastPlayedText}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconDownload" Label="Size" Value="{Binding Game.SizeText}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconStore" Label="Store" Value="{Binding Game.StoreName}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconClock" Label="{loc:Localize StoreGameDetails_Playtime}" Value="{Binding Game.PlaytimeText}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconClock" Label="{loc:Localize StoreGameDetails_LastPlayed}" Value="{Binding Game.LastPlayedText}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconDownload" Label="{loc:Localize StoreGameDetails_Size}" Value="{Binding Game.SizeText}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconStore" Label="{loc:Localize StoreGameDetails_Store}" Value="{Binding Game.StoreName}" Margin="0,0,12,12" />
             </WrapPanel>
 
             <!-- ===== About ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="8">
-                    <ctrl:SectionHeader Title="About" />
+                    <ctrl:SectionHeader Title="{loc:Localize Common_About}" />
                     <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" Text="{Binding Game.Description}" />
                 </StackPanel>
             </Border>
 
             <!-- ===== Screenshots ===== -->
             <StackPanel>
-                <ctrl:SectionHeader Title="Screenshots" Subtitle="Placeholder artwork" />
+                <ctrl:SectionHeader Title="{loc:Localize Common_Screenshots}" Subtitle="{loc:Localize StoreGameDetails_PlaceholderArtwork}" />
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                     <ItemsControl ItemsSource="{Binding Screenshots}">
                         <ItemsControl.ItemsPanel>
@@ -148,21 +149,21 @@
             <!-- ===== Technical information ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="4">
-                    <ctrl:SectionHeader Title="Technical information" />
+                    <ctrl:SectionHeader Title="{loc:Localize Common_TechnicalInformation}" />
                     <Grid ColumnDefinitions="200,*" Margin="0,5">
-                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Store backend" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize StoreGameDetails_StoreBackend}" />
                         <TextBlock Grid.Column="1" Text="{Binding BackendText}" />
                     </Grid>
                     <Grid ColumnDefinitions="200,*" Margin="0,5">
-                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="DRM" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize StoreGameDetails_DRM}" />
                         <TextBlock Grid.Column="1" Text="{Binding DrmStatusText}" />
                     </Grid>
                     <Grid ColumnDefinitions="200,*" Margin="0,5">
-                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Install location" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Common_InstallLocation}" />
                         <TextBlock Grid.Column="1" Text="{Binding InstallPathText}" />
                     </Grid>
                     <Grid ColumnDefinitions="200,*" Margin="0,5">
-                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Download size" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize StoreGameDetails_DownloadSize}" />
                         <TextBlock Grid.Column="1" Text="{Binding Game.SizeText}" />
                     </Grid>
                 </StackPanel>
@@ -170,7 +171,7 @@
 
             <!-- ===== More from this store ===== -->
             <StackPanel IsVisible="{Binding MoreFromStore.Count, Converter={x:Static conv:Conv.HasItems}}">
-                <ctrl:SectionHeader Title="More from this store" />
+                <ctrl:SectionHeader Title="{loc:Localize StoreGameDetails_MoreFromThisStore}" />
                 <ItemsControl ItemsSource="{Binding MoreFromStore}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>

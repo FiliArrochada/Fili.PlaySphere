@@ -4,6 +4,7 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels;
 
@@ -14,12 +15,22 @@ public class StoreListItem
     public required int GameCount { get; init; }
     public required int InstalledCount { get; init; }
 
-    public string CountsText => GameCount switch
+    /// <summary>The language the counts are written in.</summary>
+    public required ITranslations Language { get; init; }
+
+    public string CountsText
     {
-        0 => "No games yet",
-        1 => $"1 game · {InstalledCount} installed",
-        _ => $"{GameCount} games · {InstalledCount} installed"
-    };
+        get
+        {
+            var t = Language;
+            return GameCount switch
+            {
+                0 => t.Stores_NoGamesYet,
+                1 => string.Format(t.Stores_Counts_One, GameCount, InstalledCount),
+                _ => string.Format(t.Stores_Counts_Many, GameCount, InstalledCount)
+            };
+        }
+    }
 }
 
 public partial class StoresViewModel : PageViewModel
@@ -35,7 +46,7 @@ public partial class StoresViewModel : PageViewModel
         Rebuild();
     }
 
-    public override string Title => "Stores";
+    public override string Title => _services.Localizer.Current.Common_Stores;
 
     public ObservableCollection<StoreListItem> Items { get; } = new();
 
@@ -50,11 +61,19 @@ public partial class StoresViewModel : PageViewModel
         await _services.Stores.DetectBackendsAsync();
     }
 
+    /// <summary>The cards' counts are written in a language when built, so they are built again.</summary>
+    protected override void OnLanguageChanged()
+    {
+        Rebuild();
+        base.OnLanguageChanged();
+    }
+
     private void OnGamesChanged(object? sender, NotifyCollectionChangedEventArgs e) => Rebuild();
 
     private void Rebuild()
     {
         var stores = _services.Stores;
+        var language = _services.Localizer.Current;
 
         Items.Clear();
         foreach (var store in stores.Stores)
@@ -64,7 +83,8 @@ public partial class StoresViewModel : PageViewModel
             {
                 Store = store,
                 GameCount = games.Count,
-                InstalledCount = games.Count(g => g.IsInstalled)
+                InstalledCount = games.Count(g => g.IsInstalled),
+                Language = language
             });
         }
 

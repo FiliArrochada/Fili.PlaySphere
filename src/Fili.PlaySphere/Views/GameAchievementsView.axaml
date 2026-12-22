@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -27,8 +28,8 @@
                     </StackPanel>
                     <Button Grid.Column="2" Classes="outlined" VerticalAlignment="Center"
                             Command="{x:Static s:AppCommands.OpenGame}" CommandParameter="{Binding Game}"
-                            AutomationProperties.Name="Open game details">
-                        <TextBlock Text="Game details" />
+                            AutomationProperties.Name="{loc:Localize GameAchievements_OpenGameDetails}">
+                        <TextBlock Text="{loc:Localize GameAchievements_GameDetails}" />
                     </Button>
                 </Grid>
             </Border>
@@ -36,16 +37,16 @@
             <!-- ===== Filters ===== -->
             <WrapPanel>
                 <!-- MudChip, outlined and primary while selected: a MudChipSet's SelectedColor. -->
-                <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="All"
+                <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="{loc:Localize Common_All}"
                               IsChecked="{Binding IsAllFilter, Mode=OneWay}"
                               Command="{Binding SetFilterCommand}" CommandParameter="All" />
-                <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="Unlocked"
+                <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="{loc:Localize Common_Unlocked}"
                               IsChecked="{Binding IsUnlockedFilter, Mode=OneWay}"
                               Command="{Binding SetFilterCommand}" CommandParameter="Unlocked" />
-                <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="Locked"
+                <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="{loc:Localize Common_Locked}"
                               IsChecked="{Binding IsLockedFilter, Mode=OneWay}"
                               Command="{Binding SetFilterCommand}" CommandParameter="Locked" />
-                <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="Hidden"
+                <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="{loc:Localize GameAchievements_Hidden}"
                               IsChecked="{Binding IsHiddenFilter, Mode=OneWay}"
                               Command="{Binding SetFilterCommand}" CommandParameter="Hidden" />
             </WrapPanel>
@@ -56,13 +57,13 @@
 
             <ctrl:EmptyStateView IsVisible="{Binding !HasAchievements}"
                                  IconKey="IconTrophy"
-                                 Title="No achievements"
-                                 Message="This game doesn't have achievements yet. Play it anyway — glory is optional." />
+                                 Title="{loc:Localize GameAchievements_NoAchievements}"
+                                 Message="{loc:Localize GameAchievements_ThisGameDoesnTHaveAchievements}" />
 
             <ctrl:EmptyStateView IsVisible="{Binding HasNoFilterResults}"
                                  IconKey="IconTrophy"
-                                 Title="Nothing in this filter"
-                                 Message="Try another filter to see the rest." />
+                                 Title="{loc:Localize GameAchievements_NothingInThisFilter}"
+                                 Message="{loc:Localize GameAchievements_EmptyFilterMessage}" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

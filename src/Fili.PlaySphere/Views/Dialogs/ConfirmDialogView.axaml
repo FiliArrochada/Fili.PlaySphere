@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:vm="using:Fili.PlaySphere.ViewModels.Dialogs"
              x:Class="Fili.PlaySphere.Views.Dialogs.ConfirmDialogView"
              x:DataType="vm:ConfirmDialogViewModel">
@@ -15,7 +16,7 @@
             <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding Message}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
                 <Button Command="{Binding CancelCommand}" IsCancel="True"
-                        Content="Cancel" />
+                        Content="{loc:Localize Common_Cancel}" />
                 <Button Classes="filled error" Command="{Binding ConfirmCommand}" IsDefault="True"
                         IsVisible="{Binding IsDestructive}"
                         Content="{Binding ConfirmLabel}" />

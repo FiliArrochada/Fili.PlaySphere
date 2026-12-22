@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:vm="using:Fili.PlaySphere.ViewModels.Dialogs"
              x:Class="Fili.PlaySphere.Views.Dialogs.CollectionEditDialogView"
              x:DataType="vm:CollectionEditDialogViewModel">
@@ -8,16 +9,16 @@
             <TextBlock Classes="h6" Text="{Binding Title}" />
             <!-- MudTextFields: the label floats (the theme's PlaceholderText), the example is
                  the helper text under the field. -->
-            <TextBox Name="NameBox" Text="{Binding Name}" PlaceholderText="Name"
-                     AutomationProperties.HelpText="e.g. Rainy Sunday RPGs"
-                     AutomationProperties.Name="Collection name" />
-            <TextBox Text="{Binding Description}" PlaceholderText="Description (optional)"
-                     AutomationProperties.HelpText="What belongs on this shelf?"
+            <TextBox Name="NameBox" Text="{Binding Name}" PlaceholderText="{loc:Localize CollectionEditDialog_Name}"
+                     AutomationProperties.HelpText="{loc:Localize CollectionEditDialog_NameHelp}"
+                     AutomationProperties.Name="{loc:Localize CollectionEditDialog_CollectionName}" />
+            <TextBox Text="{Binding Description}" PlaceholderText="{loc:Localize CollectionEditDialog_DescriptionOptional}"
+                     AutomationProperties.HelpText="{loc:Localize CollectionEditDialog_DescriptionHelp}"
                      AcceptsReturn="True" MinLines="3" TextWrapping="Wrap"
-                     AutomationProperties.Name="Collection description" />
+                     AutomationProperties.Name="{loc:Localize CollectionEditDialog_CollectionDescription}" />
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
                 <Button Command="{Binding CancelCommand}" IsCancel="True"
-                        Content="Cancel" />
+                        Content="{loc:Localize Common_Cancel}" />
                 <Button Classes="filled primary" Command="{Binding ConfirmCommand}" IsDefault="True"
                         Content="{Binding ConfirmLabel}" />
             </StackPanel>

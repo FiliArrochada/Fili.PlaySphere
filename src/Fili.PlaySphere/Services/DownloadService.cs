@@ -18,16 +18,20 @@ public partial class DownloadService : ObservableObject, IDownloadService
 
     private readonly ILibraryService _library;
     private readonly INotificationService _notifications;
+    private readonly Localizer _localizer;
     private readonly DispatcherTimer _timer;
     private readonly Random _random = new();
 
+    /// <param name="localizer">The language notifications are written in; the views' one when omitted.</param>
     public DownloadService(
         ILibraryService library,
         INotificationService notifications,
-        System.Collections.Generic.IEnumerable<DownloadTask>? seed = null)
+        System.Collections.Generic.IEnumerable<DownloadTask>? seed = null,
+        Localizer? localizer = null)
     {
         _library = library;
         _notifications = notifications;
+        _localizer = localizer ?? Localizer.Instance;
         Downloads = new ObservableCollection<DownloadTask>(seed ?? Enumerable.Empty<DownloadTask>());
         foreach (var task in Downloads)
             task.PropertyChanged += OnTaskChanged;
@@ -187,8 +191,8 @@ public partial class DownloadService : ObservableObject, IDownloadService
                 task.Game.DownloadProgress = 100;
                 _notifications.Publish(new AppNotification
                 {
-                    Title = "Download complete",
-                    Message = $"{task.Game.Title} is ready to play.",
+                    Title = _localizer.Current.Notifications_DownloadComplete,
+                    Message = string.Format(_localizer.Current.Notifications_DownloadCompleteMessage, task.Game.Title),
                     IconKey = "IconDownload"
                 });
                 PromoteQueued();

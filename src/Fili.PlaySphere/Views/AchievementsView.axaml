@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -29,7 +30,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="22" MaxWidth="1200">
-            <TextBlock Classes="h5" Text="Achievements" />
+            <TextBlock Classes="h5" Text="{loc:Localize Common_Achievements}" />
 
             <!-- ===== Overview ===== -->
             <Border Classes="paper outlined" Padding="20">
@@ -38,7 +39,7 @@
                                 VerticalAlignment="Center" HorizontalAlignment="Center">
                         <TextBlock Classes="h4 primary" Text="{Binding OverallText}"
                                    HorizontalAlignment="Center" />
-                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="overall completion"
+                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Achievements_OverallCompletion}"
                                    HorizontalAlignment="Center" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
@@ -47,13 +48,13 @@
                             <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,0">
                                 <PathIcon Classes="small warning" Data="{StaticResource IconTrophy}" />
                                 <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}">
-                                    <Run Text="{Binding UnlockedText}" /><Run Text=" unlocked" />
+                                    <Run Text="{Binding UnlockedText}" /><Run Text="{loc:Localize Achievements_UnlockedSuffix}" />
                                 </TextBlock>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <PathIcon Classes="small secondary" Data="{StaticResource IconSparkle}" />
                                 <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}">
-                                    <Run Text="{Binding RareText}" /><Run Text=" rare unlocks" />
+                                    <Run Text="{Binding RareText}" /><Run Text="{loc:Localize Achievements_RareUnlocksSuffix}" />
                                 </TextBlock>
                             </StackPanel>
                         </WrapPanel>
@@ -64,12 +65,12 @@
             <!-- ===== Recent + rare ===== -->
             <Grid ColumnDefinitions="*,24,*" RowDefinitions="Auto">
                 <StackPanel Grid.Column="0">
-                    <ctrl:SectionHeader Title="Recently unlocked" />
+                    <ctrl:SectionHeader Title="{loc:Localize Achievements_RecentlyUnlocked}" />
                     <ItemsControl ItemsSource="{Binding RecentUnlocks}"
                                   ItemTemplate="{StaticResource AchievementCardTemplate}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2">
-                    <ctrl:SectionHeader Title="Rare achievements" />
+                    <ctrl:SectionHeader Title="{loc:Localize Achievements_RareAchievements}" />
                     <ItemsControl ItemsSource="{Binding RareUnlocks}"
                                   ItemTemplate="{StaticResource AchievementCardTemplate}" />
                 </StackPanel>
@@ -78,12 +79,12 @@
             <!-- ===== Completion by console / game ===== -->
             <Grid ColumnDefinitions="*,24,*">
                 <StackPanel Grid.Column="0">
-                    <ctrl:SectionHeader Title="By console" />
+                    <ctrl:SectionHeader Title="{loc:Localize Achievements_ByConsole}" />
                     <ItemsControl ItemsSource="{Binding ByConsole}"
                                   ItemTemplate="{StaticResource CompletionRowTemplate}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2">
-                    <ctrl:SectionHeader Title="By game" />
+                    <ctrl:SectionHeader Title="{loc:Localize Achievements_ByGame}" />
                     <ItemsControl ItemsSource="{Binding ByGame}"
                                   ItemTemplate="{StaticResource CompletionRowTemplate}" />
                 </StackPanel>
@@ -91,22 +92,22 @@
 
             <!-- ===== All achievements: search + filter ===== -->
             <StackPanel Spacing="10">
-                <ctrl:SectionHeader Title="All achievements" />
-                <TextBox PlaceholderText="Search achievements or games…" Text="{Binding SearchText}"
-                         AutomationProperties.Name="Search achievements">
+                <ctrl:SectionHeader Title="{loc:Localize Achievements_AllAchievements}" />
+                <TextBox PlaceholderText="{loc:Localize Achievements_SearchAchievementsOrGames}" Text="{Binding SearchText}"
+                         AutomationProperties.Name="{loc:Localize Achievements_SearchAchievements}">
                     <TextBox.InnerLeftContent>
                         <PathIcon Classes="start-icon" Data="{StaticResource IconSearch}" />
                     </TextBox.InnerLeftContent>
                 </TextBox>
                 <WrapPanel>
                     <!-- MudChip, outlined and primary while selected: a MudChipSet's SelectedColor. -->
-                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="All"
+                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="{loc:Localize Common_All}"
                                   IsChecked="{Binding IsAllFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="All" />
-                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="Unlocked"
+                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="{loc:Localize Common_Unlocked}"
                                   IsChecked="{Binding IsUnlockedFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="Unlocked" />
-                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="Locked"
+                    <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" Content="{loc:Localize Common_Locked}"
                                   IsChecked="{Binding IsLockedFilter, Mode=OneWay}"
                                   Command="{Binding SetFilterCommand}" CommandParameter="Locked" />
                 </WrapPanel>
@@ -114,8 +115,8 @@
                               ItemTemplate="{StaticResource AchievementCardTemplate}" />
                 <ctrl:EmptyStateView IsVisible="{Binding HasNoFilterResults}"
                                      IconKey="IconTrophy"
-                                     Title="No achievements match"
-                                     Message="Try a different search or filter." />
+                                     Title="{loc:Localize Achievements_NoAchievementsMatch}"
+                                     Message="{loc:Localize Achievements_NoMatchMessage}" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

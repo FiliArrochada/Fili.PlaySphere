@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -95,8 +96,8 @@
                     <!-- Back -->
                     <Button Grid.Column="0" Classes="icon" Command="{Binding GoBackCommand}"
                             IsVisible="{Binding Navigation.CanGoBack}"
-                            AutomationProperties.Name="Go back"
-                            ToolTip.Tip="Back">
+                            AutomationProperties.Name="{loc:Localize Shell_GoBack}"
+                            ToolTip.Tip="{loc:Localize Shell_Back}">
                         <PathIcon Data="{StaticResource IconBack}" />
                     </Button>
 
@@ -127,7 +128,7 @@
                         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                 Background="{DynamicResource FiliInputFilledBrush}"
                                 Command="{Binding OpenSearchCommand}"
-                                AutomationProperties.Name="Search games, consoles, collections and achievements">
+                                AutomationProperties.Name="{loc:Localize Shell_SearchName}">
                             <Button.Resources>
                                 <x:String x:Key="FiliButtonTextTransform">none</x:String>
                             </Button.Resources>
@@ -136,7 +137,7 @@
                                           Foreground="{DynamicResource FiliTextSecondaryBrush}" />
                                 <TextBlock Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"
                                            Foreground="{DynamicResource FiliTextSecondaryBrush}"
-                                           Text="Search games, consoles, collections…" />
+                                           Text="{loc:Localize Common_SearchPlaceholder}" />
                                 <ContentControl Grid.Column="2" Classes="chip text small" Content="Ctrl+K" />
                             </Grid>
                         </Button>
@@ -144,16 +145,16 @@
 
                     <Button Name="TopSearchIcon" Grid.Column="3" Classes="icon"
                             Command="{Binding OpenSearchCommand}"
-                            AutomationProperties.Name="Search"
-                            ToolTip.Tip="Search">
+                            AutomationProperties.Name="{loc:Localize Common_Search}"
+                            ToolTip.Tip="{loc:Localize Common_Search}">
                         <PathIcon Data="{StaticResource IconSearch}" />
                     </Button>
 
                     <!-- Downloads indicator: the pending count is a MudBadge, overlapping the
                          icon's corner and gone at zero. -->
                     <Button Grid.Column="4" Classes="icon" Command="{Binding OpenDownloadsCommand}"
-                            AutomationProperties.Name="Downloads"
-                            ToolTip.Tip="Downloads">
+                            AutomationProperties.Name="{loc:Localize Common_Downloads}"
+                            ToolTip.Tip="{loc:Localize Common_Downloads}">
                         <HeaderedContentControl Classes="badge secondary overlap"
                                                 Header="{Binding Downloads.PendingCount, Converter={x:Static conv:Conv.BadgeCount}}">
                             <PathIcon Classes="medium" Data="{StaticResource IconDownload}" />
@@ -162,18 +163,18 @@
 
                     <!-- Notifications -->
                     <Button Grid.Column="5" Classes="icon" Command="{Binding ToggleNotificationsCommand}"
-                            AutomationProperties.Name="Notifications and activity"
-                            ToolTip.Tip="Notifications">
+                            AutomationProperties.Name="{loc:Localize Shell_NotificationsAndActivity}"
+                            ToolTip.Tip="{loc:Localize Shell_Notifications}">
                         <PathIcon Data="{StaticResource IconBell}" />
                     </Button>
 
                     <!-- Profile -->
                     <Button Grid.Column="6" Classes="icon" Command="{Binding OpenProfileCommand}"
-                            AutomationProperties.Name="Profile: Player One"
-                            ToolTip.Tip="Profile">
+                            AutomationProperties.Name="{loc:Localize Shell_ProfilePlayerOne}"
+                            ToolTip.Tip="{loc:Localize Shell_Profile}">
                         <!-- MudAvatar, small, on the brand gradient. -->
                         <Border Classes="avatar small" Background="{DynamicResource AccentGradientBrush}">
-                            <TextBlock Text="P1" Foreground="{DynamicResource FiliPrimaryContrastTextBrush}" />
+                            <TextBlock Text="{loc:Localize Shell_PlayerOneShort}" Foreground="{DynamicResource FiliPrimaryContrastTextBrush}" />
                         </Border>
                     </Button>
                 </Grid>
@@ -194,19 +195,19 @@
                             <Button Grid.Row="0" Margin="8,12,8,0" Padding="5" MinWidth="0"
                                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                     Command="{Binding OpenProfileCommand}"
-                                    AutomationProperties.Name="Player profile"
-                                    ToolTip.Tip="Player One — local profile">
+                                    AutomationProperties.Name="{loc:Localize Shell_PlayerProfile}"
+                                    ToolTip.Tip="{loc:Localize Shell_PlayerOneLocalProfile}">
                                 <Button.Resources>
                                     <x:String x:Key="FiliButtonTextTransform">none</x:String>
                                 </Button.Resources>
                                 <StackPanel Orientation="Horizontal">
                                     <Border Classes="avatar small" Background="{DynamicResource AccentGradientBrush}"
                                             VerticalAlignment="Center">
-                                        <TextBlock Text="P1" Foreground="{DynamicResource FiliPrimaryContrastTextBrush}" />
+                                        <TextBlock Text="{loc:Localize Shell_PlayerOneShort}" Foreground="{DynamicResource FiliPrimaryContrastTextBrush}" />
                                     </Border>
                                     <StackPanel Classes="sidebarWide" Margin="10,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Classes="subtitle2" Text="Player One" />
-                                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Local profile" />
+                                        <TextBlock Classes="subtitle2" Text="{loc:Localize Shell_PlayerOne}" />
+                                        <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Shell_LocalProfile}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Button>
@@ -214,19 +215,19 @@
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Margin="0,4">
-                                    <TextBlock Classes="overline sidebarWide" Foreground="{DynamicResource FiliTextSecondaryBrush}" Margin="16,10,16,2" Text="LIBRARY" />
+                                    <TextBlock Classes="overline sidebarWide" Foreground="{DynamicResource FiliTextSecondaryBrush}" Margin="16,10,16,2" Text="{loc:Localize Shell_LibraryHeading}" />
                                     <TreeView Name="LibraryNav" Classes="nav"
                                               ItemsSource="{Binding LibraryNavItems}" />
 
                                     <Separator Margin="8,6,8,0" />
-                                    <TextBlock Classes="overline sidebarWide" Foreground="{DynamicResource FiliTextSecondaryBrush}" Margin="16,10,16,2" Text="STORES" />
+                                    <TextBlock Classes="overline sidebarWide" Foreground="{DynamicResource FiliTextSecondaryBrush}" Margin="16,10,16,2" Text="{loc:Localize Shell_StoresHeading}" />
                                     <!-- MudNavGroup: the store submenu folds under the group's own arrow. -->
                                     <TreeView Name="StoresNav" Classes="nav">
                                         <TreeView.DataTemplates>
                                             <DataTemplate x:DataType="vm:NavItem">
-                                                <StackPanel Orientation="Horizontal" ToolTip.Tip="All stores">
+                                                <StackPanel Orientation="Horizontal" ToolTip.Tip="{loc:Localize Shell_AllStores}">
                                                     <PathIcon Classes="start-icon" Data="{StaticResource IconStack}" />
-                                                    <TextBlock Text="All stores" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{loc:Localize Shell_AllStores}" VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </DataTemplate>
                                             <!-- One row per storefront; status is spelled out, never colour alone. -->
@@ -254,18 +255,18 @@
                                         </TreeView.DataTemplates>
                                         <TreeViewItem ItemsSource="{Binding StoreMenu}"
                                                       IsExpanded="{Binding IsStoreListExpanded}"
-                                                      AutomationProperties.Name="Stores">
+                                                      AutomationProperties.Name="{loc:Localize Common_Stores}">
                                             <TreeViewItem.Header>
-                                                <StackPanel Orientation="Horizontal" ToolTip.Tip="Stores">
+                                                <StackPanel Orientation="Horizontal" ToolTip.Tip="{loc:Localize Common_Stores}">
                                                     <PathIcon Classes="start-icon" Data="{StaticResource IconStore}" />
-                                                    <TextBlock Text="Stores" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{loc:Localize Common_Stores}" VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </TreeViewItem.Header>
                                         </TreeViewItem>
                                     </TreeView>
 
                                     <Separator Margin="8,6,8,0" />
-                                    <TextBlock Classes="overline sidebarWide" Foreground="{DynamicResource FiliTextSecondaryBrush}" Margin="16,10,16,2" Text="MANAGE" />
+                                    <TextBlock Classes="overline sidebarWide" Foreground="{DynamicResource FiliTextSecondaryBrush}" Margin="16,10,16,2" Text="{loc:Localize Shell_ManageHeading}" />
                                     <TreeView Name="ManageNav" Classes="nav"
                                               ItemsSource="{Binding ManageMenu}" />
 
@@ -285,8 +286,8 @@
                                     <Button Grid.Column="0" Classes="sidebarWide"
                                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                             Command="{Binding ShowAboutCommand}"
-                                            AutomationProperties.Name="Version and what is new"
-                                            ToolTip.Tip="Version — what is new in this build">
+                                            AutomationProperties.Name="{loc:Localize Shell_VersionAndWhatIsNew}"
+                                            ToolTip.Tip="{loc:Localize Shell_VersionTip}">
                                         <Button.Resources>
                                             <x:String x:Key="FiliButtonTextTransform">none</x:String>
                                         </Button.Resources>
@@ -295,8 +296,8 @@
                                     </Button>
                                     <Button Grid.Column="1" Name="SidebarToggle" Classes="icon"
                                             Command="{Binding ToggleSidebarCommand}"
-                                            AutomationProperties.Name="Collapse or expand the sidebar"
-                                            ToolTip.Tip="Collapse / expand sidebar">
+                                            AutomationProperties.Name="{loc:Localize Shell_CollapseOrExpandTheSidebar}"
+                                            ToolTip.Tip="{loc:Localize Shell_CollapseExpandSidebar}">
                                         <PathIcon Data="{StaticResource IconBack}" />
                                     </Button>
                                 </Grid>
@@ -349,10 +350,10 @@
                     <Button Grid.Column="4"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                             Command="{Binding ToggleMoreMenuCommand}"
-                            AutomationProperties.Name="More destinations">
+                            AutomationProperties.Name="{loc:Localize Shell_MoreDestinations}">
                         <StackPanel HorizontalAlignment="Center">
                             <PathIcon Data="{StaticResource IconMore}" HorizontalAlignment="Center" />
-                            <TextBlock Classes="caption inherit" Text="More" HorizontalAlignment="Center" />
+                            <TextBlock Classes="caption inherit" Text="{loc:Localize Shell_More}" HorizontalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -386,9 +387,9 @@
                     Margin="12,56,12,0">
                 <Grid RowDefinitions="Auto,*,Auto">
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                        <TextBlock Classes="h6" Text="Activity" VerticalAlignment="Center" />
+                        <TextBlock Classes="h6" Text="{loc:Localize Shell_Activity}" VerticalAlignment="Center" />
                         <Button Grid.Column="1" Classes="icon" Command="{Binding ToggleNotificationsCommand}"
-                                AutomationProperties.Name="Close notifications">
+                                AutomationProperties.Name="{loc:Localize Shell_CloseNotifications}">
                             <PathIcon Data="{StaticResource IconClose}" />
                         </Button>
                     </Grid>
@@ -420,7 +421,7 @@
                         </ItemsControl>
                     </ScrollViewer>
                     <Button Grid.Row="2" HorizontalAlignment="Right"
-                            Command="{Binding ClearNotificationsCommand}" Content="Clear all" />
+                            Command="{Binding ClearNotificationsCommand}" Content="{loc:Localize Shell_ClearAll}" />
                 </Grid>
             </Border>
         </Panel>

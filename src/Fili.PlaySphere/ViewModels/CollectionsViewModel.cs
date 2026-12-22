@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Translations;
 using Fili.PlaySphere.ViewModels.Dialogs;
 
 namespace Fili.PlaySphere.ViewModels;
@@ -18,7 +19,9 @@ public partial class CollectionsViewModel : PageViewModel
         services.Library.Collections.CollectionChanged += (_, _) => Rebuild();
     }
 
-    public override string Title => "Collections";
+    private ITranslations T => _services.Localizer.Current;
+
+    public override string Title => T.Common_Collections;
 
     public ObservableCollection<CollectionListItem> BuiltInCollections { get; } = new();
     public ObservableCollection<CollectionListItem> UserCollections { get; } = new();
@@ -35,7 +38,7 @@ public partial class CollectionsViewModel : PageViewModel
         foreach (var collection in _services.Library.Collections)
         {
             var item = new CollectionListItem(
-                collection, _services.Library.GamesForCollection(collection).ToList());
+                collection, _services.Library.GamesForCollection(collection).ToList(), _services.Localizer);
             if (collection.IsBuiltIn)
                 BuiltInCollections.Add(item);
             else
@@ -47,7 +50,7 @@ public partial class CollectionsViewModel : PageViewModel
     [RelayCommand]
     private async Task CreateCollection()
     {
-        var result = await _services.Dialogs.ShowAsync(new CollectionEditDialogViewModel());
+        var result = await _services.Dialogs.ShowAsync(new CollectionEditDialogViewModel(T));
         if (result == null)
             return;
         var collection = _services.Library.CreateCollection(result.Name, result.Description);
@@ -60,7 +63,7 @@ public partial class CollectionsViewModel : PageViewModel
         if (item == null || item.Collection.IsBuiltIn)
             return;
         var result = await _services.Dialogs.ShowAsync(
-            new CollectionEditDialogViewModel(item.Collection.Name, item.Collection.Description));
+            new CollectionEditDialogViewModel(T, item.Collection.Name, item.Collection.Description));
         if (result == null)
             return;
         item.Collection.Name = result.Name;
@@ -75,8 +78,9 @@ public partial class CollectionsViewModel : PageViewModel
         if (item == null || item.Collection.IsBuiltIn)
             return;
         var confirmed = await _services.Dialogs.ConfirmAsync(
-            "Delete collection?",
-            $"“{item.Collection.Name}” will be removed. The games it contains stay in your library.");
+            T.Collections_DeleteConfirmTitle,
+            string.Format(T.Collections_DeleteConfirmMessage, item.Collection.Name),
+            T.Common_Delete);
         if (confirmed)
             _services.Library.DeleteCollection(item.Collection);
     }

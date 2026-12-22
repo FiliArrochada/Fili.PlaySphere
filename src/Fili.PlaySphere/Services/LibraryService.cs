@@ -18,8 +18,12 @@ public class LibraryService : ILibraryService
     private readonly List<ConsolePlatform> _consoles;
     private readonly List<Achievement> _achievements;
 
-    public LibraryService(ILibraryContentSource? content)
+    private readonly Localizer _localizer;
+
+    /// <param name="localizer">The language the built-in collections are named in; the views' one when omitted.</param>
+    public LibraryService(ILibraryContentSource? content, Localizer? localizer = null)
     {
+        _localizer = localizer ?? Localizer.Instance;
         if (content != null)
         {
             _consoles = content.CreateConsoles();
@@ -38,16 +42,40 @@ public class LibraryService : ILibraryService
             // tracking keeps working with an empty library.
             Collections = new ObservableCollection<GameCollection>
             {
-                new() { Id = "c-fav", IsBuiltIn = true, Name = "Favourites",
-                        Description = "Everything you have marked with a heart." },
-                new() { Id = "c-recent", IsBuiltIn = true, Name = "Recently Played",
-                        Description = "Automatically tracks your latest sessions." },
+                new() { Id = "c-fav", IsBuiltIn = true },
+                new() { Id = "c-recent", IsBuiltIn = true },
+            };
+            // Named in the UI language, and renamed when it changes (they cannot be renamed by hand).
+            NameBuiltInCollections();
+            _localizer.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(Localizer.Current))
+                    NameBuiltInCollections();
             };
         }
 
         Games = _games.AsReadOnly();
         Consoles = _consoles.AsReadOnly();
         Achievements = _achievements.AsReadOnly();
+    }
+
+    private void NameBuiltInCollections()
+    {
+        var t = _localizer.Current;
+        foreach (var collection in Collections)
+        {
+            switch (collection.Id)
+            {
+                case "c-fav":
+                    collection.Name = t.Common_Favourites;
+                    collection.Description = t.Library_FavouritesCollectionDescription;
+                    break;
+                case "c-recent":
+                    collection.Name = t.Library_RecentlyPlayedCollection;
+                    collection.Description = t.Library_RecentlyPlayedCollectionDescription;
+                    break;
+            }
+        }
     }
 
     public ReadOnlyCollection<Game> Games { get; }

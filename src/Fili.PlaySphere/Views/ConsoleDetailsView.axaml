@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -43,13 +44,13 @@
                         <Button Grid.Column="2" Classes="outlined" VerticalAlignment="Bottom"
                                 Command="{x:Static s:AppCommands.ToggleFavouriteConsole}"
                                 CommandParameter="{Binding Console}"
-                                AutomationProperties.Name="Toggle favourite console">
+                                AutomationProperties.Name="{loc:Localize Common_ToggleFavouriteConsole}">
                             <StackPanel Orientation="Horizontal">
                                 <PathIcon Classes="start-icon" Data="{StaticResource IconHeart}"
                                           IsVisible="{Binding Console.IsFavourite}" />
                                 <PathIcon Classes="start-icon" Data="{StaticResource IconHeartOutline}"
                                           IsVisible="{Binding !Console.IsFavourite}" />
-                                <TextBlock Text="Favourite" />
+                                <TextBlock Text="{loc:Localize Common_Favourite}" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -60,45 +61,45 @@
 
             <!-- ===== Stats ===== -->
             <WrapPanel>
-                <ctrl:StatTile IconKey="IconLibrary" Label="Games" Value="{Binding GamesStat}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconCheck" Label="Installed" Value="{Binding InstalledStat}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconHeart" Label="Favourites" Value="{Binding FavouriteStat}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconClock" Label="Playtime" Value="{Binding PlaytimeStat}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconLibrary" Label="{loc:Localize Common_Games}" Value="{Binding GamesStat}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconCheck" Label="{loc:Localize Common_Installed}" Value="{Binding InstalledStat}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconHeart" Label="{loc:Localize Common_Favourites}" Value="{Binding FavouriteStat}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconClock" Label="{loc:Localize Common_Playtime}" Value="{Binding PlaytimeStat}" Margin="0,0,12,12" />
             </WrapPanel>
 
             <!-- ===== Emulator + controller summary ===== -->
             <Grid ColumnDefinitions="*,20,*">
                 <Border Grid.Column="0" Classes="paper outlined" Padding="16">
                     <StackPanel Spacing="6">
-                        <ctrl:SectionHeader Title="Emulator configuration" />
+                        <ctrl:SectionHeader Title="{loc:Localize ConsoleDetails_EmulatorConfiguration}" />
                         <Grid ColumnDefinitions="160,*" Margin="0,4">
-                            <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Core" />
+                            <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize ConsoleDetails_Core}" />
                             <TextBlock Grid.Column="1">
-                                <Run Text="{Binding Console.EmulatorCore}" /><Run Text=" · v" /><Run Text="{Binding Console.CoreVersion}" />
+                                <Run Text="{Binding Console.EmulatorCore}" /><Run Text="{loc:Localize ConsoleDetails_CoreVersionSeparator}" /><Run Text="{Binding Console.CoreVersion}" />
                             </TextBlock>
                         </Grid>
                         <Grid ColumnDefinitions="160,*" Margin="0,4">
-                            <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Render backend" />
+                            <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize ConsoleDetails_RenderBackend}" />
                             <TextBlock Grid.Column="1" Text="{Binding Console.RenderBackend}" />
                         </Grid>
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="2" Classes="paper outlined" Padding="16">
                     <StackPanel Spacing="6">
-                        <ctrl:SectionHeader Title="Controller profile" />
+                        <ctrl:SectionHeader Title="{loc:Localize Common_ControllerProfile}" />
                         <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4">
                             <PathIcon Classes="primary" Data="{StaticResource IconGamepad}" />
                             <TextBlock Text="{Binding Console.ControllerProfile}" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
-                                   Text="Directional focus navigation is enabled across the app." />
+                                   Text="{loc:Localize ConsoleDetails_ControllerNote}" />
                     </StackPanel>
                 </Border>
             </Grid>
 
             <!-- ===== Shelves ===== -->
             <StackPanel IsVisible="{Binding InstalledGames.Count, Converter={x:Static conv:Conv.HasItems}}">
-                <ctrl:SectionHeader Title="Installed" />
+                <ctrl:SectionHeader Title="{loc:Localize Common_Installed}" />
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                     <ItemsControl ItemsSource="{Binding InstalledGames}"
                                   ItemTemplate="{StaticResource GameCardTemplate}">
@@ -112,7 +113,7 @@
             </StackPanel>
 
             <StackPanel IsVisible="{Binding FavouriteGames.Count, Converter={x:Static conv:Conv.HasItems}}">
-                <ctrl:SectionHeader Title="Favourites" />
+                <ctrl:SectionHeader Title="{loc:Localize Common_Favourites}" />
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                     <ItemsControl ItemsSource="{Binding FavouriteGames}"
                                   ItemTemplate="{StaticResource GameCardTemplate}">
@@ -126,7 +127,7 @@
             </StackPanel>
 
             <StackPanel IsVisible="{Binding RecentlyPlayed.Count, Converter={x:Static conv:Conv.HasItems}}">
-                <ctrl:SectionHeader Title="Recently played" />
+                <ctrl:SectionHeader Title="{loc:Localize Common_RecentlyPlayed}" />
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                     <ItemsControl ItemsSource="{Binding RecentlyPlayed}"
                                   ItemTemplate="{StaticResource GameCardTemplate}">
@@ -141,18 +142,19 @@
 
             <!-- ===== Full catalogue ===== -->
             <StackPanel Spacing="10">
-                <ctrl:SectionHeader Title="All games" />
+                <ctrl:SectionHeader Title="{loc:Localize ConsoleDetails_AllGames}" />
                 <Grid ColumnDefinitions="*,Auto">
-                    <TextBox PlaceholderText="Search this console…" Text="{Binding SearchText}"
+                    <TextBox PlaceholderText="{loc:Localize ConsoleDetails_SearchThisConsole}" Text="{Binding SearchText}"
                              Margin="0,0,10,0"
-                             AutomationProperties.Name="Search this console's games">
+                             AutomationProperties.Name="{loc:Localize ConsoleDetails_SearchThisConsoleSGames}">
                         <TextBox.InnerLeftContent>
                             <PathIcon Classes="start-icon" Data="{StaticResource IconSearch}" />
                         </TextBox.InnerLeftContent>
                     </TextBox>
                     <ComboBox Grid.Column="1" MinWidth="150"
                               ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
-                              AutomationProperties.Name="Sort this console's games" />
+                              DisplayMemberBinding="{Binding Label, DataType=vm:ConsoleSortOption}"
+                              AutomationProperties.Name="{loc:Localize ConsoleDetails_SortThisConsoleSGames}" />
                 </Grid>
 
                 <ItemsControl ItemsSource="{Binding AllGames}"
@@ -166,8 +168,8 @@
 
                 <ctrl:EmptyStateView IsVisible="{Binding HasNoResults}"
                                      IconKey="IconSearch"
-                                     Title="No games match"
-                                     Message="Try a different search term." />
+                                     Title="{loc:Localize Common_NoGamesMatch}"
+                                     Message="{loc:Localize ConsoleDetails_NoMatchMessage}" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

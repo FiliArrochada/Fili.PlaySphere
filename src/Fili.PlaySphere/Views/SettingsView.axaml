@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -16,30 +17,31 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="16" MaxWidth="860">
-            <TextBlock Classes="h5" Text="Settings" />
+            <TextBlock Classes="h5" Text="{loc:Localize Settings_Settings}" />
 
             <!-- ===== Appearance ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
-                    <ctrl:SectionHeader Title="Appearance" />
+                    <ctrl:SectionHeader Title="{loc:Localize Settings_Appearance}" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Theme" />
-                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Arcade dark or high contrast." />
+                            <TextBlock Text="{loc:Localize Settings_Theme}" />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Settings_ThemeHelp}" />
                         </StackPanel>
                         <ComboBox Grid.Column="1" MinWidth="170" VerticalAlignment="Center"
                                   ItemsSource="{Binding ThemeOptions}"
                                   SelectedItem="{Binding SelectedTheme}"
-                                  AutomationProperties.Name="Application theme" />
+                                  DisplayMemberBinding="{Binding Name, DataType=vm:ThemeOption}"
+                                  AutomationProperties.Name="{loc:Localize Settings_ApplicationTheme}" />
                     </Grid>
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Reduce motion" />
-                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Disables animations and pulsing effects." />
+                            <TextBlock Text="{loc:Localize Settings_ReduceMotion}" />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Settings_ReduceMotionShortHelp}" />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding ReducedMotion}"
                                       OnContent="" OffContent=""
-                                      AutomationProperties.Name="Reduce motion" />
+                                      AutomationProperties.Name="{loc:Localize Settings_ReduceMotion}" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -47,13 +49,14 @@
             <!-- ===== Language ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
-                    <ctrl:SectionHeader Title="Language" />
+                    <ctrl:SectionHeader Title="{loc:Localize Settings_Language}" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
-                        <TextBlock Text="Interface language" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Localize Settings_InterfaceLanguage}" VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1" MinWidth="170" VerticalAlignment="Center"
                                   ItemsSource="{Binding LanguageOptions}"
                                   SelectedItem="{Binding SelectedLanguage}"
-                                  AutomationProperties.Name="Interface language" />
+                                  DisplayMemberBinding="{Binding Name, DataType=vm:LanguageOption}"
+                                  AutomationProperties.Name="{loc:Localize Settings_InterfaceLanguage}" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -61,8 +64,8 @@
             <!-- ===== Library folders ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
-                    <ctrl:SectionHeader Title="Library folders"
-                                        ActionText="Add folder"
+                    <ctrl:SectionHeader Title="{loc:Localize Settings_LibraryFolders}"
+                                        ActionText="{loc:Localize Settings_AddFolder}"
                                         ActionCommand="{Binding AddFolderCommand}" />
                     <ItemsControl ItemsSource="{Binding LibraryFolders}">
                         <ItemsControl.ItemsPanel>
@@ -87,8 +90,8 @@
             <!-- ===== Emulator cores ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
-                    <ctrl:SectionHeader Title="Emulator cores"
-                                        ActionText="Check for updates"
+                    <ctrl:SectionHeader Title="{loc:Localize Settings_EmulatorCores}"
+                                        ActionText="{loc:Localize Settings_CheckForUpdates}"
                                         ActionCommand="{Binding CheckCoreUpdatesCommand}" />
                     <ItemsControl ItemsSource="{Binding Cores}">
                         <ItemsControl.ItemsPanel>
@@ -117,8 +120,8 @@
             <!-- ===== Controllers ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
-                    <ctrl:SectionHeader Title="Controllers"
-                                        Subtitle="Directional navigation works with pads and keyboards" />
+                    <ctrl:SectionHeader Title="{loc:Localize Settings_Controllers}"
+                                        Subtitle="{loc:Localize Settings_ControllersSubtitle}" />
                     <ItemsControl ItemsSource="{Binding ControllerProfiles}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -135,7 +138,7 @@
                                                    Text="{Binding}" />
                                         <Button Grid.Column="2" Classes="outlined"
                                                 Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).ConfigureControllerCommand}"
-                                                CommandParameter="{Binding}" Content="Configure" />
+                                                CommandParameter="{Binding}" Content="{loc:Localize Settings_Configure}" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -147,15 +150,15 @@
             <!-- ===== Downloads ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
-                    <ctrl:SectionHeader Title="Downloads" />
+                    <ctrl:SectionHeader Title="{loc:Localize Common_Downloads}" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Wi-Fi only" />
-                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Pause downloads on metered connections (placeholder)." />
+                            <TextBlock Text="{loc:Localize Common_WiFiOnly}" />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Settings_WiFiOnlyHelp}" />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding WifiOnly}"
                                       OnContent="" OffContent=""
-                                      AutomationProperties.Name="Download on Wi-Fi only" />
+                                      AutomationProperties.Name="{loc:Localize Common_DownloadOnWiFiOnly}" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -163,32 +166,32 @@
             <!-- ===== Stores ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
-                    <ctrl:SectionHeader Title="Stores"
-                                        ActionText="Manage accounts"
+                    <ctrl:SectionHeader Title="{loc:Localize Common_Stores}"
+                                        ActionText="{loc:Localize Settings_ManageAccounts}"
                                         ActionCommand="{Binding ManageStoresCommand}" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Contact store accounts on launch" />
+                            <TextBlock Text="{loc:Localize Settings_ContactStoreAccountsOnLaunch}" />
                             <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="520"
-                                       Text="When off (the default), nothing reaches out to a signed-in store account until you press “Refresh library”. Local installs and folder imports always load either way." />
+                                       Text="{loc:Localize Settings_ContactStoreAccountsHelp}" />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding AutoSyncStores}"
                                       OnContent="" OffContent=""
-                                      AutomationProperties.Name="Auto-sync store libraries" />
+                                      AutomationProperties.Name="{loc:Localize Settings_AutoSyncStoreLibraries}" />
                     </Grid>
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Download store artwork" />
+                            <TextBlock Text="{loc:Localize Settings_DownloadStoreArtwork}" />
                             <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="520"
-                                       Text="Fetches cover art for installed store games from public store CDNs (no account involved) and caches it in the app-data folder. Artwork already sitting in a game folder is used either way; without it games show generated placeholder art." />
+                                       Text="{loc:Localize Settings_DownloadStoreArtworkHelp}" />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding DownloadCoverArt}"
                                       OnContent="" OffContent=""
-                                      AutomationProperties.Name="Download store artwork" />
+                                      AutomationProperties.Name="{loc:Localize Settings_DownloadStoreArtwork}" />
                     </Grid>
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Install location" />
+                            <TextBlock Text="{loc:Localize Common_InstallLocation}" />
                             <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding StoreInstallPath}" />
                         </StackPanel>
                     </Grid>
@@ -198,17 +201,17 @@
             <!-- ===== Saves & sync ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
-                    <ctrl:SectionHeader Title="Saves and sync"
-                                        ActionText="Sync now"
+                    <ctrl:SectionHeader Title="{loc:Localize Settings_SavesAndSync}"
+                                        ActionText="{loc:Localize Settings_SyncNow}"
                                         ActionCommand="{Binding SyncNowCommand}" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Auto-sync saves" />
-                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Cloud sync is mocked in this prototype." />
+                            <TextBlock Text="{loc:Localize Settings_AutoSyncSaves}" />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Settings_AutoSyncSavesHelp}" />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding AutoSyncSaves}"
                                       OnContent="" OffContent=""
-                                      AutomationProperties.Name="Auto-sync saves" />
+                                      AutomationProperties.Name="{loc:Localize Settings_AutoSyncSaves}" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -216,34 +219,35 @@
             <!-- ===== Accessibility ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
-                    <ctrl:SectionHeader Title="Accessibility" />
+                    <ctrl:SectionHeader Title="{loc:Localize Settings_Accessibility}" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="High-contrast theme" />
-                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Also available under Appearance → Theme." />
+                            <TextBlock Text="{loc:Localize Settings_HighContrastTheme}" />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Settings_HighContrastHelp}" />
                         </StackPanel>
                         <ComboBox Grid.Column="1" MinWidth="170" VerticalAlignment="Center"
                                   ItemsSource="{Binding ThemeOptions}"
                                   SelectedItem="{Binding SelectedTheme}"
-                                  AutomationProperties.Name="Theme (accessibility)" />
+                                  DisplayMemberBinding="{Binding Name, DataType=vm:ThemeOption}"
+                                  AutomationProperties.Name="{loc:Localize Settings_ThemeAccessibility}" />
                     </Grid>
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Reduce motion" />
-                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Turns off pulsing skeletons and press animations." />
+                            <TextBlock Text="{loc:Localize Settings_ReduceMotion}" />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Settings_ReduceMotionHelp}" />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding ReducedMotion}"
                                       OnContent="" OffContent=""
-                                      AutomationProperties.Name="Reduce motion (accessibility)" />
+                                      AutomationProperties.Name="{loc:Localize Settings_ReduceMotionAccessibility}" />
                     </Grid>
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Hint at hidden achievements" />
-                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Shows a subtle hint instead of fully masking them." />
+                            <TextBlock Text="{loc:Localize Settings_HintAtHiddenAchievements}" />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Settings_HintAtHiddenAchievementsHelp}" />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding ShowHiddenAchievementHints}"
                                       OnContent="" OffContent=""
-                                      AutomationProperties.Name="Hint at hidden achievements" />
+                                      AutomationProperties.Name="{loc:Localize Settings_HintAtHiddenAchievements}" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -251,28 +255,29 @@
             <!-- ===== Developer ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">
-                    <ctrl:SectionHeader Title="Developer"
-                                        Subtitle="Preview screen states on the Library screen" />
+                    <ctrl:SectionHeader Title="{loc:Localize Settings_Developer}"
+                                        Subtitle="{loc:Localize Settings_DeveloperSubtitle}" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto" IsVisible="{Binding IsDataTestBuild}">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Demo content" />
+                            <TextBlock Text="{loc:Localize Settings_DemoContent}" />
                             <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
-                                       Text="Loads the fictional sample universe from Fili.PlaySphere.DemoContent. Restart to apply." />
+                                       Text="{loc:Localize Settings_LoadDemoContentHelp}" />
                         </StackPanel>
                         <ToggleSwitch Classes="primary" Grid.Column="1" IsChecked="{Binding LoadDemoContent}"
                                       OnContent="" OffContent=""
-                                      AutomationProperties.Name="Load demo content" />
+                                      AutomationProperties.Name="{loc:Localize Settings_LoadDemoContent}" />
                     </Grid>
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Library screen state" />
+                            <TextBlock Text="{loc:Localize Settings_LibraryScreenState}" />
                             <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
-                                       Text="Switch to Loading, Empty, Error or Offline, then open Library." />
+                                       Text="{loc:Localize Settings_DeveloperScreenStateHelp}" />
                         </StackPanel>
                         <ComboBox Grid.Column="1" MinWidth="140" VerticalAlignment="Center"
                                   ItemsSource="{Binding DevStateOptions}"
                                   SelectedItem="{Binding SelectedDevState}"
-                                  AutomationProperties.Name="Developer screen state" />
+                                  DisplayMemberBinding="{Binding Name, DataType=vm:DevStateOption}"
+                                  AutomationProperties.Name="{loc:Localize Settings_DeveloperScreenState}" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -280,7 +285,7 @@
             <!-- ===== About ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="8">
-                    <ctrl:SectionHeader Title="About" />
+                    <ctrl:SectionHeader Title="{loc:Localize Common_About}" />
                     <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" Text="{Binding AboutText}" />
                 </StackPanel>
             </Border>

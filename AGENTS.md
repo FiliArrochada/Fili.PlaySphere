@@ -69,6 +69,10 @@ One shared UI project plus thin bootstrap heads, and UI-free class libraries, al
   **vendor only a ROM the core passes, with its licence**, and never a ROM with no licence. A change to
   a state-carrying field must change `Save`/`Load` and bump `GameBoyMachine.StateVersion`. GBA is ARM
   hardware — a separate future core, never this one.
+- **Fili.PlaySphere.Translations** — the UI's text, referencing nothing: `IMessages` is a partial
+  interface split by area (`Interfaces/Messages/IMessages.<Area>.cs`), `ITranslations` adds the
+  language's codes, and each language is one partial class (`Languages/English/English.<Area>.cs`)
+  that the compiler holds to the whole contract; `LanguageCache` finds them by reflection.
 
 All frontend features live in **Fili.PlaySphere**:
 
@@ -126,6 +130,16 @@ All frontend features live in **Fili.PlaySphere**:
 
 ## Conventions
 
+- **No text a person reads is written in a view or in code.** A view binds
+  `{loc:Localize Area_Thing}` (`xmlns:loc="using:Fili.PlaySphere.Services"`); a view model or
+  service reads `AppServices.Localizer.Current.Area_Thing`, never `Localizer.Instance`. Add the key
+  to the area's `IMessages` and `English` files, in key order; text two areas share is `Common_`.
+  Values go in as `{0}` with `string.Format` and a doc comment saying what each takes, never by
+  joining translated pieces; counts get `_One`/`_Many`. Logic never compares translated text: an
+  option list is a (value, label) pair. Text a page builds in code is reread in
+  `OnLanguageChanged()`. Store, product and backend names, game titles and demo data are not
+  translated. `LocalizationTests` fails on a literal in a view, a key the contract lacks, an empty
+  string or placeholders that differ between languages.
 - **GogNet** is the NuGet package `GogNet` (version in `Directory.Packages.props`). It wraps only
   GOG's **public, anonymous** endpoints — account OAuth stays in `Fili.PlaySphere.Stores/Auth`.
 - Keep all Avalonia packages on the same version (in `Directory.Packages.props`).

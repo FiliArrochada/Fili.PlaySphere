@@ -6,8 +6,7 @@ What is built is in [built.md](built.md); a row moves there in the change that f
 
 Nothing in progress. Next candidates:
 
-- Translations: converge on the workspace pattern as a change of its own (see Shell and the rest);
-  it waits on nothing but the language set (Q4), and English alone is enough to start.
+- Translations, the rest (see Shell and the rest): the Domain models' text.
 - Bigscreen mode (Q1, step 2): `--bigscreen` or a setting; fullscreen, no window frame, a larger
   focus highlight, A/B button hints; usable with no mouse.
 
@@ -57,15 +56,15 @@ automatically. In order, after gamepad input (built):
 
 ### Shell and the rest
 
-- Translations, converging on the workspace pattern in one change: a `Fili.PlaySphere.Translations`
-  project referencing nothing (a typed `IMessages` split by area, one class per language,
-  `LanguageCache`); views bind `{loc:Localize Key}` through a `Localizer` in the UI project and
-  switch language live; view models take the translations they are given; the UI language follows
-  the OS until the Settings language selector (UI only today) picks one, saved in `config.json`;
-  a localization test class failing on an empty string, mismatched format placeholders, a key a
-  view binds that `IMessages` lacks, and literal text in a view. About 430 literal strings in 28
-  views today, plus the view models', `StoreService`'s and `AppCommands`' messages. Store and
-  product names and the demo universe's data stay untranslated. Languages: Q4.
+- Translations, the rest: the text the Domain models build is still English (about 90 strings:
+  `GameStore` status, action and hint text, `Game`/`StoreGame` status, playtime, last-played and
+  favourite labels, `SaveFile` kind, time and sync text, `DownloadTask` status and time left,
+  `Achievement` rarity and masked text, relative times in `AppNotification` and `GameCollection`).
+  The templates bind them straight from the models, so this needs a design of its own: the views
+  composing the text from the models' facts through the `Localizer`, or row view models. Also
+  text copied once into models (a store's backend status, "Local installs", imported games'
+  descriptions) keeps the language it was written in, and dates and sizes are formatted with
+  fixed patterns. A second language waits on Q4.
 - The sidebar's community and support links point at Heroic's pages (Q2).
 
 ## Open bugs

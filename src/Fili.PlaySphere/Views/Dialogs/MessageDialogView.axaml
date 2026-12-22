@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:vm="using:Fili.PlaySphere.ViewModels.Dialogs"
              xmlns:conv="using:Fili.PlaySphere.Converters"
              x:Class="Fili.PlaySphere.Views.Dialogs.MessageDialogView"
@@ -15,7 +16,7 @@
             </StackPanel>
             <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding Message}" TextWrapping="Wrap" />
             <Button Classes="filled primary" HorizontalAlignment="Right" IsDefault="True" IsCancel="True"
-                    Command="{Binding OkCommand}" Content="OK" />
+                    Command="{Binding OkCommand}" Content="{loc:Localize MessageDialog_OK}" />
         </StackPanel>
     </Border>
 </UserControl>

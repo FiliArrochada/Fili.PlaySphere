@@ -6,25 +6,33 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Translations;
 using Fili.PlaySphere.ViewModels.Dialogs;
 
 namespace Fili.PlaySphere.ViewModels;
 
+/// <summary>A collection sort: <see cref="Value"/> drives the order, <see cref="Label"/> is shown.</summary>
+public sealed record CollectionSortOption(string Value, string Label);
+
 public partial class CollectionDetailsViewModel : PageViewModel
 {
+    private const string SortCustom = "Custom";
+    private const string SortTitle = "Title";
+    private const string SortYear = "Year";
+    private const string SortRecent = "Recent";
+
     private readonly AppServices _services;
 
     public CollectionDetailsViewModel(AppServices services, GameCollection collection)
     {
         _services = services;
         Collection = collection;
-        SortOptions = new ObservableCollection<string>
-        {
-            "Custom order", "Title A–Z", "Release year", "Recently played"
-        };
+        SortOptions = new ObservableCollection<CollectionSortOption>(BuildSortOptions());
         _selectedSort = SortOptions[0];
         Rebuild();
     }
+
+    private ITranslations T => _services.Localizer.Current;
 
     public override string Title => Collection.Name;
 
@@ -32,25 +40,47 @@ public partial class CollectionDetailsViewModel : PageViewModel
     public bool IsEditable => !Collection.IsBuiltIn;
 
     public ObservableCollection<Game> Games { get; } = new();
-    public ObservableCollection<string> SortOptions { get; }
+    public ObservableCollection<CollectionSortOption> SortOptions { get; }
 
-    [ObservableProperty] private string _selectedSort;
+    [ObservableProperty] private CollectionSortOption _selectedSort;
     [ObservableProperty] private bool _isEmpty;
-    [ObservableProperty] private string _countText = "";
 
-    partial void OnSelectedSortChanged(string value) => Rebuild();
+    public string CountText => string.Format(
+        Games.Count == 1 ? T.CollectionDetails_GameCount_One : T.CollectionDetails_GameCount_Many,
+        Games.Count);
+
+    partial void OnSelectedSortChanged(CollectionSortOption value) => Rebuild();
 
     public override void OnActivated() => Rebuild();
+
+    protected override void OnLanguageChanged()
+    {
+        var selected = SelectedSort?.Value;
+        var options = BuildSortOptions();
+        SortOptions.Clear();
+        foreach (var option in options)
+            SortOptions.Add(option);
+        SelectedSort = SortOptions.FirstOrDefault(o => o.Value == selected) ?? SortOptions[0];
+        base.OnLanguageChanged();
+    }
+
+    private CollectionSortOption[] BuildSortOptions() => new[]
+    {
+        new CollectionSortOption(SortCustom, T.CollectionDetails_SortCustomOrder),
+        new CollectionSortOption(SortTitle, T.CollectionDetails_SortTitleAZ),
+        new CollectionSortOption(SortYear, T.CollectionDetails_SortReleaseYear),
+        new CollectionSortOption(SortRecent, T.Common_RecentlyPlayed),
+    };
 
     private void Rebuild()
     {
         var games = _services.Library.GamesForCollection(Collection).AsEnumerable();
 
-        games = SelectedSort switch
+        games = SelectedSort?.Value switch
         {
-            "Title A–Z" => games.OrderBy(g => g.Title),
-            "Release year" => games.OrderBy(g => g.ReleaseYear),
-            "Recently played" => games.OrderByDescending(g => g.LastPlayed ?? DateTime.MinValue),
+            SortTitle => games.OrderBy(g => g.Title),
+            SortYear => games.OrderBy(g => g.ReleaseYear),
+            SortRecent => games.OrderByDescending(g => g.LastPlayed ?? DateTime.MinValue),
             _ => games // custom = insertion order
         };
 
@@ -59,7 +89,7 @@ public partial class CollectionDetailsViewModel : PageViewModel
             Games.Add(game);
 
         IsEmpty = Games.Count == 0;
-        CountText = Games.Count == 1 ? "1 game" : $"{Games.Count} games";
+        OnPropertyChanged(nameof(CountText));
     }
 
     [RelayCommand]
@@ -68,7 +98,7 @@ public partial class CollectionDetailsViewModel : PageViewModel
         if (!IsEditable)
             return;
         var result = await _services.Dialogs.ShowAsync(
-            new CollectionEditDialogViewModel(Collection.Name, Collection.Description));
+            new CollectionEditDialogViewModel(T, Collection.Name, Collection.Description));
         if (result == null)
             return;
         Collection.Name = result.Name;
@@ -85,7 +115,7 @@ public partial class CollectionDetailsViewModel : PageViewModel
         var candidates = _services.Library.Games
             .Where(g => !Collection.GameIds.Contains(g.Id))
             .OrderBy(g => g.Title);
-        var picked = await _services.Dialogs.ShowAsync(new SelectGamesDialogViewModel(candidates));
+        var picked = await _services.Dialogs.ShowAsync(new SelectGamesDialogViewModel(candidates, T));
         if (picked == null || picked.Count == 0)
             return;
         foreach (var game in picked)
@@ -99,9 +129,9 @@ public partial class CollectionDetailsViewModel : PageViewModel
         if (game == null || !IsEditable)
             return;
         var confirmed = await _services.Dialogs.ConfirmAsync(
-            "Remove from collection?",
-            $"“{game.Title}” will be removed from “{Collection.Name}”. It stays in your library.",
-            "Remove");
+            T.CollectionDetails_RemoveConfirmTitle,
+            string.Format(T.CollectionDetails_RemoveConfirmMessage, game.Title, Collection.Name),
+            T.CollectionDetails_Remove);
         if (!confirmed)
             return;
         _services.Library.RemoveFromCollection(Collection, game);

@@ -38,6 +38,10 @@ public interface IFilePickerService
 /// </summary>
 public class FilePickerService : IFilePickerService
 {
+    private readonly Localizer _localizer;
+
+    public FilePickerService(Localizer localizer) => _localizer = localizer;
+
     public TopLevel? TopLevel { get; set; }
 
     public async Task<PickedFile?> PickRomAsync(IReadOnlyList<string> extensions)
@@ -46,15 +50,23 @@ public class FilePickerService : IFilePickerService
         if (provider == null || !provider.CanOpen)
             return null;
 
+        var t = _localizer.Current;
         var patterns = extensions.Select(e => "*" + e).ToList();
+        var all = FilePickerFileTypes.All;
         var files = await provider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Open ROM",
+            Title = t.Files_OpenRom,
             AllowMultiple = false,
             FileTypeFilter = new[]
             {
-                new FilePickerFileType("Game ROMs") { Patterns = patterns },
-                FilePickerFileTypes.All
+                new FilePickerFileType(t.Files_GameRoms) { Patterns = patterns },
+                // Avalonia's own "All" filter, under the UI language's name.
+                new FilePickerFileType(t.Common_All)
+                {
+                    Patterns = all.Patterns,
+                    MimeTypes = all.MimeTypes,
+                    AppleUniformTypeIdentifiers = all.AppleUniformTypeIdentifiers,
+                }
             }
         });
 

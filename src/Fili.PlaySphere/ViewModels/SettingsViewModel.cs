@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels;
 
@@ -17,6 +18,32 @@ public class CoreInfo
     public string Summary => $"{CoreName} · v{Version}";
 }
 
+/// <summary>A row of the language selector; a null code follows the operating system.</summary>
+public sealed partial class LanguageOption(string? code, string name) : ObservableObject
+{
+    /// <summary>The ISO 639-2 code saved in config.json; null follows the operating system.</summary>
+    public string? Code { get; } = code;
+
+    /// <summary>A language's own name; "System default" in the UI language.</summary>
+    [ObservableProperty] private string _name = name;
+}
+
+/// <summary>A row of the theme selector: the theme, and its label in the UI language.</summary>
+public sealed partial class ThemeOption(AppTheme value, string name) : ObservableObject
+{
+    public AppTheme Value { get; } = value;
+
+    [ObservableProperty] private string _name = name;
+}
+
+/// <summary>A row of the developer screen-state selector: the state, and its label in the UI language.</summary>
+public sealed partial class DevStateOption(DevScreenState value, string name) : ObservableObject
+{
+    public DevScreenState Value { get; } = value;
+
+    [ObservableProperty] private string _name = name;
+}
+
 public partial class SettingsViewModel : PageViewModel
 {
     private readonly AppServices _services;
@@ -25,14 +52,25 @@ public partial class SettingsViewModel : PageViewModel
     {
         _services = services;
 
-        _selectedTheme = services.Settings.Theme == AppTheme.HighContrast
-            ? "High contrast"
-            : "Arcade dark";
+        ThemeOptions = new[]
+        {
+            new ThemeOption(AppTheme.ArcadeDark, T.Settings_ThemeArcadeDark),
+            new ThemeOption(AppTheme.HighContrast, T.Settings_ThemeHighContrast),
+        };
+        _selectedTheme = ThemeOptions.First(o => o.Value ==
+            (services.Settings.Theme == AppTheme.HighContrast ? AppTheme.HighContrast : AppTheme.ArcadeDark));
+        DevStateOptions = System.Enum.GetValues<DevScreenState>()
+            .Select(state => new DevStateOption(state, DevStateName(state)))
+            .ToArray();
+        _selectedDevState = DevStateOptions.FirstOrDefault(o => o.Value == services.Library.DevState)
+                            ?? DevStateOptions[0];
         _reducedMotion = services.Settings.ReducedMotion;
-        _selectedLanguage = services.Settings.Language;
+        LanguageOptions = new[] { new LanguageOption(null, services.Localizer.Current.Settings_SystemLanguage) }
+            .Concat(services.Localizer.Available.Select(l => new LanguageOption(l.Iso6392, l.DisplayName)))
+            .ToArray();
+        _selectedLanguage = LanguageOptions.FirstOrDefault(o => o.Code == services.Config.Language) ?? LanguageOptions[0];
         _autoSyncSaves = services.Settings.AutoSyncSaves;
         _wifiOnly = services.Downloads.WifiOnly;
-        _selectedDevState = services.Library.DevState.ToString();
         _loadDemoContent = services.Config.LoadDemoContent;
         _autoSyncStores = services.Config.AutoSyncStoresOnLaunch;
         _downloadCoverArt = services.Config.DownloadCoverArt;
@@ -56,26 +94,57 @@ public partial class SettingsViewModel : PageViewModel
             services.Library.Consoles.Select(c => c.ControllerProfile).Distinct());
     }
 
-    public override string Title => "Settings";
+    public override string Title => T.Settings_Settings;
+
+    private ITranslations T => _services.Localizer.Current;
+
+    /// <summary>The option rows keep their instances (the selection rides on them) and take the new labels.</summary>
+    protected override void OnLanguageChanged()
+    {
+        LanguageOptions[0].Name = T.Settings_SystemLanguage;
+        foreach (var option in ThemeOptions)
+            option.Name = option.Value == AppTheme.HighContrast ? T.Settings_ThemeHighContrast : T.Settings_ThemeArcadeDark;
+        foreach (var option in DevStateOptions)
+            option.Name = DevStateName(option.Value);
+        base.OnLanguageChanged();
+    }
+
+    private string DevStateName(DevScreenState state) => state switch
+    {
+        DevScreenState.Loading => T.Settings_DevStateLoading,
+        DevScreenState.Empty => T.Settings_DevStateEmpty,
+        DevScreenState.Error => T.Settings_DevStateError,
+        DevScreenState.Offline => T.Settings_DevStateOffline,
+        _ => T.Settings_DevStateNormal,
+    };
 
     // ---- Appearance ----
-    public string[] ThemeOptions { get; } = { "Arcade dark", "High contrast" };
+    public ThemeOption[] ThemeOptions { get; }
 
-    [ObservableProperty] private string _selectedTheme;
+    [ObservableProperty] private ThemeOption _selectedTheme;
     [ObservableProperty] private bool _reducedMotion;
 
-    partial void OnSelectedThemeChanged(string value) =>
-        _services.Settings.Theme = value == "High contrast" ? AppTheme.HighContrast : AppTheme.ArcadeDark;
+    partial void OnSelectedThemeChanged(ThemeOption value)
+    {
+        if (value != null)
+            _services.Settings.Theme = value.Value;
+    }
 
     partial void OnReducedMotionChanged(bool value) =>
         _services.Settings.ReducedMotion = value;
 
     // ---- Language ----
-    public string[] LanguageOptions { get; } = { "English", "Español", "Français", "Deutsch", "Português", "日本語" };
+    /// <summary>"System default" first, which follows the operating system, then every language in the build.</summary>
+    public LanguageOption[] LanguageOptions { get; }
 
-    [ObservableProperty] private string _selectedLanguage;
+    [ObservableProperty] private LanguageOption _selectedLanguage;
 
-    partial void OnSelectedLanguageChanged(string value) => _services.Settings.Language = value;
+    partial void OnSelectedLanguageChanged(LanguageOption value)
+    {
+        _services.Config.Language = value.Code;
+        _services.Config.Save();
+        _services.Localizer.SetLanguage(value.Code);
+    }
 
     // ---- Library folders (mock) ----
     public ObservableCollection<string> LibraryFolders { get; } = new()
@@ -87,8 +156,8 @@ public partial class SettingsViewModel : PageViewModel
     [RelayCommand]
     private Task AddFolder() =>
         _services.Dialogs.ShowMessageAsync(
-            "Add library folder",
-            "Folder pickers connect to platform storage APIs later; this is a placeholder.",
+            T.Settings_AddLibraryFolder,
+            T.Settings_AddLibraryFolderMessage,
             "IconFolder");
 
     // ---- Emulator cores / controllers ----
@@ -98,15 +167,15 @@ public partial class SettingsViewModel : PageViewModel
     [RelayCommand]
     private Task CheckCoreUpdates() =>
         _services.Dialogs.ShowMessageAsync(
-            "Emulator cores",
-            "Core updates are mocked. vertexgl 0.9.8 is listed as available in the activity feed.",
+            T.Settings_EmulatorCores,
+            T.Settings_CoreUpdatesMessage,
             "IconChip");
 
     [RelayCommand]
     private Task ConfigureController(string? profile) =>
         _services.Dialogs.ShowMessageAsync(
-            "Controller profile",
-            $"Mapping for “{profile}” opens the controller configurator once input APIs are wired up.",
+            T.Common_ControllerProfile,
+            string.Format(T.Settings_ControllerMappingMessage, profile),
             "IconGamepad");
 
     // ---- Downloads ----
@@ -144,8 +213,8 @@ public partial class SettingsViewModel : PageViewModel
     [RelayCommand]
     private Task SyncNow() =>
         _services.Dialogs.ShowMessageAsync(
-            "Cloud sync",
-            "Cloud save sync is a placeholder. Saves show mock sync states on the Saves screen.",
+            T.Settings_CloudSync,
+            T.Settings_CloudSyncMessage,
             "IconCloud");
 
     // ---- Accessibility ----
@@ -170,18 +239,16 @@ public partial class SettingsViewModel : PageViewModel
     }
 
     // ---- Developer: preview screen states ----
-    public string[] DevStateOptions { get; } =
-        { "Normal", "Loading", "Empty", "Error", "Offline" };
+    /// <summary>Every <see cref="DevScreenState"/>, in declaration order (Normal first).</summary>
+    public DevStateOption[] DevStateOptions { get; }
 
-    [ObservableProperty] private string _selectedDevState;
+    [ObservableProperty] private DevStateOption _selectedDevState;
 
-    partial void OnSelectedDevStateChanged(string value)
+    partial void OnSelectedDevStateChanged(DevStateOption value)
     {
-        if (System.Enum.TryParse<DevScreenState>(value, out var state))
-            _services.Library.DevState = state;
+        if (value != null)
+            _services.Library.DevState = value.Value;
     }
 
-    public string AboutText =>
-        "Fili.PlaySphere 0.1.0 — interactive interface prototype. " +
-        "Emulation, downloads, accounts and cloud services are mocked.";
+    public string AboutText => string.Format(T.Settings_AboutText, "Fili.PlaySphere 0.1.0");
 }

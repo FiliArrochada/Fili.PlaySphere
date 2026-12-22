@@ -21,6 +21,7 @@
     <ProjectReference Include="..\Fili.PlaySphere.Stores\Fili.PlaySphere.Stores.csproj" />
     <ProjectReference Include="..\Fili.PlaySphere.Emulation\Fili.PlaySphere.Emulation.csproj" />
     <ProjectReference Include="..\Fili.PlaySphere.Emulation.GameBoy\Fili.PlaySphere.Emulation.GameBoy.csproj" />
+    <ProjectReference Include="..\Fili.PlaySphere.Translations\Fili.PlaySphere.Translations.csproj" />
   </ItemGroup>
 
   <ItemGroup>

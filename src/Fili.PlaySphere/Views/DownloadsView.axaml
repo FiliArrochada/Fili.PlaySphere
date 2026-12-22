@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -32,11 +33,11 @@
                             <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding Game.ConsoleName}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
-                            <ContentControl Classes="chip text small primary" IsVisible="{Binding IsActive}" Content="Downloading" />
-                            <ContentControl Classes="chip text small" IsVisible="{Binding IsQueued}" Content="Queued" />
-                            <ContentControl Classes="chip text small" IsVisible="{Binding IsPaused}" Content="Paused" />
-                            <ContentControl Classes="chip text small success" IsVisible="{Binding IsCompleted}" Content="Completed" />
-                            <ContentControl Classes="chip text small error" IsVisible="{Binding IsFailed}" Content="Failed" />
+                            <ContentControl Classes="chip text small primary" IsVisible="{Binding IsActive}" Content="{loc:Localize Downloads_Downloading}" />
+                            <ContentControl Classes="chip text small" IsVisible="{Binding IsQueued}" Content="{loc:Localize Downloads_Queued}" />
+                            <ContentControl Classes="chip text small" IsVisible="{Binding IsPaused}" Content="{loc:Localize Common_Paused}" />
+                            <ContentControl Classes="chip text small success" IsVisible="{Binding IsCompleted}" Content="{loc:Localize Downloads_Completed}" />
+                            <ContentControl Classes="chip text small error" IsVisible="{Binding IsFailed}" Content="{loc:Localize Common_Failed}" />
                         </StackPanel>
                     </Grid>
 
@@ -60,22 +61,22 @@
                                 VerticalAlignment="Center">
                         <Button Classes="icon" IsVisible="{Binding CanPause}"
                                 Command="{x:Static s:AppCommands.PauseDownload}" CommandParameter="{Binding}"
-                                AutomationProperties.Name="Pause download" ToolTip.Tip="Pause">
+                                AutomationProperties.Name="{loc:Localize Downloads_PauseDownload}" ToolTip.Tip="{loc:Localize Downloads_Pause}">
                             <PathIcon Data="{StaticResource IconPause}" />
                         </Button>
                         <Button Classes="icon" IsVisible="{Binding CanResume}"
                                 Command="{x:Static s:AppCommands.ResumeDownload}" CommandParameter="{Binding}"
-                                AutomationProperties.Name="Resume download" ToolTip.Tip="Resume">
+                                AutomationProperties.Name="{loc:Localize Downloads_ResumeDownload}" ToolTip.Tip="{loc:Localize Downloads_Resume}">
                             <PathIcon Data="{StaticResource IconPlay}" />
                         </Button>
                         <Button Classes="icon" IsVisible="{Binding IsFailed}"
                                 Command="{x:Static s:AppCommands.RetryDownload}" CommandParameter="{Binding}"
-                                AutomationProperties.Name="Retry download" ToolTip.Tip="Retry">
+                                AutomationProperties.Name="{loc:Localize Downloads_RetryDownload}" ToolTip.Tip="{loc:Localize Downloads_Retry}">
                             <PathIcon Data="{StaticResource IconRetry}" />
                         </Button>
                         <Button Classes="icon" IsVisible="{Binding CanCancel}"
                                 Command="{x:Static s:AppCommands.CancelDownload}" CommandParameter="{Binding}"
-                                AutomationProperties.Name="Cancel download" ToolTip.Tip="Cancel">
+                                AutomationProperties.Name="{loc:Localize Downloads_CancelDownload}" ToolTip.Tip="{loc:Localize Common_Cancel}">
                             <PathIcon Classes="error" Data="{StaticResource IconClose}" />
                         </Button>
                     </StackPanel>
@@ -88,23 +89,23 @@
         <!-- Header + global actions -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
             <StackPanel Spacing="2">
-                <TextBlock Classes="h5" Text="Downloads" />
+                <TextBlock Classes="h5" Text="{loc:Localize Common_Downloads}" />
                 <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding StorageText}" />
             </StackPanel>
             <WrapPanel Grid.Column="1" VerticalAlignment="Center">
                 <Button Classes="outlined" Margin="0,0,8,0" Command="{Binding PauseAllCommand}">
                     <StackPanel Orientation="Horizontal">
                         <PathIcon Classes="start-icon" Data="{StaticResource IconPause}" />
-                        <TextBlock Text="Pause all" />
+                        <TextBlock Text="{loc:Localize Downloads_PauseAll}" />
                     </StackPanel>
                 </Button>
                 <Button Classes="outlined" Margin="0,0,8,0" Command="{Binding ResumeAllCommand}">
                     <StackPanel Orientation="Horizontal">
                         <PathIcon Classes="start-icon" Data="{StaticResource IconPlay}" />
-                        <TextBlock Text="Resume all" />
+                        <TextBlock Text="{loc:Localize Downloads_ResumeAll}" />
                     </StackPanel>
                 </Button>
-                <Button Classes="outlined" Command="{Binding ClearCompletedCommand}" Content="Clear completed" />
+                <Button Classes="outlined" Command="{Binding ClearCompletedCommand}" Content="{loc:Localize Downloads_ClearCompleted}" />
             </WrapPanel>
         </Grid>
 
@@ -118,9 +119,9 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <PathIcon Classes="small" Data="{StaticResource IconWifi}"
                               Foreground="{DynamicResource FiliTextSecondaryBrush}" />
-                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Wi-Fi only" VerticalAlignment="Center" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Common_WiFiOnly}" VerticalAlignment="Center" />
                     <ToggleSwitch Classes="primary" IsChecked="{Binding Downloads.WifiOnly}"
-                                  AutomationProperties.Name="Download on Wi-Fi only"
+                                  AutomationProperties.Name="{loc:Localize Common_DownloadOnWiFiOnly}"
                                   OnContent="" OffContent="" />
                 </StackPanel>
             </Grid>
@@ -151,15 +152,15 @@
 
                 <ctrl:EmptyStateView IsVisible="{Binding !HasAnyDownloads}"
                                      IconKey="IconDownload"
-                                     Title="No downloads"
-                                     Message="Games you download appear here. Browse the library and grab something."
-                                     ActionText="Browse library"
+                                     Title="{loc:Localize Downloads_NoDownloads}"
+                                     Message="{loc:Localize Downloads_EmptyMessage}"
+                                     ActionText="{loc:Localize Common_BrowseLibrary}"
                                      ActionCommand="{x:Static s:AppCommands.OpenSection}"
                                      ActionCommandParameter="Library" />
 
                 <ctrl:EmptyStateView IconKey="IconDownload"
-                                     Title="Nothing in this tab"
-                                     Message="Switch tabs to see your other downloads.">
+                                     Title="{loc:Localize Downloads_NothingInThisTab}"
+                                     Message="{loc:Localize Downloads_EmptyTabMessage}">
                     <ctrl:EmptyStateView.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.And}">
                             <Binding Path="HasAnyDownloads" />

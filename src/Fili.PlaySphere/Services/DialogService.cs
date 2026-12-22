@@ -15,7 +15,8 @@ public interface IDialogService
     bool HasOpenDialog { get; }
 
     Task<TResult?> ShowAsync<TResult>(DialogViewModel<TResult> dialog);
-    Task<bool> ConfirmAsync(string title, string message, string confirmLabel = "Delete", bool destructive = true);
+    /// <param name="confirmLabel">The confirm button's text; "Delete" in the UI language when null.</param>
+    Task<bool> ConfirmAsync(string title, string message, string? confirmLabel = null, bool destructive = true);
     Task ShowMessageAsync(string title, string message, string icon = "IconInfo");
 
     /// <summary>Dismiss the topmost dialog (Escape / scrim tap / back).</summary>
@@ -24,6 +25,10 @@ public interface IDialogService
 
 public partial class DialogService : ObservableObject, IDialogService
 {
+    private readonly Localizer _localizer;
+
+    public DialogService(Localizer localizer) => _localizer = localizer;
+
     public ObservableCollection<DialogViewModelBase> OpenDialogs { get; } = new();
 
     public DialogViewModelBase? TopDialog => OpenDialogs.LastOrDefault();
@@ -41,8 +46,8 @@ public partial class DialogService : ObservableObject, IDialogService
         return await dialog.Result;
     }
 
-    public Task<bool> ConfirmAsync(string title, string message, string confirmLabel = "Delete", bool destructive = true) =>
-        ShowAsync(new ConfirmDialogViewModel(title, message, confirmLabel, destructive));
+    public Task<bool> ConfirmAsync(string title, string message, string? confirmLabel = null, bool destructive = true) =>
+        ShowAsync(new ConfirmDialogViewModel(title, message, confirmLabel ?? _localizer.Current.Common_Delete, destructive));
 
     public Task ShowMessageAsync(string title, string message, string icon = "IconInfo") =>
         ShowAsync(new MessageDialogViewModel(title, message, icon));

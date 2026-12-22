@@ -4,6 +4,7 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Models;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels.Dialogs;
 
@@ -19,9 +20,16 @@ public partial class SelectableGame : ObservableObject
 public partial class SelectGamesDialogViewModel : DialogViewModel<IReadOnlyList<Game>>
 {
     private readonly List<SelectableGame> _all;
+    private readonly ITranslations _t;
 
-    public SelectGamesDialogViewModel(IEnumerable<Game> candidates)
+    /// <param name="candidates">The games that can be picked.</param>
+    /// <param name="translations">
+    /// The UI language, from the caller's <c>Localizer.Current</c>; a dialog is never open across a
+    /// language change.
+    /// </param>
+    public SelectGamesDialogViewModel(IEnumerable<Game> candidates, ITranslations translations)
     {
+        _t = translations;
         _all = candidates.Select(g => new SelectableGame { Game = g }).ToList();
         foreach (var item in _all)
             item.PropertyChanged += (_, _) => OnPropertyChanged(nameof(SelectionSummary));
@@ -35,7 +43,7 @@ public partial class SelectGamesDialogViewModel : DialogViewModel<IReadOnlyList<
         get
         {
             var count = _all.Count(i => i.IsSelected);
-            return count == 0 ? "No games selected" : $"{count} selected";
+            return count == 0 ? _t.SelectGamesDialog_NoGamesSelected : string.Format(_t.SelectGamesDialog_SelectedCount, count);
         }
     }
 

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:vm="using:Fili.PlaySphere.ViewModels.Dialogs"
              x:Class="Fili.PlaySphere.Views.Dialogs.SaveDetailsDialogView"
              x:DataType="vm:SaveDetailsDialogViewModel">
@@ -7,9 +8,9 @@
     <Border Classes="dialog" Width="500" MaxWidth="500">
         <StackPanel Spacing="14">
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="h6" Text="Save details" />
+                <TextBlock Classes="h6" Text="{loc:Localize Common_SaveDetails}" />
                 <Button Grid.Column="1" Classes="icon" Command="{Binding CloseDialogCommand}"
-                        AutomationProperties.Name="Close dialog">
+                        AutomationProperties.Name="{loc:Localize SaveDetailsDialog_CloseDialog}">
                     <PathIcon Data="{StaticResource IconClose}" />
                 </Button>
             </Grid>
@@ -20,26 +21,26 @@
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <ContentControl Classes="chip text small primary" Content="{Binding Save.KindText}" />
                         <ContentControl Classes="chip text small" Content="{Binding Save.SyncText}" />
-                        <ContentControl Classes="chip text small error" IsVisible="{Binding Save.HasConflict}" Content="Conflict" />
+                        <ContentControl Classes="chip text small error" IsVisible="{Binding Save.HasConflict}" Content="{loc:Localize SaveDetailsDialog_Conflict}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <StackPanel Spacing="6">
                 <Grid ColumnDefinitions="150,*" Margin="0,2">
-                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Game" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize SaveDetailsDialog_Game}" />
                     <TextBlock Grid.Column="1" Text="{Binding GameTitle}" />
                 </Grid>
                 <Grid ColumnDefinitions="150,*" Margin="0,2">
-                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Last modified" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize SaveDetailsDialog_LastModified}" />
                     <TextBlock Grid.Column="1" Text="{Binding Save.ModifiedText}" />
                 </Grid>
                 <Grid ColumnDefinitions="150,*" Margin="0,2">
-                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Size" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize SaveDetailsDialog_Size}" />
                     <TextBlock Grid.Column="1" Text="{Binding Save.SizeText}" />
                 </Grid>
                 <Grid ColumnDefinitions="150,*" Margin="0,2">
-                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Emulator core" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Common_EmulatorCore}" />
                     <TextBlock Grid.Column="1" Text="{Binding EmulatorCore}" />
                 </Grid>
             </StackPanel>
@@ -49,19 +50,19 @@
                 <StackPanel Orientation="Horizontal">
                     <PathIcon Data="{StaticResource IconWarning}" />
                     <TextBlock TextWrapping="Wrap" MaxWidth="330"
-                               Text="This save differs between this device and the cloud. Restoring keeps the local copy." />
+                               Text="{loc:Localize SaveDetailsDialog_ConflictHelp}" />
                 </StackPanel>
             </Border>
 
             <WrapPanel HorizontalAlignment="Right">
                 <Button Classes="outlined" Margin="0,0,8,8" Command="{Binding OpenGameCommand}"
-                        Content="Open game" />
+                        Content="{loc:Localize SaveDetailsDialog_OpenGame}" />
                 <Button Classes="outlined" Margin="0,0,8,8" Command="{Binding ExportCommand}"
-                        Content="Export…" />
+                        Content="{loc:Localize SaveDetailsDialog_Export}" />
                 <Button Classes="filled error" Margin="0,0,8,8" Command="{Binding DeleteCommand}"
-                        Content="Delete" />
+                        Content="{loc:Localize Common_Delete}" />
                 <Button Classes="filled primary" Margin="0,0,0,8" Command="{Binding RestoreCommand}"
-                        IsDefault="True" Content="Restore" />
+                        IsDefault="True" Content="{loc:Localize Common_Restore}" />
             </WrapPanel>
         </StackPanel>
     </Border>

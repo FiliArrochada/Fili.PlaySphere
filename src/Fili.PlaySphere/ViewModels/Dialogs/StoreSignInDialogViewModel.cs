@@ -2,7 +2,9 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Models;
+using Fili.PlaySphere.Services;
 using Fili.PlaySphere.Stores;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels.Dialogs;
 
@@ -14,15 +16,19 @@ namespace Fili.PlaySphere.ViewModels.Dialogs;
 public partial class StoreSignInDialogViewModel : DialogViewModel<bool>
 {
     private readonly IStoreAuthenticator _authenticator;
+    private readonly Localizer _localizer;
 
-    public StoreSignInDialogViewModel(GameStore store, IStoreAuthenticator authenticator)
+    public StoreSignInDialogViewModel(GameStore store, IStoreAuthenticator authenticator, Localizer localizer)
     {
         Store = store;
         _authenticator = authenticator;
+        _localizer = localizer;
     }
 
+    private ITranslations T => _localizer.Current;
+
     public GameStore Store { get; }
-    public string Title => $"Sign in to {Store.Name}";
+    public string Title => string.Format(T.StoreSignInDialog_Title, Store.Name);
     public string Instructions => _authenticator.Instructions;
     public string AuthorizationUrl => _authenticator.AuthorizationUrl;
 
@@ -49,7 +55,7 @@ public partial class StoreSignInDialogViewModel : DialogViewModel<bool>
         Error = "";
         BrowserOpened = BrowserLauncher.TryOpen(AuthorizationUrl);
         if (!BrowserOpened)
-            Error = "Could not open a browser. Copy the sign-in link manually.";
+            Error = T.StoreSignInDialog_CouldNotOpenBrowser;
     }
 
     private bool CanSignIn() => !string.IsNullOrWhiteSpace(PastedValue) && !IsBusy;

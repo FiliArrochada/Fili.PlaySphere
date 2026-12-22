@@ -34,6 +34,12 @@ public sealed class AppConfig
     /// </summary>
     public bool DownloadCoverArt { get; set; } = true;
 
+    /// <summary>
+    /// The UI language as an ISO 639-2 code (<c>eng</c>), chosen in Settings; null follows the
+    /// operating system's language.
+    /// </summary>
+    public string? Language { get; set; }
+
     /// <summary>Folders scanned for offline GOG installs.</summary>
     public List<string> GogOfflineFolders { get; set; } = new();
 

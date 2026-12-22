@@ -22,6 +22,20 @@ public interface INavigationService
 public partial class NavigationService : ObservableObject, INavigationService
 {
     private readonly List<PageViewModel> _backStack = new();
+    private readonly Localizer _localizer;
+
+    /// <param name="localizer">The UI language: a page shown after a change of language rereads
+    /// its text, and the page on screen rereads it at once.</param>
+    public NavigationService(Localizer localizer)
+    {
+        _localizer = localizer;
+        // Both live as long as AppServices, so the handler is never left behind.
+        _localizer.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Localizer.Current))
+                Current?.Show(_localizer.Current);
+        };
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanGoBack))]
@@ -36,6 +50,7 @@ public partial class NavigationService : ObservableObject, INavigationService
         Current?.OnDeactivated();
         _backStack.Clear();
         Current = section;
+        section.Show(_localizer.Current);
         section.OnActivated();
         OnPropertyChanged(nameof(CanGoBack));
     }
@@ -48,6 +63,7 @@ public partial class NavigationService : ObservableObject, INavigationService
             _backStack.Add(Current);
         }
         Current = page;
+        page.Show(_localizer.Current);
         page.OnActivated();
         OnPropertyChanged(nameof(CanGoBack));
     }
@@ -60,6 +76,7 @@ public partial class NavigationService : ObservableObject, INavigationService
         var previous = _backStack[^1];
         _backStack.RemoveAt(_backStack.Count - 1);
         Current = previous;
+        previous.Show(_localizer.Current);
         previous.OnActivated();
         OnPropertyChanged(nameof(CanGoBack));
     }

@@ -4,12 +4,18 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels;
 
 public partial class SearchCategory : ObservableObject
 {
-    public required string Name { get; init; }
+    /// <summary>The category's stable English name ("All", "Games", …), which the search matches on.</summary>
+    public required string Key { get; init; }
+
+    /// <summary>The label shown, in the UI language.</summary>
+    [ObservableProperty]
+    private string _name = "";
 
     [ObservableProperty]
     private bool _isSelected;
@@ -25,20 +31,44 @@ public partial class SearchViewModel : PageViewModel
 
         Categories = new ObservableCollection<SearchCategory>
         {
-            new() { Name = "All", IsSelected = true },
-            new() { Name = "Games" },
-            new() { Name = "Consoles" },
-            new() { Name = "Collections" },
-            new() { Name = "Achievements" },
+            new() { Key = "All", IsSelected = true },
+            new() { Key = "Games" },
+            new() { Key = "Consoles" },
+            new() { Key = "Collections" },
+            new() { Key = "Achievements" },
         };
+        NameCategories();
 
+        // Search terms that match the library's own data (genres, titles), so they stay as they are.
         SuggestedSearches = new ObservableCollection<string>
         {
             "Racing", "RPG", "Multiplayer", "HyperDrive 16", "1990s", "Puzzle"
         };
     }
 
-    public override string Title => "Search";
+    public override string Title => T.Common_Search;
+
+    private ITranslations T => _services.Localizer.Current;
+
+    protected override void OnLanguageChanged()
+    {
+        NameCategories();
+        RunSearch();
+        base.OnLanguageChanged();
+    }
+
+    private void NameCategories()
+    {
+        foreach (var category in Categories)
+            category.Name = category.Key switch
+            {
+                "Games" => T.Search_Games,
+                "Consoles" => T.Common_Consoles,
+                "Collections" => T.Common_Collections,
+                "Achievements" => T.Common_Achievements,
+                _ => T.Common_All,
+            };
+    }
 
     public ObservableCollection<SearchCategory> Categories { get; }
     public ObservableCollection<string> RecentSearches { get; } = new();
@@ -99,7 +129,7 @@ public partial class SearchViewModel : PageViewModel
     [RelayCommand]
     private void ClearQuery() => Query = "";
 
-    private string ActiveCategory => Categories.FirstOrDefault(c => c.IsSelected)?.Name ?? "All";
+    private string ActiveCategory => Categories.FirstOrDefault(c => c.IsSelected)?.Key ?? "All";
 
     private void RunSearch()
     {
@@ -153,6 +183,7 @@ public partial class SearchViewModel : PageViewModel
                 var games = library.GamesForConsole(console.Id).ToList();
                 ConsoleResults.Add(new ConsoleListItem
                 {
+                    Localizer = _services.Localizer,
                     Console = console,
                     GameCount = games.Count,
                     InstalledCount = games.Count(g => g.IsInstalled)
@@ -165,7 +196,7 @@ public partial class SearchViewModel : PageViewModel
             foreach (var collection in library.Collections.Where(c =>
                          Matches(c.Name) || Matches(c.Description)))
                 CollectionResults.Add(new CollectionListItem(
-                    collection, library.GamesForCollection(collection).ToList()));
+                    collection, library.GamesForCollection(collection).ToList(), _services.Localizer));
         }
 
         if (category is "All" or "Achievements")
@@ -184,7 +215,7 @@ public partial class SearchViewModel : PageViewModel
                     CollectionResults.Count + AchievementResults.Count;
         HasResults = total > 0;
         HasNoResults = total == 0;
-        ResultSummary = total == 1 ? "1 result" : $"{total} results";
+        ResultSummary = total == 1 ? T.Search_ResultCount_One : string.Format(T.Search_ResultCount_Many, total);
         UpdateGroupFlags();
     }
 

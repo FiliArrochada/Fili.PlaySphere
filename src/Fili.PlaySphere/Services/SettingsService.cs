@@ -7,7 +7,6 @@ public interface ISettingsService
 {
     AppTheme Theme { get; set; }
     bool ReducedMotion { get; set; }
-    string Language { get; set; }
     bool ShowHiddenAchievementHints { get; set; }
     bool AutoSyncSaves { get; set; }
 }
@@ -20,9 +19,6 @@ public partial class SettingsService : ObservableObject, ISettingsService
 
     [ObservableProperty]
     private bool _reducedMotion;
-
-    [ObservableProperty]
-    private string _language = "English";
 
     [ObservableProperty]
     private bool _showHiddenAchievementHints;

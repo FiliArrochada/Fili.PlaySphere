@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -53,7 +54,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <ContentControl Classes="chip text small primary" Content="{Binding Game.ConsoleName}" />
                                 <ContentControl Classes="chip text small" Content="{Binding Game.ReleaseYear}" />
-                                <ContentControl Classes="chip text small success" IsVisible="{Binding Game.IsInstalled}" Content="Installed" />
+                                <ContentControl Classes="chip text small success" IsVisible="{Binding Game.IsInstalled}" Content="{loc:Localize Common_Installed}" />
                                 <ContentControl Classes="chip text small primary" IsVisible="{Binding Game.IsBusy}" Content="{Binding Game.StatusText}" />
                             </StackPanel>
                             <TextBlock Classes="h4" Text="{Binding Game.Title}" TextWrapping="Wrap" />
@@ -67,20 +68,20 @@
                                         IsVisible="{Binding Game.IsInstalled}"
                                         Command="{x:Static s:AppCommands.PlayGame}"
                                         CommandParameter="{Binding Game}"
-                                        AutomationProperties.Name="Play game">
+                                        AutomationProperties.Name="{loc:Localize GameDetails_PlayGame}">
                                     <StackPanel Orientation="Horizontal">
                                         <PathIcon Classes="start-icon" Data="{StaticResource IconPlay}" />
-                                        <TextBlock Text="Play" />
+                                        <TextBlock Text="{loc:Localize Common_Play}" />
                                     </StackPanel>
                                 </Button>
                                 <Button Classes="filled primary" Margin="0,4,10,0"
                                         IsVisible="{Binding Game.IsNotInstalled}"
                                         Command="{x:Static s:AppCommands.DownloadGame}"
                                         CommandParameter="{Binding Game}"
-                                        AutomationProperties.Name="Download game">
+                                        AutomationProperties.Name="{loc:Localize GameDetails_DownloadGame}">
                                     <StackPanel Orientation="Horizontal">
                                         <PathIcon Classes="start-icon" Data="{StaticResource IconDownload}" />
-                                        <TextBlock Text="Download" />
+                                        <TextBlock Text="{loc:Localize Common_Download}" />
                                         <TextBlock Text="{Binding Game.SizeText}" Margin="6,0,0,0" Opacity="0.75" />
                                     </StackPanel>
                                 </Button>
@@ -93,7 +94,7 @@
                                                   IsVisible="{Binding Game.IsFavourite}" />
                                         <PathIcon Classes="start-icon" Data="{StaticResource IconHeartOutline}"
                                                   IsVisible="{Binding !Game.IsFavourite}" />
-                                        <TextBlock Text="Favourite" />
+                                        <TextBlock Text="{loc:Localize Common_Favourite}" />
                                     </StackPanel>
                                 </Button>
                             </WrapPanel>
@@ -111,31 +112,31 @@
 
             <!-- ===== Stats + rating ===== -->
             <WrapPanel>
-                <ctrl:StatTile IconKey="IconClock" Label="Playtime" Value="{Binding Game.PlaytimeText}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconClock" Label="Last played" Value="{Binding Game.LastPlayedText}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconDownload" Label="Size" Value="{Binding Game.SizeText}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconClock" Label="{loc:Localize Common_Playtime}" Value="{Binding Game.PlaytimeText}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconClock" Label="{loc:Localize GameDetails_LastPlayed}" Value="{Binding Game.LastPlayedText}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconDownload" Label="{loc:Localize GameDetails_Size}" Value="{Binding Game.SizeText}" Margin="0,0,12,12" />
                 <Border Classes="card outlined" Padding="14" Margin="0,0,12,12">
                     <StackPanel Spacing="4">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <PathIcon Classes="small primary" Data="{StaticResource IconStar}" />
-                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Your rating" VerticalAlignment="Center" />
+                            <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize GameDetails_YourRating}" VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <Button Classes="star" Content="{Binding Game.Rating, Converter={x:Static conv:Conv.RatingStar}, ConverterParameter=1}"
                                     Command="{Binding SetRatingCommand}" CommandParameter="1"
-                                    AutomationProperties.Name="Rate 1 of 5" />
+                                    AutomationProperties.Name="{loc:Localize GameDetails_Rate1Of5}" />
                             <Button Classes="star" Content="{Binding Game.Rating, Converter={x:Static conv:Conv.RatingStar}, ConverterParameter=2}"
                                     Command="{Binding SetRatingCommand}" CommandParameter="2"
-                                    AutomationProperties.Name="Rate 2 of 5" />
+                                    AutomationProperties.Name="{loc:Localize GameDetails_Rate2Of5}" />
                             <Button Classes="star" Content="{Binding Game.Rating, Converter={x:Static conv:Conv.RatingStar}, ConverterParameter=3}"
                                     Command="{Binding SetRatingCommand}" CommandParameter="3"
-                                    AutomationProperties.Name="Rate 3 of 5" />
+                                    AutomationProperties.Name="{loc:Localize GameDetails_Rate3Of5}" />
                             <Button Classes="star" Content="{Binding Game.Rating, Converter={x:Static conv:Conv.RatingStar}, ConverterParameter=4}"
                                     Command="{Binding SetRatingCommand}" CommandParameter="4"
-                                    AutomationProperties.Name="Rate 4 of 5" />
+                                    AutomationProperties.Name="{loc:Localize GameDetails_Rate4Of5}" />
                             <Button Classes="star" Content="{Binding Game.Rating, Converter={x:Static conv:Conv.RatingStar}, ConverterParameter=5}"
                                     Command="{Binding SetRatingCommand}" CommandParameter="5"
-                                    AutomationProperties.Name="Rate 5 of 5" />
+                                    AutomationProperties.Name="{loc:Localize GameDetails_Rate5Of5}" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -144,7 +145,7 @@
             <!-- ===== About ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="8">
-                    <ctrl:SectionHeader Title="About" />
+                    <ctrl:SectionHeader Title="{loc:Localize Common_About}" />
                     <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" Text="{Binding Game.Description}" />
                 </StackPanel>
             </Border>
@@ -153,23 +154,23 @@
             <Grid ColumnDefinitions="*,20,*">
                 <Border Grid.Column="0" Classes="paper outlined" Padding="16" VerticalAlignment="Stretch">
                     <StackPanel Spacing="8">
-                        <ctrl:SectionHeader Title="Achievements"
+                        <ctrl:SectionHeader Title="{loc:Localize Common_Achievements}"
                                             Subtitle="{Binding AchievementSummary}"
-                                            ActionText="View all"
+                                            ActionText="{loc:Localize GameDetails_ViewAll}"
                                             ActionCommand="{Binding ViewAchievementsCommand}" />
                         <ProgressBar Classes="primary rounded medium" Minimum="0" Maximum="100" Value="{Binding AchievementPercent}"
                                      IsVisible="{Binding HasAchievements}" />
                         <ItemsControl ItemsSource="{Binding AchievementPreview}"
                                       ItemTemplate="{StaticResource AchievementCardTemplate}" />
-                        <TextBlock Foreground="{DynamicResource FiliTextDisabledBrush}" Text="This game has no achievements."
+                        <TextBlock Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{loc:Localize GameDetails_ThisGameHasNoAchievements}"
                                    IsVisible="{Binding !HasAchievements}" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="2" Classes="paper outlined" Padding="16" VerticalAlignment="Stretch">
                     <StackPanel Spacing="8">
-                        <ctrl:SectionHeader Title="Saves"
+                        <ctrl:SectionHeader Title="{loc:Localize Common_Saves}"
                                             Subtitle="{Binding SaveSummary}"
-                                            ActionText="Manage"
+                                            ActionText="{loc:Localize GameDetails_Manage}"
                                             ActionCommand="{Binding ViewSavesCommand}" />
                         <ItemsControl ItemsSource="{Binding SavePreview}">
                             <ItemsControl.ItemsPanel>
@@ -196,7 +197,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Foreground="{DynamicResource FiliTextDisabledBrush}" Text="No save files yet."
+                        <TextBlock Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{loc:Localize GameDetails_NoSaveFilesYet}"
                                    IsVisible="{Binding !HasSaves}" />
                     </StackPanel>
                 </Border>
@@ -204,7 +205,7 @@
 
             <!-- ===== Screenshots ===== -->
             <StackPanel>
-                <ctrl:SectionHeader Title="Screenshots" Subtitle="Placeholder artwork" />
+                <ctrl:SectionHeader Title="{loc:Localize Common_Screenshots}" Subtitle="{loc:Localize GameDetails_PlaceholderArtwork}" />
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                     <ItemsControl ItemsSource="{Binding Screenshots}">
                         <ItemsControl.ItemsPanel>
@@ -237,25 +238,25 @@
             <!-- ===== Technical information ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="4">
-                    <ctrl:SectionHeader Title="Technical information" />
+                    <ctrl:SectionHeader Title="{loc:Localize Common_TechnicalInformation}" />
                     <Grid Classes="techRow" ColumnDefinitions="200,*">
-                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Emulator core" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Common_EmulatorCore}" />
                         <TextBlock Grid.Column="1" Text="{Binding Game.EmulatorCore}" />
                     </Grid>
                     <Grid Classes="techRow" ColumnDefinitions="200,*">
-                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Region" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Common_Region}" />
                         <TextBlock Grid.Column="1" Text="{Binding Game.Region}" />
                     </Grid>
                     <Grid Classes="techRow" ColumnDefinitions="200,*">
-                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="File format" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize GameDetails_FileFormat}" />
                         <TextBlock Grid.Column="1" Text="{Binding Game.FileFormat}" />
                     </Grid>
                     <Grid Classes="techRow" ColumnDefinitions="200,*">
-                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Compatibility" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize GameDetails_Compatibility}" />
                         <TextBlock Classes="success" Grid.Column="1" Text="{Binding Game.Compatibility}" />
                     </Grid>
                     <Grid Classes="techRow" ColumnDefinitions="200,*">
-                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Controller profile" />
+                        <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Common_ControllerProfile}" />
                         <TextBlock Grid.Column="1" Text="{Binding Game.ControllerProfile}" />
                     </Grid>
                 </StackPanel>
@@ -263,7 +264,7 @@
 
             <!-- ===== Related games ===== -->
             <StackPanel>
-                <ctrl:SectionHeader Title="You might also like" />
+                <ctrl:SectionHeader Title="{loc:Localize GameDetails_YouMightAlsoLike}" />
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                     <ItemsControl ItemsSource="{Binding RelatedGames}"
                                   ItemTemplate="{StaticResource GameCardTemplate}">

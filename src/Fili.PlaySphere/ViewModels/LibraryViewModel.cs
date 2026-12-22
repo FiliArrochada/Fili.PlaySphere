@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -6,8 +7,42 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels;
+
+/// <summary>
+/// A choice in a filter or sort drop-down: the value the filtering compares, which never changes,
+/// and the label shown in the UI language, which follows a language change.
+/// </summary>
+public sealed class FilterOption : ObservableObject
+{
+    private readonly Func<ITranslations, string> _label;
+    private string _text;
+
+    public FilterOption(string value, Func<ITranslations, string> label, ITranslations language)
+    {
+        Value = value;
+        _label = label;
+        _text = label(language);
+    }
+
+    /// <summary>An option whose label is its value: data such as a console name or a genre.</summary>
+    public static FilterOption Data(string value, ITranslations language) => new(value, _ => value, language);
+
+    public string Value { get; }
+
+    public string Label
+    {
+        get => _text;
+        private set => SetProperty(ref _text, value);
+    }
+
+    /// <summary>Rewrites the label in <paramref name="language"/>.</summary>
+    public void Relabel(ITranslations language) => Label = _label(language);
+
+    public override string ToString() => Label;
+}
 
 public partial class LibraryViewModel : PageViewModel
 {
@@ -15,25 +50,47 @@ public partial class LibraryViewModel : PageViewModel
     public const string AllGenres = LibraryFilter.AllGenres;
     public const string AllYears = LibraryFilter.AllYears;
 
+    /// <summary>The label of each of <see cref="LibraryFilter.SortOptions"/>, by value.</summary>
+    private static readonly Dictionary<string, Func<ITranslations, string>> SortLabels = new()
+    {
+        ["Title A–Z"] = t => t.Library_SortTitleAZ,
+        ["Title Z–A"] = t => t.Library_SortTitleZA,
+        ["Recently played"] = t => t.Common_RecentlyPlayed,
+        ["Recently added"] = t => t.Library_SortRecentlyAdded,
+        ["Release year"] = t => t.Library_SortReleaseYear,
+        ["Most played"] = t => t.Library_SortMostPlayed,
+    };
+
     private readonly AppServices _services;
     private bool _loadedOnce;
     private bool _suppressRebuild;
+    private int? _gameCount;
+    private int _installedStoreCount;
 
     public LibraryViewModel(AppServices services)
     {
         _services = services;
+        var language = services.Localizer.Current;
 
-        ConsoleOptions = new ObservableCollection<string>(
-            new[] { AllConsoles }.Concat(services.Library.Consoles.Select(c => c.Name)));
-        GenreOptions = new ObservableCollection<string>(
-            new[] { AllGenres }.Concat(services.Library.Games
-                .SelectMany(g => g.Genres).Distinct().OrderBy(g => g)));
-        YearOptions = new ObservableCollection<string> { AllYears, "1980s", "1990s", "2000s" };
-        SortOptions = new ObservableCollection<string>(LibraryFilter.SortOptions);
+        ConsoleOptions = new ObservableCollection<FilterOption>(
+            new[] { new FilterOption(AllConsoles, t => t.Library_AllConsoles, language) }
+                .Concat(services.Library.Consoles.Select(c => FilterOption.Data(c.Name, language))));
+        GenreOptions = new ObservableCollection<FilterOption>(
+            new[] { new FilterOption(AllGenres, t => t.Library_AllGenres, language) }
+                .Concat(services.Library.Games
+                    .SelectMany(g => g.Genres).Distinct().OrderBy(g => g)
+                    .Select(g => FilterOption.Data(g, language))));
+        YearOptions = new ObservableCollection<FilterOption>(
+            new[] { new FilterOption(AllYears, t => t.Library_AllYears, language) }
+                .Concat(new[] { 1980, 1990, 2000 }.Select(decade =>
+                    new FilterOption($"{decade}s", t => string.Format(t.Library_Decade, decade), language))));
+        SortOptions = new ObservableCollection<FilterOption>(
+            LibraryFilter.SortOptions.Select(value =>
+                new FilterOption(value, SortLabels.TryGetValue(value, out var label) ? label : _ => value, language)));
 
-        _selectedConsole = AllConsoles;
-        _selectedGenre = AllGenres;
-        _selectedYear = AllYears;
+        _selectedConsole = ConsoleOptions[0];
+        _selectedGenre = GenreOptions[0];
+        _selectedYear = YearOptions[0];
         _selectedSort = SortOptions[0];
 
         // Store imports land asynchronously (backend probe, folder scans), so the
@@ -41,7 +98,9 @@ public partial class LibraryViewModel : PageViewModel
         services.Stores.Games.CollectionChanged += (_, _) => Rebuild();
     }
 
-    public override string Title => "Library";
+    private ITranslations T => _services.Localizer.Current;
+
+    public override string Title => T.Library_Title;
 
     public ObservableCollection<Game> VisibleGames { get; } = new();
 
@@ -55,13 +114,14 @@ public partial class LibraryViewModel : PageViewModel
     [ObservableProperty]
     private bool _hasInstalledStoreGames;
 
-    [ObservableProperty]
-    private string _installedStoreCountText = "";
+    public string InstalledStoreCountText => string.Format(
+        _installedStoreCount == 1 ? T.Library_InstalledStoreCount_One : T.Library_InstalledStoreCount_Many,
+        _installedStoreCount);
 
-    public ObservableCollection<string> ConsoleOptions { get; }
-    public ObservableCollection<string> GenreOptions { get; }
-    public ObservableCollection<string> YearOptions { get; }
-    public ObservableCollection<string> SortOptions { get; }
+    public ObservableCollection<FilterOption> ConsoleOptions { get; }
+    public ObservableCollection<FilterOption> GenreOptions { get; }
+    public ObservableCollection<FilterOption> YearOptions { get; }
+    public ObservableCollection<FilterOption> SortOptions { get; }
 
     // ---- display state ----
     [ObservableProperty] private bool _isLoading;
@@ -70,7 +130,10 @@ public partial class LibraryViewModel : PageViewModel
     [ObservableProperty] private bool _isLibraryEmpty;
     [ObservableProperty] private bool _isNoResults;
     [ObservableProperty] private bool _showContent;
-    [ObservableProperty] private string _gameCountText = "";
+
+    /// <summary>Empty until the library has been counted once.</summary>
+    public string GameCountText => _gameCount is not { } count ? ""
+        : string.Format(count == 1 ? T.Library_GameCount_One : T.Library_GameCount_Many, count);
 
     // ---- view mode ----
     [ObservableProperty] private bool _isGridMode = true;
@@ -83,10 +146,10 @@ public partial class LibraryViewModel : PageViewModel
 
     // ---- filters ----
     [ObservableProperty] private string _searchText = "";
-    [ObservableProperty] private string _selectedConsole;
-    [ObservableProperty] private string _selectedGenre;
-    [ObservableProperty] private string _selectedYear;
-    [ObservableProperty] private string _selectedSort;
+    [ObservableProperty] private FilterOption? _selectedConsole;
+    [ObservableProperty] private FilterOption? _selectedGenre;
+    [ObservableProperty] private FilterOption? _selectedYear;
+    [ObservableProperty] private FilterOption? _selectedSort;
     [ObservableProperty] private bool _favouritesOnly;
     [ObservableProperty] private bool _installedOnly;
     [ObservableProperty] private bool _recentlyPlayedOnly;
@@ -94,20 +157,20 @@ public partial class LibraryViewModel : PageViewModel
     private LibraryFilter CurrentFilter => new()
     {
         SearchText = SearchText,
-        Console = SelectedConsole,
-        Genre = SelectedGenre,
-        Year = SelectedYear,
-        Sort = SelectedSort,
+        Console = SelectedConsole?.Value ?? AllConsoles,
+        Genre = SelectedGenre?.Value ?? AllGenres,
+        Year = SelectedYear?.Value ?? AllYears,
+        Sort = SelectedSort?.Value ?? LibraryFilter.SortOptions[0],
         FavouritesOnly = FavouritesOnly,
         InstalledOnly = InstalledOnly,
         RecentlyPlayedOnly = RecentlyPlayedOnly,
     };
 
     partial void OnSearchTextChanged(string value) => Rebuild();
-    partial void OnSelectedConsoleChanged(string value) => Rebuild();
-    partial void OnSelectedGenreChanged(string value) => Rebuild();
-    partial void OnSelectedYearChanged(string value) => Rebuild();
-    partial void OnSelectedSortChanged(string value) => Rebuild();
+    partial void OnSelectedConsoleChanged(FilterOption? value) => Rebuild();
+    partial void OnSelectedGenreChanged(FilterOption? value) => Rebuild();
+    partial void OnSelectedYearChanged(FilterOption? value) => Rebuild();
+    partial void OnSelectedSortChanged(FilterOption? value) => Rebuild();
     partial void OnFavouritesOnlyChanged(bool value) => Rebuild();
     partial void OnInstalledOnlyChanged(bool value) => Rebuild();
     partial void OnRecentlyPlayedOnlyChanged(bool value) => Rebuild();
@@ -117,9 +180,9 @@ public partial class LibraryViewModel : PageViewModel
     {
         _suppressRebuild = true;
         SearchText = "";
-        SelectedConsole = AllConsoles;
-        SelectedGenre = AllGenres;
-        SelectedYear = AllYears;
+        SelectedConsole = ConsoleOptions[0];
+        SelectedGenre = GenreOptions[0];
+        SelectedYear = YearOptions[0];
         FavouritesOnly = false;
         InstalledOnly = false;
         RecentlyPlayedOnly = false;
@@ -139,6 +202,15 @@ public partial class LibraryViewModel : PageViewModel
         // Re-evaluate every activation so the developer state picker in
         // Settings can be previewed immediately.
         await LoadAsync();
+    }
+
+    /// <summary>The drop-downs' labels are written in a language when built.</summary>
+    protected override void OnLanguageChanged()
+    {
+        var language = T;
+        foreach (var option in ConsoleOptions.Concat(GenreOptions).Concat(YearOptions).Concat(SortOptions))
+            option.Relabel(language);
+        base.OnLanguageChanged();
     }
 
     private async Task LoadAsync()
@@ -201,8 +273,8 @@ public partial class LibraryViewModel : PageViewModel
         IsLibraryEmpty = isLibraryEmpty && !HasInstalledStoreGames;
         IsNoResults = !isLibraryEmpty && VisibleGames.Count == 0 && !HasInstalledStoreGames;
         ShowContent = VisibleGames.Count > 0 || HasInstalledStoreGames;
-        var total = VisibleGames.Count + InstalledStoreGames.Count;
-        GameCountText = total == 1 ? "1 game" : $"{total} games";
+        _gameCount = VisibleGames.Count + InstalledStoreGames.Count;
+        OnPropertyChanged(nameof(GameCountText));
     }
 
     /// <summary>
@@ -221,8 +293,7 @@ public partial class LibraryViewModel : PageViewModel
         }
 
         HasInstalledStoreGames = InstalledStoreGames.Count > 0;
-        InstalledStoreCountText = InstalledStoreGames.Count == 1
-            ? "1 installed game from your stores"
-            : $"{InstalledStoreGames.Count} installed games from your stores";
+        _installedStoreCount = InstalledStoreGames.Count;
+        OnPropertyChanged(nameof(InstalledStoreCountText));
     }
 }

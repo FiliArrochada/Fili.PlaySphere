@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -26,18 +27,18 @@
                 <Border Classes="card outlined" ClipToBounds="True"
                         Background="{DynamicResource HeroGradientBrush}" Padding="24">
                     <StackPanel Spacing="14">
-                        <TextBlock Classes="overline primary" Text="INSERT COIN · PRESS START" />
-                        <TextBlock Classes="h4" Text="Welcome back, Player One"
+                        <TextBlock Classes="overline primary" Text="{loc:Localize Home_InsertCoin}" />
+                        <TextBlock Classes="h4" Text="{loc:Localize Home_WelcomeBackPlayerOne}"
                                    TextWrapping="Wrap" />
                         <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap"
-                                   Text="Your whole gaming universe — every console, every save, one sphere." />
+                                   Text="{loc:Localize Home_Tagline}" />
                         <WrapPanel>
                             <Button Classes="filled primary" Margin="0,0,10,8"
                                     Command="{x:Static s:AppCommands.OpenRom}"
-                                    AutomationProperties.Name="Play a ROM file">
+                                    AutomationProperties.Name="{loc:Localize Home_PlayAROMFile}">
                                 <StackPanel Orientation="Horizontal">
                                     <PathIcon Classes="start-icon" Data="{StaticResource IconPlay}" />
-                                    <TextBlock Text="Play a ROM…" />
+                                    <TextBlock Text="{loc:Localize Home_PlayAROM}" />
                                 </StackPanel>
                             </Button>
                             <!-- A text button on a filled field's ground: it opens the search page,
@@ -47,13 +48,13 @@
                                     HorizontalContentAlignment="Stretch"
                                     Background="{DynamicResource FiliInputFilledBrush}"
                                     Command="{x:Static s:AppCommands.OpenSearch}"
-                                    AutomationProperties.Name="Search your library">
+                                    AutomationProperties.Name="{loc:Localize Common_SearchYourLibrary}">
                                 <Button.Resources>
                                     <x:String x:Key="FiliButtonTextTransform">none</x:String>
                                 </Button.Resources>
                                 <StackPanel Orientation="Horizontal">
                                     <PathIcon Classes="start-icon" Data="{StaticResource IconSearch}" />
-                                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Search games, consoles, collections…" />
+                                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Common_SearchPlaceholder}" />
                                 </StackPanel>
                             </Button>
                         </WrapPanel>
@@ -62,11 +63,11 @@
 
                 <!-- ===== Library statistics ===== -->
                 <WrapPanel>
-                    <ctrl:StatTile IconKey="IconLibrary" Label="Games" Value="{Binding TotalGamesText}" Margin="0,0,12,12" />
-                    <ctrl:StatTile IconKey="IconGamepad" Label="Consoles" Value="{Binding TotalConsolesText}" Margin="0,0,12,12" />
-                    <ctrl:StatTile IconKey="IconCheck" Label="Installed" Value="{Binding InstalledText}" Margin="0,0,12,12" />
-                    <ctrl:StatTile IconKey="IconClock" Label="Total playtime" Value="{Binding PlaytimeText}" Margin="0,0,12,12" />
-                    <ctrl:StatTile IconKey="IconTrophy" Label="Achievements" Value="{Binding AchievementsText}" Margin="0,0,12,12" />
+                    <ctrl:StatTile IconKey="IconLibrary" Label="{loc:Localize Common_Games}" Value="{Binding TotalGamesText}" Margin="0,0,12,12" />
+                    <ctrl:StatTile IconKey="IconGamepad" Label="{loc:Localize Common_Consoles}" Value="{Binding TotalConsolesText}" Margin="0,0,12,12" />
+                    <ctrl:StatTile IconKey="IconCheck" Label="{loc:Localize Common_Installed}" Value="{Binding InstalledText}" Margin="0,0,12,12" />
+                    <ctrl:StatTile IconKey="IconClock" Label="{loc:Localize Home_TotalPlaytime}" Value="{Binding PlaytimeText}" Margin="0,0,12,12" />
+                    <ctrl:StatTile IconKey="IconTrophy" Label="{loc:Localize Common_Achievements}" Value="{Binding AchievementsText}" Margin="0,0,12,12" />
                 </WrapPanel>
 
                 <!-- ===== Active download summary ===== -->
@@ -78,7 +79,7 @@
                                            Initials="{Binding ActiveDownload.Game.Initials, FallbackValue=''}" />
                         <StackPanel Grid.Column="1" Margin="14,0" Spacing="4">
                             <TextBlock Classes="subtitle2">
-                                <Run Text="Downloading: " /><Run Text="{Binding ActiveDownload.Game.Title, FallbackValue=''}" />
+                                <Run Text="{loc:Localize Home_DownloadingPrefix}" /><Run Text="{Binding ActiveDownload.Game.Title, FallbackValue=''}" />
                             </TextBlock>
                             <ProgressBar Classes="primary rounded medium" Minimum="0" Maximum="100"
                                          Value="{Binding ActiveDownload.ProgressPercent, FallbackValue=0}" />
@@ -88,13 +89,13 @@
                         </StackPanel>
                         <Button Grid.Column="2" Grid.RowSpan="2" Classes="outlined" VerticalAlignment="Center"
                                 Command="{x:Static s:AppCommands.OpenSection}" CommandParameter="Downloads"
-                                Content="Manage" />
+                                Content="{loc:Localize Home_Manage}" />
                     </Grid>
                 </Border>
 
                 <!-- ===== Continue playing ===== -->
                 <StackPanel>
-                    <ctrl:SectionHeader Title="Continue playing" ActionText="Library"
+                    <ctrl:SectionHeader Title="{loc:Localize Home_ContinuePlaying}" ActionText="{loc:Localize Home_Library}"
                                         ActionCommand="{x:Static s:AppCommands.OpenSection}"
                                         ActionCommandParameter="Library" />
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
@@ -111,13 +112,13 @@
 
                 <!-- ===== Featured collection ===== -->
                 <StackPanel IsVisible="{Binding FeaturedCollection, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <ctrl:SectionHeader Title="Featured collection" ActionText="Collections"
+                    <ctrl:SectionHeader Title="{loc:Localize Home_FeaturedCollection}" ActionText="{loc:Localize Common_Collections}"
                                         ActionCommand="{x:Static s:AppCommands.OpenSection}"
                                         ActionCommandParameter="Collections" />
                     <Button Theme="{StaticResource CardButtonTheme}" HorizontalAlignment="Stretch"
                             Command="{x:Static s:AppCommands.OpenCollection}"
                             CommandParameter="{Binding FeaturedCollection.Collection, FallbackValue={x:Null}}"
-                            AutomationProperties.Name="Open featured collection">
+                            AutomationProperties.Name="{loc:Localize Home_OpenFeaturedCollection}">
                         <Grid ColumnDefinitions="Auto,*,Auto" Margin="14">
                             <Grid Width="96" Height="96" ColumnDefinitions="*,*" RowDefinitions="*,*">
                                 <Border Background="{Binding FeaturedCollection.Brush1, FallbackValue={x:Null}}" CornerRadius="4,0,0,0" Margin="0,0,1,1" />
@@ -139,7 +140,7 @@
 
                 <!-- ===== Recently added ===== -->
                 <StackPanel>
-                    <ctrl:SectionHeader Title="Recently added" ActionText="Library"
+                    <ctrl:SectionHeader Title="{loc:Localize Home_RecentlyAdded}" ActionText="{loc:Localize Home_Library}"
                                         ActionCommand="{x:Static s:AppCommands.OpenSection}"
                                         ActionCommandParameter="Library" />
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
@@ -156,7 +157,7 @@
 
                 <!-- ===== Favourite consoles ===== -->
                 <StackPanel>
-                    <ctrl:SectionHeader Title="Your consoles" ActionText="Consoles"
+                    <ctrl:SectionHeader Title="{loc:Localize Home_YourConsoles}" ActionText="{loc:Localize Common_Consoles}"
                                         ActionCommand="{x:Static s:AppCommands.OpenSection}"
                                         ActionCommandParameter="Consoles" />
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
@@ -173,7 +174,7 @@
 
                 <!-- ===== Your stores ===== -->
                 <StackPanel>
-                    <ctrl:SectionHeader Title="Your stores" ActionText="Stores"
+                    <ctrl:SectionHeader Title="{loc:Localize Home_YourStores}" ActionText="{loc:Localize Common_Stores}"
                                         ActionCommand="{x:Static s:AppCommands.OpenSection}"
                                         ActionCommandParameter="Stores" />
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
@@ -190,7 +191,7 @@
 
                 <!-- ===== Recent achievements ===== -->
                 <StackPanel>
-                    <ctrl:SectionHeader Title="Recent achievements" ActionText="Achievements"
+                    <ctrl:SectionHeader Title="{loc:Localize Home_RecentAchievements}" ActionText="{loc:Localize Common_Achievements}"
                                         ActionCommand="{x:Static s:AppCommands.OpenSection}"
                                         ActionCommandParameter="Achievements" />
                     <ItemsControl ItemsSource="{Binding RecentAchievements}"

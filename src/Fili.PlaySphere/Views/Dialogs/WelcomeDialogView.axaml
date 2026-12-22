@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:vm="using:Fili.PlaySphere.ViewModels.Dialogs"
              x:Class="Fili.PlaySphere.Views.Dialogs.WelcomeDialogView"
              x:DataType="vm:WelcomeDialogViewModel">
@@ -29,31 +30,31 @@
             </Border>
 
             <StackPanel Margin="24,20" Spacing="14">
-                <TextBlock Classes="h6" Text="Welcome to your gaming universe" TextWrapping="Wrap" />
+                <TextBlock Classes="h6" Text="{loc:Localize WelcomeDialog_WelcomeToYourGamingUniverse}" TextWrapping="Wrap" />
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <PathIcon Classes="small primary" Data="{StaticResource IconLibrary}" VerticalAlignment="Top" />
                         <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="370"
-                                   Text="One library across every console — arcade boards to disc drives." />
+                                   Text="{loc:Localize WelcomeDialog_PointLibrary}" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <PathIcon Classes="small secondary" Data="{StaticResource IconCloud}" VerticalAlignment="Top" />
                         <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="370"
-                                   Text="Saves, achievements and collections stay organised in one place." />
+                                   Text="{loc:Localize WelcomeDialog_PointSaves}" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <PathIcon Classes="small tertiary" Data="{StaticResource IconGamepad}" VerticalAlignment="Top" />
                         <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="370"
-                                   Text="Navigate with mouse, touch, keyboard or a controller-style d-pad." />
+                                   Text="{loc:Localize WelcomeDialog_PointNavigation}" />
                     </StackPanel>
                 </StackPanel>
                 <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" TextWrapping="Wrap"
-                           Text="This is an interactive prototype — emulation and downloads are simulated." />
+                           Text="{loc:Localize WelcomeDialog_PrototypeNote}" />
                 <Button Classes="filled primary" HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center" IsDefault="True"
                         Command="{Binding StartCommand}"
-                        AutomationProperties.Name="Start exploring"
-                        Content="Press Start" />
+                        AutomationProperties.Name="{loc:Localize WelcomeDialog_StartExploring}"
+                        Content="{loc:Localize WelcomeDialog_PressStart}" />
             </StackPanel>
         </StackPanel>
     </Border>

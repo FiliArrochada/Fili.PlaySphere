@@ -3,6 +3,7 @@
                     xmlns:m="using:Fili.PlaySphere.Models"
                     xmlns:vm="using:Fili.PlaySphere.ViewModels"
                     xmlns:s="using:Fili.PlaySphere.Services"
+                    xmlns:loc="using:Fili.PlaySphere.Services"
                     xmlns:ctrl="using:Fili.PlaySphere.Controls"
                     xmlns:conv="using:Fili.PlaySphere.Converters">
     <!-- Shared item templates. Item actions bind to the static AppCommands
@@ -35,12 +36,12 @@
                     </ToggleButton>
                     <!-- Install/download status: a static MudChip, filled so it reads on any cover art -->
                     <ContentControl Classes="chip small success" HorizontalAlignment="Left" VerticalAlignment="Top"
-                            Margin="6,6,0,0" IsVisible="{Binding IsInstalled}" Content="Installed" />
+                            Margin="6,6,0,0" IsVisible="{Binding IsInstalled}" Content="{loc:Localize Common_Installed}" />
                     <ContentControl Classes="chip small primary" HorizontalAlignment="Left" VerticalAlignment="Top"
                             Margin="6,6,0,0" IsVisible="{Binding IsBusy}" Content="{Binding StatusText}" />
                     <ContentControl Classes="chip small error" HorizontalAlignment="Left" VerticalAlignment="Top"
                             Margin="6,6,0,0"
-                            IsVisible="{Binding InstallState, Converter={x:Static conv:Conv.IsFailedState}}" Content="Failed" />
+                            IsVisible="{Binding InstallState, Converter={x:Static conv:Conv.IsFailedState}}" Content="{loc:Localize Common_Failed}" />
                     <!-- Download progress -->
                     <ProgressBar Classes="primary rounded" VerticalAlignment="Bottom"
                                  Minimum="0" Maximum="100"
@@ -51,16 +52,16 @@
                             Margin="0,0,6,6"
                             Command="{x:Static s:AppCommands.PlayGame}" CommandParameter="{Binding}"
                             IsVisible="{Binding IsInstalled}"
-                            AutomationProperties.Name="Play"
-                            ToolTip.Tip="Play">
+                            AutomationProperties.Name="{loc:Localize Common_Play}"
+                            ToolTip.Tip="{loc:Localize Common_Play}">
                         <PathIcon Data="{StaticResource IconPlay}" />
                     </Button>
                     <Button Classes="fab dark small" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                             Margin="0,0,6,6"
                             Command="{x:Static s:AppCommands.DownloadGame}" CommandParameter="{Binding}"
                             IsVisible="{Binding IsNotInstalled}"
-                            AutomationProperties.Name="Download"
-                            ToolTip.Tip="Download">
+                            AutomationProperties.Name="{loc:Localize Common_Download}"
+                            ToolTip.Tip="{loc:Localize Common_Download}">
                         <PathIcon Data="{StaticResource IconDownload}" />
                     </Button>
                 </Panel>
@@ -94,10 +95,10 @@
                         <Run Text="{Binding ConsoleName}" /><Run Text=" · " /><Run Text="{Binding ReleaseYear}" /><Run Text=" · " /><Run Text="{Binding GenresText}" />
                     </TextBlock>
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <ContentControl Classes="chip text small success" IsVisible="{Binding IsInstalled}" Content="Installed" />
+                        <ContentControl Classes="chip text small success" IsVisible="{Binding IsInstalled}" Content="{loc:Localize Common_Installed}" />
                         <ContentControl Classes="chip text small primary" IsVisible="{Binding IsBusy}" Content="{Binding StatusText}" />
                         <ContentControl Classes="chip text small error"
-                                IsVisible="{Binding InstallState, Converter={x:Static conv:Conv.IsFailedState}}" Content="Failed" />
+                                IsVisible="{Binding InstallState, Converter={x:Static conv:Conv.IsFailedState}}" Content="{loc:Localize Common_Failed}" />
                         <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{Binding PlaytimeText}"
                                    VerticalAlignment="Center" />
                     </StackPanel>
@@ -116,19 +117,19 @@
                 <Button Grid.Column="3" Classes="filled primary"
                         Command="{x:Static s:AppCommands.PlayGame}" CommandParameter="{Binding}"
                         IsVisible="{Binding IsInstalled}"
-                        AutomationProperties.Name="Play">
+                        AutomationProperties.Name="{loc:Localize Common_Play}">
                     <StackPanel Orientation="Horizontal">
                         <PathIcon Classes="start-icon" Data="{StaticResource IconPlay}" />
-                        <TextBlock Text="Play" />
+                        <TextBlock Text="{loc:Localize Common_Play}" />
                     </StackPanel>
                 </Button>
                 <Button Grid.Column="3" Classes="outlined"
                         Command="{x:Static s:AppCommands.DownloadGame}" CommandParameter="{Binding}"
                         IsVisible="{Binding IsNotInstalled}"
-                        AutomationProperties.Name="Download">
+                        AutomationProperties.Name="{loc:Localize Common_Download}">
                     <StackPanel Orientation="Horizontal">
                         <PathIcon Classes="start-icon" Data="{StaticResource IconDownload}" />
-                        <TextBlock Text="Get" />
+                        <TextBlock Text="{loc:Localize Cards_Get}" />
                     </StackPanel>
                 </Button>
                 <PathIcon Grid.Column="4" Classes="small" Data="{StaticResource IconChevronRight}"
@@ -163,8 +164,8 @@
                                   IsChecked="{Binding Console.IsFavourite, Mode=OneWay}"
                                   Command="{x:Static s:AppCommands.ToggleFavouriteConsole}"
                                   CommandParameter="{Binding Console}"
-                                  AutomationProperties.Name="Toggle favourite console"
-                                  ToolTip.Tip="Favourite">
+                                  AutomationProperties.Name="{loc:Localize Common_ToggleFavouriteConsole}"
+                                  ToolTip.Tip="{loc:Localize Common_Favourite}">
                         <Panel>
                             <PathIcon Data="{StaticResource IconHeartOutline}" />
                             <PathIcon Data="{StaticResource IconHeart}" />
@@ -229,8 +230,9 @@
                                Text="{Binding Store.BackendStatus}"
                                ToolTip.Tip="{Binding Store.BackendStatus}" />
                     <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" TextTrimming="CharacterEllipsis"
-                               Text="{Binding Store.AccountName, StringFormat='Account: {0}'}"
-                               IsVisible="{Binding Store.IsConnected}" />
+                               IsVisible="{Binding Store.IsConnected}">
+                        <Run Text="{loc:Localize Cards_AccountPrefix}" /><Run Text="{Binding Store.AccountName}" />
+                    </TextBlock>
                     <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}" Text="{Binding Store.LastSyncedText}"
                                IsVisible="{Binding Store.IsConnected}" />
 
@@ -261,8 +263,8 @@
                                 IsVisible="{Binding Store.SupportsOfflineFolders}"
                                 Command="{x:Static s:AppCommands.AddStoreFolder}"
                                 CommandParameter="{Binding Store}"
-                                AutomationProperties.Name="Add a folder of games"
-                                ToolTip.Tip="Add folder — import games from disk, no sign-in needed">
+                                AutomationProperties.Name="{loc:Localize Cards_AddAFolderOfGames}"
+                                ToolTip.Tip="{loc:Localize Cards_AddFolderTip}">
                             <PathIcon Data="{StaticResource IconFolder}" />
                         </Button>
                         <Button Classes="icon filled flat"

@@ -23,5 +23,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Fili.PlaySphere\Fili.PlaySphere.csproj" />
+    <ProjectReference Include="..\..\src\Fili.PlaySphere.Translations\Fili.PlaySphere.Translations.csproj" />
   </ItemGroup>
 </Project>

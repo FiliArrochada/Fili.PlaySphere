@@ -11,9 +11,13 @@ namespace Fili.PlaySphere.Services;
 /// </summary>
 public class AppServices
 {
-    public AppServices()
+    /// <param name="localizer">The UI language; the one the views bind to when omitted. A test
+    /// passes its own, so switching language there cannot reach another test.</param>
+    public AppServices(Localizer? localizer = null)
     {
         Config = AppConfig.Load();
+        Localizer = localizer ?? Localizer.Instance;
+        Localizer.SetLanguage(Config.Language);
         // The demo universe is test data: it loads only in Debug_DataTest builds
         // (where LoadDemoContent can still switch it off). Debug and Release start
         // empty and show real content only — stores, offline folders and ROMs.
@@ -23,13 +27,13 @@ public class AppServices
 
         Settings = new SettingsService();
         Notifications = new NotificationService(content?.CreateNotifications());
-        Library = new LibraryService(content);
-        Downloads = new DownloadService(Library, Notifications, content?.CreateDownloads(Library.Games));
-        Stores = new StoreService(Notifications, content, backends: null, config: Config);
-        Navigation = new NavigationService();
-        Dialogs = new DialogService();
-        Emulation = new EmulationService();
-        FilePicker = new FilePickerService();
+        Library = new LibraryService(content, Localizer);
+        Downloads = new DownloadService(Library, Notifications, content?.CreateDownloads(Library.Games), Localizer);
+        Stores = new StoreService(Notifications, Localizer, content, backends: null, config: Config);
+        Navigation = new NavigationService(Localizer);
+        Dialogs = new DialogService(Localizer);
+        Emulation = new EmulationService(Localizer);
+        FilePicker = new FilePickerService(Localizer);
         // A head that reads controllers (Desktop) supplies the service; elsewhere there is none.
         GamepadNavigator = new GamepadNavigator(GamepadInput.Factory?.Invoke() ?? new NullGamepadService());
 
@@ -44,6 +48,10 @@ public class AppServices
     }
 
     public AppConfig Config { get; }
+
+    /// <summary>The UI language; view models read their strings from <c>Localizer.Current</c>.</summary>
+    public Localizer Localizer { get; }
+
     public ISettingsService Settings { get; }
     public INotificationService Notifications { get; }
     public ILibraryService Library { get; }

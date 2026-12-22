@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels;
 
@@ -22,17 +23,18 @@ public partial class DownloadsViewModel : PageViewModel
         Rebuild();
     }
 
-    public override string Title => "Downloads";
+    public override string Title => T.Common_Downloads;
 
     public IDownloadService Downloads => _services.Downloads;
 
     public ObservableCollection<DownloadTask> VisibleDownloads { get; } = new();
 
     [ObservableProperty] private string _selectedTab = "Active";
-    [ObservableProperty] private string _activeTabLabel = "Active";
-    [ObservableProperty] private string _queuedTabLabel = "Queued";
-    [ObservableProperty] private string _completedTabLabel = "Completed";
-    [ObservableProperty] private string _failedTabLabel = "Failed";
+    // SelectedTab is the tab's key (the view's CommandParameter), never shown; the labels are.
+    [ObservableProperty] private string _activeTabLabel = "";
+    [ObservableProperty] private string _queuedTabLabel = "";
+    [ObservableProperty] private string _completedTabLabel = "";
+    [ObservableProperty] private string _failedTabLabel = "";
     [ObservableProperty] private bool _hasAnyDownloads;
     [ObservableProperty] private bool _isTabEmpty;
 
@@ -63,6 +65,14 @@ public partial class DownloadsViewModel : PageViewModel
     [RelayCommand] private void ClearCompleted() => _services.Downloads.ClearCompleted();
 
     public override void OnActivated() => Rebuild();
+
+    protected override void OnLanguageChanged()
+    {
+        Rebuild();
+        base.OnLanguageChanged();
+    }
+
+    private ITranslations T => _services.Localizer.Current;
 
     private void OnDownloadsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -100,14 +110,14 @@ public partial class DownloadsViewModel : PageViewModel
         HasAnyDownloads = all.Count > 0;
         IsTabEmpty = HasAnyDownloads && VisibleDownloads.Count == 0;
 
-        ActiveTabLabel = $"Active ({all.Count(d => d.IsActive || d.IsPaused)})";
-        QueuedTabLabel = $"Queued ({all.Count(d => d.IsQueued)})";
-        CompletedTabLabel = $"Completed ({all.Count(d => d.IsCompleted)})";
-        FailedTabLabel = $"Failed ({all.Count(d => d.IsFailed)})";
+        ActiveTabLabel = string.Format(T.Downloads_ActiveTab, all.Count(d => d.IsActive || d.IsPaused));
+        QueuedTabLabel = string.Format(T.Downloads_QueuedTab, all.Count(d => d.IsQueued));
+        CompletedTabLabel = string.Format(T.Downloads_CompletedTab, all.Count(d => d.IsCompleted));
+        FailedTabLabel = string.Format(T.Downloads_FailedTab, all.Count(d => d.IsFailed));
 
         var usedMb = _services.Library.Games.Where(g => g.IsInstalled).Sum(g => g.SizeMb) + 52_000;
         const double totalMb = 512_000;
         StoragePercent = 100 * usedMb / totalMb;
-        StorageText = $"{DownloadTask.Format(usedMb)} used of {DownloadTask.Format(totalMb)}";
+        StorageText = string.Format(T.Downloads_StorageUsed, DownloadTask.Format(usedMb), DownloadTask.Format(totalMb));
     }
 }

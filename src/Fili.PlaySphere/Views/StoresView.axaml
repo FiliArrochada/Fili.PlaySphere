@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -11,15 +12,15 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="18" MaxWidth="1360">
             <StackPanel Spacing="2">
-                <TextBlock Classes="h5" Text="Stores" />
+                <TextBlock Classes="h5" Text="{loc:Localize Common_Stores}" />
                 <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}"
-                           Text="Link your store accounts and bring every launcher's library into the sphere. Auth and sync are simulated in this prototype." />
+                           Text="{loc:Localize Stores_Intro}" />
             </StackPanel>
 
             <WrapPanel>
-                <ctrl:StatTile IconKey="IconStore" Label="Linked" Value="{Binding ConnectedStat}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconLibrary" Label="Store games" Value="{Binding GamesStat}" Margin="0,0,12,12" />
-                <ctrl:StatTile IconKey="IconCheck" Label="Installed" Value="{Binding InstalledStat}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconStore" Label="{loc:Localize Stores_Linked}" Value="{Binding ConnectedStat}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconLibrary" Label="{loc:Localize Stores_StoreGames}" Value="{Binding GamesStat}" Margin="0,0,12,12" />
+                <ctrl:StatTile IconKey="IconCheck" Label="{loc:Localize Common_Installed}" Value="{Binding InstalledStat}" Margin="0,0,12,12" />
             </WrapPanel>
 
             <ItemsControl ItemsSource="{Binding Items}"
@@ -33,9 +34,9 @@
 
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="8">
-                    <ctrl:SectionHeader Title="How store linking works" />
+                    <ctrl:SectionHeader Title="{loc:Localize Stores_HowStoreLinkingWorks}" />
                     <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap"
-                               Text="Each store is driven by its own backend — steam-client for Steam, legendary for Epic, gogdl for GOG and nile for Amazon. Games already on this machine (local installs and folders you add) are imported automatically and stay playable with no sign-in, no store connection and no internet. Signing in to GOG or Epic is optional: it only adds the rest of your account's library. Stores with no backend fall back to “Connect (demo)”, which just loads fictional sample data." />
+                               Text="{loc:Localize Stores_HowLinkingWorksBody}" />
                 </StackPanel>
             </Border>
         </StackPanel>

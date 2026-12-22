@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels;
 
@@ -18,21 +19,16 @@ public class ScreenshotItem
 public partial class GameDetailsViewModel : PageViewModel
 {
     private readonly AppServices _services;
+    private int _unlockedCount;
+    private int _achievementCount;
+    private int _saveCount;
 
     public GameDetailsViewModel(AppServices services, Game game)
     {
         _services = services;
         Game = game;
         Console = services.Library.GetConsole(game.ConsoleId);
-
-        // Original gradient "screenshots" derived from the game's palette.
-        Screenshots = new List<ScreenshotItem>
-        {
-            new() { Brush = CoverArt.Gradient(game.ColorA, game.ColorB), Label = "Title screen" },
-            new() { Brush = CoverArt.Gradient(game.ColorB, game.ColorA), Label = "Gameplay" },
-            new() { Brush = CoverArt.Gradient(game.ColorA, "#10101E"), Label = "Boss fight" },
-            new() { Brush = CoverArt.Gradient("#10101E", game.ColorB), Label = "Secret area" },
-        };
+        Screenshots = BuildScreenshots();
 
         RelatedGames = new ObservableCollection<Game>(
             services.Library.Games
@@ -44,32 +40,58 @@ public partial class GameDetailsViewModel : PageViewModel
         Refresh();
     }
 
+    private ITranslations T => _services.Localizer.Current;
+
     public override string Title => Game.Title;
 
     public Game Game { get; }
     public ConsolePlatform? Console { get; }
-    public IReadOnlyList<ScreenshotItem> Screenshots { get; }
+    public IReadOnlyList<ScreenshotItem> Screenshots { get; private set; }
     public ObservableCollection<Game> RelatedGames { get; }
 
     public ObservableCollection<AchievementListItem> AchievementPreview { get; } = new();
     public ObservableCollection<SaveFile> SavePreview { get; } = new();
 
-    [ObservableProperty] private string _achievementSummary = "";
     [ObservableProperty] private double _achievementPercent;
     [ObservableProperty] private bool _hasAchievements;
-    [ObservableProperty] private string _saveSummary = "";
     [ObservableProperty] private bool _hasSaves;
 
+    public string AchievementSummary => HasAchievements
+        ? string.Format(T.GameDetails_AchievementSummary, _unlockedCount, _achievementCount)
+        : T.GameDetails_NoAchievementsForThisGame;
+
+    public string SaveSummary => _saveCount switch
+    {
+        0 => T.GameDetails_SaveCount_None,
+        1 => string.Format(T.GameDetails_SaveCount_One, _saveCount),
+        _ => string.Format(T.GameDetails_SaveCount_Many, _saveCount)
+    };
+
     public override void OnActivated() => Refresh();
+
+    protected override void OnLanguageChanged()
+    {
+        Screenshots = BuildScreenshots();
+        base.OnLanguageChanged();
+    }
+
+    /// <summary>Original gradient "screenshots" derived from the game's palette.</summary>
+    private List<ScreenshotItem> BuildScreenshots() => new()
+    {
+        new() { Brush = CoverArt.Gradient(Game.ColorA, Game.ColorB), Label = T.GameDetails_ScreenshotTitleScreen },
+        new() { Brush = CoverArt.Gradient(Game.ColorB, Game.ColorA), Label = T.GameDetails_ScreenshotGameplay },
+        new() { Brush = CoverArt.Gradient(Game.ColorA, "#10101E"), Label = T.GameDetails_ScreenshotBossFight },
+        new() { Brush = CoverArt.Gradient("#10101E", Game.ColorB), Label = T.GameDetails_ScreenshotSecretArea },
+    };
 
     private void Refresh()
     {
         var achievements = _services.Library.AchievementsForGame(Game.Id).ToList();
         HasAchievements = achievements.Count > 0;
         var unlocked = achievements.Count(a => a.IsUnlocked);
-        AchievementSummary = HasAchievements
-            ? $"{unlocked} of {achievements.Count} unlocked"
-            : "No achievements for this game";
+        _unlockedCount = unlocked;
+        _achievementCount = achievements.Count;
+        OnPropertyChanged(nameof(AchievementSummary));
         AchievementPercent = achievements.Count == 0 ? 0 : 100.0 * unlocked / achievements.Count;
 
         AchievementPreview.Clear();
@@ -81,12 +103,8 @@ public partial class GameDetailsViewModel : PageViewModel
         var saves = _services.Library.SavesForGame(Game.Id)
             .OrderByDescending(s => s.Modified).ToList();
         HasSaves = saves.Count > 0;
-        SaveSummary = saves.Count switch
-        {
-            0 => "No save files yet",
-            1 => "1 save file",
-            _ => $"{saves.Count} save files"
-        };
+        _saveCount = saves.Count;
+        OnPropertyChanged(nameof(SaveSummary));
         SavePreview.Clear();
         foreach (var save in saves.Take(3))
             SavePreview.Add(save);

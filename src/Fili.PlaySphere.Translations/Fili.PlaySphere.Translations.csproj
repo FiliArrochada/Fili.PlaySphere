@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Every string a person reads, per language. No dependencies: the UI and the tests reference
+       it, and nothing here may reference them back. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Fili.PlaySphere.Translations</RootNamespace>
+  </PropertyGroup>
+
+</Project>

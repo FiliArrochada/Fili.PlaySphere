@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -14,17 +15,17 @@
 
         <!-- ===== Search input ===== -->
         <StackPanel Grid.Row="0" Spacing="10">
-            <TextBlock Classes="h5" Text="Search" />
-            <TextBox Name="SearchBox" PlaceholderText="Search games, consoles, collections, achievements…"
+            <TextBlock Classes="h5" Text="{loc:Localize Common_Search}" />
+            <TextBox Name="SearchBox" PlaceholderText="{loc:Localize Search_Placeholder}"
                      Text="{Binding Query}"
-                     AutomationProperties.Name="Global search">
+                     AutomationProperties.Name="{loc:Localize Search_GlobalSearch}">
                 <TextBox.InnerLeftContent>
                     <PathIcon Classes="start-icon" Data="{StaticResource IconSearch}" />
                 </TextBox.InnerLeftContent>
                 <TextBox.InnerRightContent>
                     <Button Classes="icon small" Command="{Binding ClearQueryCommand}"
                             IsVisible="{Binding Query, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                            AutomationProperties.Name="Clear search">
+                            AutomationProperties.Name="{loc:Localize Search_ClearSearch}">
                         <PathIcon Data="{StaticResource IconClose}" />
                     </Button>
                 </TextBox.InnerRightContent>
@@ -61,7 +62,7 @@
                 <!-- Idle: recent + suggested -->
                 <StackPanel IsVisible="{Binding IsIdle}" Spacing="20">
                     <StackPanel Spacing="8" IsVisible="{Binding HasRecentSearches}">
-                        <ctrl:SectionHeader Title="Recent searches" />
+                        <ctrl:SectionHeader Title="{loc:Localize Search_RecentSearches}" />
                         <ItemsControl ItemsSource="{Binding RecentSearches}">
                             <!-- A search term is a clickable MudChip: a value, so it keeps its case. -->
                             <ItemsControl.ItemsPanel>
@@ -85,7 +86,7 @@
                     </StackPanel>
 
                     <StackPanel Spacing="8">
-                        <ctrl:SectionHeader Title="Try searching for" />
+                        <ctrl:SectionHeader Title="{loc:Localize Search_TrySearchingFor}" />
                         <ItemsControl ItemsSource="{Binding SuggestedSearches}">
                             <!-- A search term is a clickable MudChip: a value, so it keeps its case. -->
                             <ItemsControl.ItemsPanel>
@@ -109,16 +110,16 @@
                     </StackPanel>
 
                     <ctrl:EmptyStateView IconKey="IconSearch"
-                                         Title="Search the whole sphere"
-                                         Message="Games, consoles, collections and achievements — type at least two characters to begin." />
+                                         Title="{loc:Localize Search_SearchTheWholeSphere}"
+                                         Message="{loc:Localize Search_GamesConsolesCollectionsAndAchievementsType}" />
                 </StackPanel>
 
                 <!-- No results -->
                 <ctrl:EmptyStateView IsVisible="{Binding HasNoResults}"
                                      IconKey="IconSearch"
-                                     Title="Nothing found"
-                                     Message="No results for this search. Check the spelling or try a broader term."
-                                     ActionText="Clear search"
+                                     Title="{loc:Localize Search_NothingFound}"
+                                     Message="{loc:Localize Search_NoResultsMessage}"
+                                     ActionText="{loc:Localize Search_ClearSearch}"
                                      ActionCommand="{Binding ClearQueryCommand}" />
 
                 <!-- Grouped results -->
@@ -126,13 +127,13 @@
                     <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding ResultSummary}" />
 
                     <StackPanel IsVisible="{Binding HasGameResults}">
-                        <ctrl:SectionHeader Title="Games" />
+                        <ctrl:SectionHeader Title="{loc:Localize Search_Games}" />
                         <ItemsControl ItemsSource="{Binding GameResults}"
                                       ItemTemplate="{StaticResource GameRowTemplate}" />
                     </StackPanel>
 
                     <StackPanel IsVisible="{Binding HasStoreGameResults}">
-                        <ctrl:SectionHeader Title="Store games" />
+                        <ctrl:SectionHeader Title="{loc:Localize Search_StoreGames}" />
                         <ItemsControl ItemsSource="{Binding StoreGameResults}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="m:StoreGame">
@@ -154,7 +155,7 @@
                                                 </TextBlock>
                                             </StackPanel>
                                             <ContentControl Grid.Column="2" Classes="chip text small success" VerticalAlignment="Center"
-                                                    IsVisible="{Binding IsInstalled}" Content="Installed" />
+                                                    IsVisible="{Binding IsInstalled}" Content="{loc:Localize Common_Installed}" />
                                             <PathIcon Grid.Column="3" Classes="small"
                                                       Data="{StaticResource IconChevronRight}"
                                                       Foreground="{DynamicResource FiliTextDisabledBrush}"
@@ -167,7 +168,7 @@
                     </StackPanel>
 
                     <StackPanel IsVisible="{Binding HasConsoleResults}">
-                        <ctrl:SectionHeader Title="Consoles" />
+                        <ctrl:SectionHeader Title="{loc:Localize Common_Consoles}" />
                         <ItemsControl ItemsSource="{Binding ConsoleResults}"
                                       ItemTemplate="{StaticResource ConsoleCardTemplate}">
                             <ItemsControl.ItemsPanel>
@@ -179,7 +180,7 @@
                     </StackPanel>
 
                     <StackPanel IsVisible="{Binding HasCollectionResults}">
-                        <ctrl:SectionHeader Title="Collections" />
+                        <ctrl:SectionHeader Title="{loc:Localize Common_Collections}" />
                         <ItemsControl ItemsSource="{Binding CollectionResults}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:CollectionListItem">
@@ -205,7 +206,7 @@
                     </StackPanel>
 
                     <StackPanel IsVisible="{Binding HasAchievementResults}">
-                        <ctrl:SectionHeader Title="Achievements" />
+                        <ctrl:SectionHeader Title="{loc:Localize Common_Achievements}" />
                         <ItemsControl ItemsSource="{Binding AchievementResults}"
                                       ItemTemplate="{StaticResource AchievementCardTemplate}" />
                     </StackPanel>

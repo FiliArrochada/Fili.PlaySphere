@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -13,23 +14,23 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,20" Spacing="16" MaxWidth="1100">
             <StackPanel Spacing="2">
-                <TextBlock Classes="h5" Text="Saves" />
+                <TextBlock Classes="h5" Text="{loc:Localize Common_Saves}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <PathIcon Classes="small primary" Data="{StaticResource IconCloud}" VerticalAlignment="Center" />
                     <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding SyncSummary}" VerticalAlignment="Center" />
                     <ContentControl Classes="chip text small primary" IsVisible="{Binding IsSyncInProgress}"
-                            VerticalAlignment="Center" Content="Sync in progress…" />
+                            VerticalAlignment="Center" Content="{loc:Localize Saves_SyncInProgress}" />
                     <ContentControl Classes="chip text small error" IsVisible="{Binding HasConflicts}"
-                            VerticalAlignment="Center" Content="Conflicts need attention" />
+                            VerticalAlignment="Center" Content="{loc:Localize Saves_ConflictsNeedAttention}" />
                 </StackPanel>
             </StackPanel>
 
             <!-- Empty state -->
             <ctrl:EmptyStateView IsVisible="{Binding !HasSaves}"
                                  IconKey="IconSave"
-                                 Title="No saves yet"
-                                 Message="Play something! Manual saves, auto saves and save states will all show up here."
-                                 ActionText="Browse library"
+                                 Title="{loc:Localize Saves_NoSavesYet}"
+                                 Message="{loc:Localize Saves_EmptyMessage}"
+                                 ActionText="{loc:Localize Common_BrowseLibrary}"
                                  ActionCommand="{x:Static s:AppCommands.OpenSection}"
                                  ActionCommandParameter="Library" />
 
@@ -93,7 +94,7 @@
                                                             <ContentControl Classes="chip text small"
                                                                     IsVisible="{Binding !HasConflict}" Content="{Binding SyncText}" />
                                                             <ContentControl Classes="chip text small error"
-                                                                    IsVisible="{Binding HasConflict}" Content="Sync conflict" />
+                                                                    IsVisible="{Binding HasConflict}" Content="{loc:Localize Saves_SyncConflict}" />
                                                         </StackPanel>
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2"
@@ -101,29 +102,29 @@
                                                         <Button Classes="icon warning" IsVisible="{Binding HasConflict}"
                                                                 Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).ResolveConflictCommand}"
                                                                 CommandParameter="{Binding}"
-                                                                AutomationProperties.Name="Resolve sync conflict"
-                                                                ToolTip.Tip="Resolve conflict">
+                                                                AutomationProperties.Name="{loc:Localize Saves_ResolveSyncConflict}"
+                                                                ToolTip.Tip="{loc:Localize Saves_ResolveConflict}">
                                                             <PathIcon Data="{StaticResource IconWarning}" />
                                                         </Button>
                                                         <Button Classes="icon"
                                                                 Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).RestoreCommand}"
                                                                 CommandParameter="{Binding}"
-                                                                AutomationProperties.Name="Restore save"
-                                                                ToolTip.Tip="Restore">
+                                                                AutomationProperties.Name="{loc:Localize Saves_RestoreSave}"
+                                                                ToolTip.Tip="{loc:Localize Common_Restore}">
                                                             <PathIcon Data="{StaticResource IconRetry}" />
                                                         </Button>
                                                         <Button Classes="icon"
                                                                 Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).OpenDetailsCommand}"
                                                                 CommandParameter="{Binding}"
-                                                                AutomationProperties.Name="Save details"
-                                                                ToolTip.Tip="Details">
+                                                                AutomationProperties.Name="{loc:Localize Common_SaveDetails}"
+                                                                ToolTip.Tip="{loc:Localize Saves_Details}">
                                                             <PathIcon Data="{StaticResource IconInfo}" />
                                                         </Button>
                                                         <Button Classes="icon"
                                                                 Command="{Binding $parent[UserControl].((vm:SavesViewModel)DataContext).DeleteCommand}"
                                                                 CommandParameter="{Binding}"
-                                                                AutomationProperties.Name="Delete save"
-                                                                ToolTip.Tip="Delete">
+                                                                AutomationProperties.Name="{loc:Localize Saves_DeleteSave}"
+                                                                ToolTip.Tip="{loc:Localize Common_Delete}">
                                                             <PathIcon Classes="error" Data="{StaticResource IconTrash}" />
                                                         </Button>
                                                     </StackPanel>

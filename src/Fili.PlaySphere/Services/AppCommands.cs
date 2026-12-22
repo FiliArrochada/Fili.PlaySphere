@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Models;
+using Fili.PlaySphere.Translations;
 using Fili.PlaySphere.ViewModels;
 using Fili.PlaySphere.ViewModels.Dialogs;
 
@@ -13,6 +14,9 @@ namespace Fili.PlaySphere.Services;
 public static class AppCommands
 {
     private static AppServices _services = null!;
+
+    /// <summary>The UI language, read when a command runs.</summary>
+    private static ITranslations T => _services.Localizer.Current;
 
     public static IRelayCommand<Game> OpenGame { get; private set; } = null!;
     public static IRelayCommand<ConsolePlatform> OpenConsole { get; private set; } = null!;
@@ -108,9 +112,8 @@ public static class AppCommands
                 return;
             services.Library.MarkPlayed(game);
             await services.Dialogs.ShowMessageAsync(
-                $"Launching {game.Title}",
-                $"The {game.ConsoleName} core “{game.EmulatorCore}” would start now. " +
-                "Emulation is not part of this prototype.",
+                string.Format(T.Commands_LaunchingTitle, game.Title),
+                string.Format(T.Commands_LaunchingEmulatorMessage, game.ConsoleName, game.EmulatorCore),
                 "IconPlay");
         });
 
@@ -140,7 +143,7 @@ public static class AppCommands
             if (authenticator != null && !store.IsSignedIn)
             {
                 var signedIn = await services.Dialogs.ShowAsync(
-                    new StoreSignInDialogViewModel(store, authenticator));
+                    new StoreSignInDialogViewModel(store, authenticator, services.Localizer));
                 if (signedIn)
                     await services.Stores.CompleteSignInAsync(store);
                 return;
@@ -155,7 +158,7 @@ public static class AppCommands
                 return;
 
             var picked = await services.FilePicker.PickFolderAsync(
-                $"Choose a folder containing {store.Name} games");
+                string.Format(T.Files_ChooseStoreFolder, store.Name));
 
             // Dismissing the picker is not an error — say nothing.
             if (picked.Cancelled)
@@ -164,9 +167,8 @@ public static class AppCommands
             if (!picked.IsUsable)
             {
                 await services.Dialogs.ShowMessageAsync(
-                    "Folder not usable",
-                    "A local folder path is required so its contents can be scanned. " +
-                    "Pick a folder on this machine (network drives must be mapped).",
+                    T.Commands_FolderNotUsable,
+                    T.Commands_FolderNotUsableMessage,
                     "IconWarning");
                 return;
             }
@@ -185,9 +187,9 @@ public static class AppCommands
             if (item == null)
                 return;
             var confirmed = await services.Dialogs.ConfirmAsync(
-                "Remove folder?",
-                $"“{item.Path}” will no longer be scanned. Nothing is deleted from disk.",
-                "Remove");
+                T.Commands_RemoveFolderTitle,
+                string.Format(T.Commands_RemoveFolderMessage, item.Path),
+                T.Commands_Remove);
             if (confirmed)
                 await services.Stores.RemoveOfflineFolderAsync(item.Store, item.Path);
         });
@@ -199,9 +201,9 @@ public static class AppCommands
             if (store.IsSignedIn)
             {
                 var signOut = await services.Dialogs.ConfirmAsync(
-                    $"Sign out of {store.Name}?",
-                    "Your stored session is deleted. Games imported from offline folders stay available.",
-                    "Sign out");
+                    string.Format(T.Commands_SignOutTitle, store.Name),
+                    T.Commands_SignOutMessage,
+                    T.Commands_SignOut);
                 if (signOut)
                     await services.Stores.SignOutAsync(store);
                 return;
@@ -209,13 +211,13 @@ public static class AppCommands
 
             var confirmed = store.HasRealBackend
                 ? await services.Dialogs.ConfirmAsync(
-                    $"Remove {store.Name} library?",
-                    "Imported games disappear from this app. Nothing changes on disk or in the store's own client.",
-                    "Remove library")
+                    string.Format(T.Commands_RemoveLibraryTitle, store.Name),
+                    T.Commands_RemoveLibraryMessage,
+                    T.Commands_RemoveLibrary)
                 : await services.Dialogs.ConfirmAsync(
-                    $"Disconnect {store.Name}?",
-                    "Its demo games disappear from your library until you connect again.",
-                    "Disconnect");
+                    string.Format(T.Commands_DisconnectTitle, store.Name),
+                    T.Commands_DisconnectMessage,
+                    T.Commands_Disconnect);
             if (confirmed)
                 await services.Stores.DisconnectAsync(store);
         });
@@ -238,11 +240,10 @@ public static class AppCommands
                 return;
             if (game.IsReal)
             {
-                var backend = services.Stores.GetStore(game.StoreId)?.Backend ?? "the store backend";
+                var backend = services.Stores.GetStore(game.StoreId)?.Backend ?? T.Commands_TheStoreBackend;
                 await services.Dialogs.ShowMessageAsync(
-                    "Install via backend",
-                    $"Automated installs through “{backend}” aren't wired up yet — install “{game.Title}” " +
-                    "from the store's own client/CLI and re-sync to see it here.",
+                    T.Commands_InstallViaBackend,
+                    string.Format(T.Commands_InstallViaBackendMessage, backend, game.Title),
                     "IconDownload");
                 return;
             }
@@ -260,9 +261,9 @@ public static class AppCommands
             if (game == null || !game.IsInstalled)
                 return;
             var confirmed = await services.Dialogs.ConfirmAsync(
-                $"Uninstall {game.Title}?",
-                $"Frees {game.SizeText}. Your entitlement and cloud data stay with {game.StoreName}.",
-                "Uninstall");
+                string.Format(T.Commands_UninstallTitle, game.Title),
+                string.Format(T.Commands_UninstallMessage, game.SizeText, game.StoreName),
+                T.StoreGameDetails_Uninstall);
             if (confirmed)
                 services.Stores.Uninstall(game);
         });
@@ -277,15 +278,15 @@ public static class AppCommands
             {
                 var error = await services.Stores.LaunchRealAsync(game);
                 if (error != null)
-                    await services.Dialogs.ShowMessageAsync("Launch failed", error, "IconWarning");
+                    await services.Dialogs.ShowMessageAsync(T.Commands_LaunchFailed, error, "IconWarning");
                 return;
             }
 
             services.Stores.MarkLaunched(game);
-            var backend = services.Stores.GetStore(game.StoreId)?.Backend ?? "store backend";
+            var backend = services.Stores.GetStore(game.StoreId)?.Backend ?? T.Commands_StoreBackend;
             await services.Dialogs.ShowMessageAsync(
-                $"Launching {game.Title}",
-                $"The {game.StoreName} runtime would start now via “{backend}”. This demo game has no real backend.",
+                string.Format(T.Commands_LaunchingTitle, game.Title),
+                string.Format(T.Commands_DemoLaunchMessage, game.StoreName, backend),
                 "IconPlay");
         });
 
@@ -314,13 +315,13 @@ public static class AppCommands
             }
             catch (Emulation.RomLoadException ex)
             {
-                await services.Dialogs.ShowMessageAsync("Can't load ROM", ex.Message, "IconWarning");
+                await services.Dialogs.ShowMessageAsync(T.Commands_CantLoadRom, ex.Message, "IconWarning");
             }
             catch (System.Exception ex)
             {
                 await services.Dialogs.ShowMessageAsync(
-                    "Something went wrong",
-                    $"The ROM could not be started: {ex.Message}",
+                    T.Commands_SomethingWentWrong,
+                    string.Format(T.Commands_RomCouldNotStart, ex.Message),
                     "IconWarning");
             }
         });
@@ -334,9 +335,9 @@ public static class AppCommands
             if (t == null)
                 return;
             var confirmed = await services.Dialogs.ConfirmAsync(
-                "Cancel download?",
-                $"Progress for “{t.Game.Title}” will be discarded.",
-                "Cancel download");
+                T.Commands_CancelDownloadTitle,
+                string.Format(T.Commands_CancelDownloadMessage, t.Game.Title),
+                T.Commands_CancelDownload);
             if (confirmed)
                 services.Downloads.Cancel(t);
         });

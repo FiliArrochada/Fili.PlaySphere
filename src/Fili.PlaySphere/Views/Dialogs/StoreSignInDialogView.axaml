@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:vm="using:Fili.PlaySphere.ViewModels.Dialogs"
              x:Class="Fili.PlaySphere.Views.Dialogs.StoreSignInDialogView"
              x:DataType="vm:StoreSignInDialogViewModel">
@@ -8,7 +9,7 @@
             <TextBlock Classes="h6" Text="{Binding Title}" />
 
             <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap"
-                       Text="You sign in on the store's own website — this app never sees your password." />
+                       Text="{loc:Localize StoreSignInDialog_PasswordNote}" />
 
             <!-- Step 1 -->
             <Border Classes="card outlined" Padding="14">
@@ -17,22 +18,22 @@
                         <Border Classes="avatar small primary">
                             <TextBlock Text="1" />
                         </Border>
-                        <TextBlock Classes="subtitle2" Text="Open the store's login page"
+                        <TextBlock Classes="subtitle2" Text="{loc:Localize StoreSignInDialog_OpenTheStoreSLoginPage}"
                                    VerticalAlignment="Center" />
                         <ContentControl Classes="chip text small success" IsVisible="{Binding BrowserOpened}"
-                                VerticalAlignment="Center" Content="Opened" />
+                                VerticalAlignment="Center" Content="{loc:Localize StoreSignInDialog_Opened}" />
                     </StackPanel>
                     <Button Classes="filled primary" HorizontalAlignment="Left"
                             Command="{Binding OpenBrowserCommand}"
-                            AutomationProperties.Name="Open sign-in page in browser">
+                            AutomationProperties.Name="{loc:Localize StoreSignInDialog_OpenSignInPageInBrowser}">
                         <StackPanel Orientation="Horizontal">
                             <PathIcon Classes="start-icon" Data="{StaticResource IconGlobe}" />
-                            <TextBlock Text="Open in browser" />
+                            <TextBlock Text="{loc:Localize StoreSignInDialog_OpenInBrowser}" />
                         </StackPanel>
                     </Button>
                     <TextBox Text="{Binding AuthorizationUrl, Mode=OneWay}" IsReadOnly="True"
                              MaxHeight="80" TextWrapping="Wrap"
-                             AutomationProperties.Name="Sign-in link (copy manually if needed)" />
+                             AutomationProperties.Name="{loc:Localize StoreSignInDialog_LinkLabel}" />
                 </StackPanel>
             </Border>
 
@@ -43,15 +44,15 @@
                         <Border Classes="avatar small primary">
                             <TextBlock Text="2" />
                         </Border>
-                        <TextBlock Classes="subtitle2" Text="Paste what the store gave you"
+                        <TextBlock Classes="subtitle2" Text="{loc:Localize StoreSignInDialog_PasteWhatTheStoreGaveYou}"
                                    VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
                                TextWrapping="Wrap" Text="{Binding Instructions}" />
                     <TextBox Text="{Binding PastedValue}" AcceptsReturn="True" MinLines="3"
                              TextWrapping="Wrap"
-                             PlaceholderText="Paste the redirect URL, JSON or code here"
-                             AutomationProperties.Name="Authorization code or redirect URL" />
+                             PlaceholderText="{loc:Localize StoreSignInDialog_CodePlaceholder}"
+                             AutomationProperties.Name="{loc:Localize StoreSignInDialog_CodeLabel}" />
                 </StackPanel>
             </Border>
 
@@ -66,9 +67,9 @@
 
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
                 <Button Command="{Binding CancelCommand}" IsCancel="True"
-                        Content="Cancel" />
+                        Content="{loc:Localize Common_Cancel}" />
                 <Button Classes="filled primary" Command="{Binding SignInCommand}" IsDefault="True"
-                        Content="Sign in" />
+                        Content="{loc:Localize StoreSignInDialog_SignIn}" />
             </StackPanel>
         </StackPanel>
     </Border>

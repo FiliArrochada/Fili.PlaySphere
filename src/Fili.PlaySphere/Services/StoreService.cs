@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Fili.PlaySphere.Content;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Stores;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.Services;
 
@@ -87,51 +88,49 @@ public class StoreService : IStoreService
     private Task? _probeTask;
 
     private readonly AppConfig? _config;
+    private readonly Localizer _localizer;
 
     public StoreService(
         INotificationService notifications,
+        Localizer localizer,
         ILibraryContentSource? content,
         IEnumerable<IStoreBackend>? backends = null,
         AppConfig? config = null)
     {
         _notifications = notifications;
+        _localizer = localizer;
         _config = config;
         _backends = (backends ?? DefaultBackends(config)).ToDictionary(b => b.StoreId);
 
+        // A store's description and folder hint are fixed when it is made; a screen showing them
+        // reads DescriptionFor/OfflineImportHintFor, so it follows a language change.
+        var t = T;
         Stores = new ObservableCollection<GameStore>
         {
             new()
             {
                 Id = "steam", Name = "Steam", Backend = "steam-client",
-                Description = "The biggest PC catalogue, playtime tracking and cloud saves.",
+                Description = t.Stores_SteamDescription,
                 ColorA = "#66C0F4", ColorB = "#1B2838",
             },
             new()
             {
                 Id = "epic", Name = "Epic Games Store", Backend = "legendary",
-                Description = "Weekly free games and the Unreal ecosystem, driven by the legendary CLI.",
+                Description = t.Stores_EpicDescription,
                 ColorA = "#8A8A96", ColorB = "#18181C",
-                OfflineImportHint =
-                    "Point at a folder holding your Epic game installs (for example the folder Epic " +
-                    "installs into, or a copied/backed-up game). Each subfolder becomes a game and its " +
-                    "executable is detected automatically — installers, uninstallers and redistributables " +
-                    "are ignored. These games launch straight from disk: no sign-in, no legendary CLI, no internet.",
+                OfflineImportHint = t.Stores_EpicOfflineImportHint,
             },
             new()
             {
                 Id = "gog", Name = "GOG.com", Backend = "gogdl", DrmFree = true,
-                Description = "DRM-free installers and lovingly patched classics, via gogdl.",
+                Description = t.Stores_GogDescription,
                 ColorA = "#B44AB8", ColorB = "#2B1030",
-                OfflineImportHint =
-                    "Point at a folder of GOG installs (e.g. “GOG Games”, or offline-installer output). " +
-                    "Each game is read from its goggame-*.info manifest when present — giving the real title " +
-                    "and play task — otherwise the executable is detected automatically. Being DRM-free, " +
-                    "these run straight from disk with no sign-in and no internet.",
+                OfflineImportHint = t.Stores_GogOfflineImportHint,
             },
             new()
             {
                 Id = "amazon", Name = "Amazon Games", Backend = "nile",
-                Description = "Prime Gaming grabs and Amazon exclusives, via the nile CLI.",
+                Description = t.Stores_AmazonDescription,
                 ColorA = "#FF9900", ColorB = "#232F3E",
             },
         };
@@ -168,6 +167,27 @@ public class StoreService : IStoreService
 
     public ObservableCollection<GameStore> Stores { get; }
     public ObservableCollection<StoreGame> Games { get; }
+
+    /// <summary>The UI language, read when a message is written.</summary>
+    private ITranslations T => _localizer.Current;
+
+    /// <summary>A canonical store's description in <paramref name="language"/>; another store's own.</summary>
+    public static string DescriptionFor(GameStore store, ITranslations language) => store.Id switch
+    {
+        "steam" => language.Stores_SteamDescription,
+        "epic" => language.Stores_EpicDescription,
+        "gog" => language.Stores_GogDescription,
+        "amazon" => language.Stores_AmazonDescription,
+        _ => store.Description,
+    };
+
+    /// <summary>What importing a folder does for a store, in <paramref name="language"/> where the store has its own hint.</summary>
+    public static string OfflineImportHintFor(GameStore store, ITranslations language) => store.Id switch
+    {
+        "epic" => language.Stores_EpicOfflineImportHint,
+        "gog" => language.Stores_GogOfflineImportHint,
+        _ => store.OfflineImportHint,
+    };
 
     public GameStore? GetStore(string id) => Stores.FirstOrDefault(s => s.Id == id);
 
@@ -223,10 +243,10 @@ public class StoreService : IStoreService
         var count = GamesForStore(store.Id).Count(g => g.IsOffline);
         _notifications.Publish(new AppNotification
         {
-            Title = count > 0 ? "Folder imported" : "Nothing found in that folder",
+            Title = count > 0 ? T.Notifications_FolderImported : T.Notifications_NothingFoundInFolder,
             Message = count > 0
-                ? $"{store.Name}: {count} games imported from folders — playable offline, no sign-in needed."
-                : $"{store.Name}: no games with a runnable executable were found in that folder.",
+                ? string.Format(T.Notifications_FolderImportedMessage, store.Name, count)
+                : string.Format(T.Notifications_NothingFoundInFolderMessage, store.Name),
             IconKey = "IconFolder"
         });
     }
@@ -299,7 +319,7 @@ public class StoreService : IStoreService
             // OAuth-capable stores we deliberately say nothing about the account.
             if (!store.SupportsSignIn)
             {
-                store.AccountName = probe.AccountName ?? "Local installs";
+                store.AccountName = probe.AccountName ?? T.Stores_LocalInstalls;
                 store.ConnectionState = StoreConnectionState.Connected;
                 store.LastSynced = DateTime.Now;
             }
@@ -319,7 +339,7 @@ public class StoreService : IStoreService
         else if (!store.SupportsSignIn)
         {
             // Local-client-only stores (Steam/Amazon): import is the whole story.
-            store.AccountName = probe.AccountName ?? "Local installs";
+            store.AccountName = probe.AccountName ?? T.Stores_LocalInstalls;
             store.ConnectionState = StoreConnectionState.Connected;
         }
         else
@@ -345,8 +365,8 @@ public class StoreService : IStoreService
         await RefreshStoreAsync(store);
         _notifications.Publish(new AppNotification
         {
-            Title = $"Signed out of {store.Name}",
-            Message = "Offline folder games stay available.",
+            Title = string.Format(T.Notifications_SignedOutOf, store.Name),
+            Message = T.Notifications_SignedOutMessage,
             IconKey = "IconStore"
         });
     }
@@ -359,7 +379,7 @@ public class StoreService : IStoreService
         {
             if (!_backends.TryGetValue(store.Id, out var backend))
             {
-                store.BackendStatus = "No backend implemented yet.";
+                store.BackendStatus = T.Stores_NoBackendImplemented;
                 continue;
             }
 
@@ -385,7 +405,7 @@ public class StoreService : IStoreService
             catch (Exception ex)
             {
                 store.HasRealBackend = false;
-                store.BackendStatus = $"Backend probe failed: {ex.Message}";
+                store.BackendStatus = string.Format(T.Stores_BackendProbeFailed, ex.Message);
             }
         }
     }
@@ -398,8 +418,8 @@ public class StoreService : IStoreService
         var count = GamesForStore(store.Id).Count();
         _notifications.Publish(new AppNotification
         {
-            Title = $"Signed in to {store.Name}",
-            Message = $"{count} games available from your account and local installs.",
+            Title = string.Format(T.Notifications_SignedInTo, store.Name),
+            Message = string.Format(T.Notifications_SignedInMessage, count),
             IconKey = "IconStore"
         });
     }
@@ -431,10 +451,10 @@ public class StoreService : IStoreService
         var count = _allGames.Count(g => g.StoreId == store.Id);
         _notifications.Publish(new AppNotification
         {
-            Title = $"{store.Name} connected (demo)",
+            Title = string.Format(T.Notifications_DemoConnected, store.Name),
             Message = count > 0
-                ? $"{count} fictional demo games loaded — no real store connection was made."
-                : "No demo games available for this store.",
+                ? string.Format(T.Notifications_DemoGamesLoaded, count)
+                : T.Notifications_NoDemoGames,
             IconKey = "IconStore"
         });
     }
@@ -452,14 +472,14 @@ public class StoreService : IStoreService
             store.BackendStatus = probe.Detail;
             _notifications.Publish(new AppNotification
             {
-                Title = $"{store.Name} backend unavailable",
+                Title = string.Format(T.Notifications_BackendUnavailable, store.Name),
                 Message = probe.Detail,
                 IconKey = "IconWarning"
             });
             return;
         }
 
-        store.AccountName = probe.AccountName ?? "Local account";
+        store.AccountName = probe.AccountName ?? T.Stores_LocalAccount;
         store.ConnectionState = StoreConnectionState.Syncing;
         var imported = await ImportRealGamesAsync(store, backend);
         if (store.ConnectionState != StoreConnectionState.Syncing)
@@ -470,10 +490,10 @@ public class StoreService : IStoreService
 
         _notifications.Publish(new AppNotification
         {
-            Title = $"{store.Name} library imported",
+            Title = string.Format(T.Notifications_LibraryImported, store.Name),
             Message = imported > 0
-                ? $"{imported} games imported from {backend.BackendName}."
-                : "Import finished, but the backend reported no games.",
+                ? string.Format(T.Notifications_GamesImportedFrom, imported, backend.BackendName)
+                : T.Notifications_ImportFoundNoGames,
             IconKey = "IconStore"
         });
     }
@@ -510,9 +530,9 @@ public class StoreService : IStoreService
                 StoreId = store.Id,
                 StoreName = store.Name,
                 ReleaseYear = 0,
-                Developer = game.Developer ?? "Unknown",
+                Developer = game.Developer ?? T.Stores_UnknownDeveloper,
                 Genres = Array.Empty<string>(),
-                Description = $"Imported from {backend.BackendName}.",
+                Description = string.Format(T.Stores_ImportedFrom, backend.BackendName),
                 SizeMb = game.SizeMb,
                 ColorA = colorA,
                 ColorB = colorB,
@@ -565,11 +585,11 @@ public class StoreService : IStoreService
             return;
         store.ConnectionState = StoreConnectionState.Syncing;
 
-        var message = "Your entitlements are up to date.";
+        var message = T.Notifications_EntitlementsUpToDate;
         if (store.HasRealBackend && _backends.TryGetValue(store.Id, out var backend))
         {
             var imported = await ImportRealGamesAsync(store, backend);
-            message = $"{imported} games re-imported from {backend.BackendName}.";
+            message = string.Format(T.Notifications_GamesReimportedFrom, imported, backend.BackendName);
         }
         else
         {
@@ -590,8 +610,8 @@ public class StoreService : IStoreService
         _notifications.Publish(new AppNotification
         {
             Title = store.HasRealBackend
-                ? $"{store.Name} library re-imported"
-                : $"{store.Name} synced (demo)",
+                ? string.Format(T.Notifications_LibraryReimported, store.Name)
+                : string.Format(T.Notifications_DemoSynced, store.Name),
             Message = message,
             IconKey = "IconStore"
         });
@@ -601,7 +621,7 @@ public class StoreService : IStoreService
     {
         if (!game.IsReal || game.BackendGameId == null ||
             !_backends.TryGetValue(game.StoreId, out var backend))
-            return "This game has no real backend attached.";
+            return T.Stores_NoRealBackendAttached;
 
         var result = await backend.LaunchAsync(new BackendGame
         {
@@ -616,7 +636,7 @@ public class StoreService : IStoreService
             MarkLaunched(game);
             _notifications.Publish(new AppNotification
             {
-                Title = "Launching",
+                Title = T.Notifications_Launching,
                 Message = result.Message,
                 IconKey = "IconPlay"
             });
@@ -685,8 +705,8 @@ public class StoreService : IStoreService
                 game.InstallState = InstallState.Installed;
                 _notifications.Publish(new AppNotification
                 {
-                    Title = "Install complete",
-                    Message = $"{game.Title} is ready to launch from {game.StoreName}.",
+                    Title = T.Notifications_InstallComplete,
+                    Message = string.Format(T.Notifications_InstallCompleteMessage, game.Title, game.StoreName),
                     IconKey = "IconStore"
                 });
             }

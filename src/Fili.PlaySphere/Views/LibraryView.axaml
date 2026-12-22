@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -11,6 +12,11 @@
              x:DataType="vm:LibraryViewModel">
 
     <UserControl.Resources>
+        <!-- A filter or sort choice: its label, in the UI language. -->
+        <DataTemplate x:Key="FilterOptionTemplate" x:DataType="vm:FilterOption">
+            <TextBlock Text="{Binding Label}" />
+        </DataTemplate>
+
         <!-- Installed store game, Heroic-style: real store artwork when we have it,
              generated placeholder underneath while it loads or when we do not. -->
         <DataTemplate x:Key="InstalledStoreGameCard" x:DataType="m:StoreGame">
@@ -25,13 +31,13 @@
                                            CoverImage="{Binding CoverImage}"
                                            CoverCornerRadius="0" />
                         <ContentControl Classes="chip small success" HorizontalAlignment="Left"
-                                VerticalAlignment="Top" Margin="6,6,0,0" Content="Installed" />
+                                VerticalAlignment="Top" Margin="6,6,0,0" Content="{loc:Localize Common_Installed}" />
                         <Button Classes="fab primary small" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                 Margin="0,0,6,6"
                                 Command="{x:Static s:AppCommands.LaunchStoreGame}"
                                 CommandParameter="{Binding}"
-                                AutomationProperties.Name="Play"
-                                ToolTip.Tip="Play">
+                                AutomationProperties.Name="{loc:Localize Common_Play}"
+                                ToolTip.Tip="{loc:Localize Common_Play}">
                             <PathIcon Data="{StaticResource IconPlay}" />
                         </Button>
                     </Panel>
@@ -51,7 +57,7 @@
         <!-- ===== Title + view mode + sort ===== -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,14">
             <StackPanel Spacing="2">
-                <TextBlock Classes="h5" Text="Game library" />
+                <TextBlock Classes="h5" Text="{loc:Localize Library_GameLibrary}" />
                 <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding GameCountText}" />
             </StackPanel>
             <!-- View mode: MudIconButtons, the active mode in primary. -->
@@ -59,26 +65,27 @@
                         Margin="0,0,12,0">
                 <Button Classes="icon" Classes.primary="{Binding IsGridMode}"
                         Command="{Binding SetGridModeCommand}"
-                        AutomationProperties.Name="Grid view" ToolTip.Tip="Grid view">
+                        AutomationProperties.Name="{loc:Localize Library_GridView}" ToolTip.Tip="{loc:Localize Library_GridView}">
                     <PathIcon Data="{StaticResource IconLibrary}" />
                 </Button>
                 <Button Classes="icon" Classes.primary="{Binding !IsGridMode}"
                         Command="{Binding SetListModeCommand}"
-                        AutomationProperties.Name="List view" ToolTip.Tip="List view">
+                        AutomationProperties.Name="{loc:Localize Library_ListView}" ToolTip.Tip="{loc:Localize Library_ListView}">
                     <PathIcon Data="{StaticResource IconListView}" />
                 </Button>
             </StackPanel>
             <ComboBox Grid.Column="2" MinWidth="160" VerticalAlignment="Center"
                       ItemsSource="{Binding SortOptions}"
                       SelectedItem="{Binding SelectedSort}"
-                      AutomationProperties.Name="Sort games" />
+                      ItemTemplate="{StaticResource FilterOptionTemplate}"
+                      AutomationProperties.Name="{loc:Localize Library_SortGames}" />
         </Grid>
 
         <!-- ===== Search ===== -->
         <Border Grid.Row="1" Margin="0,0,0,10">
-            <TextBox PlaceholderText="Search your library…"
+            <TextBox PlaceholderText="{loc:Localize Library_SearchYourLibrary}"
                      Text="{Binding SearchText}"
-                     AutomationProperties.Name="Search your library">
+                     AutomationProperties.Name="{loc:Localize Common_SearchYourLibrary}">
                 <TextBox.InnerLeftContent>
                     <PathIcon Classes="start-icon" Data="{StaticResource IconSearch}" />
                 </TextBox.InnerLeftContent>
@@ -89,37 +96,40 @@
         <WrapPanel Grid.Row="2" Margin="0,0,0,4">
             <ComboBox MinWidth="150" Margin="0,0,8,8"
                       ItemsSource="{Binding ConsoleOptions}" SelectedItem="{Binding SelectedConsole}"
-                      AutomationProperties.Name="Filter by console" />
+                      ItemTemplate="{StaticResource FilterOptionTemplate}"
+                      AutomationProperties.Name="{loc:Localize Library_FilterByConsole}" />
             <ComboBox MinWidth="130" Margin="0,0,8,8"
                       ItemsSource="{Binding GenreOptions}" SelectedItem="{Binding SelectedGenre}"
-                      AutomationProperties.Name="Filter by genre" />
+                      ItemTemplate="{StaticResource FilterOptionTemplate}"
+                      AutomationProperties.Name="{loc:Localize Library_FilterByGenre}" />
             <ComboBox MinWidth="110" Margin="0,0,8,8"
                       ItemsSource="{Binding YearOptions}" SelectedItem="{Binding SelectedYear}"
-                      AutomationProperties.Name="Filter by release period" />
+                      ItemTemplate="{StaticResource FilterOptionTemplate}"
+                      AutomationProperties.Name="{loc:Localize Library_FilterByReleasePeriod}" />
             <!-- MudChip, outlined and primary while selected: a MudChipSet's SelectedColor. -->
             <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" IsChecked="{Binding FavouritesOnly}"
-                          AutomationProperties.Name="Favourites only">
+                          AutomationProperties.Name="{loc:Localize Library_FavouritesOnly}">
                 <StackPanel Orientation="Horizontal">
                     <PathIcon Classes="start-icon" Data="{StaticResource IconHeart}" />
-                    <TextBlock Text="Favourites" />
+                    <TextBlock Text="{loc:Localize Common_Favourites}" />
                 </StackPanel>
             </ToggleButton>
             <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" IsChecked="{Binding InstalledOnly}"
-                          AutomationProperties.Name="Installed only">
+                          AutomationProperties.Name="{loc:Localize Library_InstalledOnly}">
                 <StackPanel Orientation="Horizontal">
                     <PathIcon Classes="start-icon" Data="{StaticResource IconCheck}" />
-                    <TextBlock Text="Installed" />
+                    <TextBlock Text="{loc:Localize Common_Installed}" />
                 </StackPanel>
             </ToggleButton>
             <ToggleButton Classes="chip outlined" Classes.primary="{Binding $self.IsChecked}" Margin="0,0,8,8" IsChecked="{Binding RecentlyPlayedOnly}"
-                          AutomationProperties.Name="Recently played only">
+                          AutomationProperties.Name="{loc:Localize Library_RecentlyPlayedOnly}">
                 <StackPanel Orientation="Horizontal">
                     <PathIcon Classes="start-icon" Data="{StaticResource IconClock}" />
-                    <TextBlock Text="Recently played" />
+                    <TextBlock Text="{loc:Localize Common_RecentlyPlayed}" />
                 </StackPanel>
             </ToggleButton>
             <Button Margin="0,0,0,8" VerticalAlignment="Center"
-                    Command="{Binding ClearFiltersCommand}" Content="Clear filters" />
+                    Command="{Binding ClearFiltersCommand}" Content="{loc:Localize Library_ClearFilters}" />
         </WrapPanel>
 
         <!-- ===== Content ===== -->
@@ -129,12 +139,12 @@
                 <StackPanel IsVisible="{Binding HasInstalledStoreGames}" Margin="0,0,0,6">
                     <Grid ColumnDefinitions="*,Auto" Margin="0,0,10,8">
                         <StackPanel Grid.Column="0" Spacing="2">
-                            <TextBlock Classes="subtitle1" Text="Installed" />
+                            <TextBlock Classes="subtitle1" Text="{loc:Localize Common_Installed}" />
                             <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding InstalledStoreCountText}" />
                         </StackPanel>
                         <Button Grid.Column="1" Classes="outlined"
                                 Command="{x:Static s:AppCommands.OpenSection}" CommandParameter="Stores"
-                                Content="Manage stores" />
+                                Content="{loc:Localize Library_ManageStores}" />
                     </Grid>
                     <ItemsControl ItemsSource="{Binding InstalledStoreGames}"
                                   ItemTemplate="{StaticResource InstalledStoreGameCard}">
@@ -144,7 +154,7 @@
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
-                    <TextBlock Classes="subtitle1" Text="Console games" Margin="0,14,0,8"
+                    <TextBlock Classes="subtitle1" Text="{loc:Localize Library_ConsoleGames}" Margin="0,14,0,8"
                                IsVisible="{Binding ShowContent}" />
                 </StackPanel>
 
@@ -158,31 +168,31 @@
                     <!-- Error -->
                     <ctrl:EmptyStateView IsVisible="{Binding HasError}"
                                          IconKey="IconWarning"
-                                         Title="Something glitched"
-                                         Message="The library could not be loaded. This is the error state preview — try reloading."
-                                         ActionText="Retry"
+                                         Title="{loc:Localize Library_SomethingGlitched}"
+                                         Message="{loc:Localize Library_ErrorMessage}"
+                                         ActionText="{loc:Localize Library_Retry}"
                                          ActionCommand="{Binding ReloadCommand}" />
 
                     <!-- Offline -->
                     <ctrl:EmptyStateView IsVisible="{Binding IsOffline}"
                                          IconKey="IconWifi"
-                                         Title="You're offline"
-                                         Message="Installed games are still playable. Store content and downloads resume when you reconnect."
-                                         ActionText="Retry connection"
+                                         Title="{loc:Localize Library_YouReOffline}"
+                                         Message="{loc:Localize Library_OfflineMessage}"
+                                         ActionText="{loc:Localize Library_RetryConnection}"
                                          ActionCommand="{Binding ReloadCommand}" />
 
                     <!-- Empty library -->
                     <ctrl:EmptyStateView IsVisible="{Binding IsLibraryEmpty}"
                                          IconKey="IconLibrary"
-                                         Title="Your library is empty"
-                                         Message="Browse the console catalogue and add your first game to get started." />
+                                         Title="{loc:Localize Library_YourLibraryIsEmpty}"
+                                         Message="{loc:Localize Library_EmptyMessage}" />
 
                     <!-- No search results -->
                     <ctrl:EmptyStateView IsVisible="{Binding IsNoResults}"
                                          IconKey="IconSearch"
-                                         Title="No games match"
-                                         Message="Try a different search term or loosen the filters."
-                                         ActionText="Clear filters"
+                                         Title="{loc:Localize Common_NoGamesMatch}"
+                                         Message="{loc:Localize Library_NoResultsMessage}"
+                                         ActionText="{loc:Localize Library_ClearFilters}"
                                          ActionCommand="{Binding ClearFiltersCommand}" />
 
                     <!-- Grid mode -->

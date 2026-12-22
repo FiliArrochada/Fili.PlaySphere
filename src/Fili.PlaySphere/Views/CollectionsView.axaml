@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Fili.PlaySphere.ViewModels"
@@ -39,16 +40,16 @@
                                     IsVisible="{Binding !Collection.IsBuiltIn}"
                                     Command="{Binding $parent[ItemsControl].((vm:CollectionsViewModel)DataContext).RenameCommand}"
                                     CommandParameter="{Binding}"
-                                    AutomationProperties.Name="Rename collection"
-                                    ToolTip.Tip="Rename">
+                                    AutomationProperties.Name="{loc:Localize Collections_RenameCollection}"
+                                    ToolTip.Tip="{loc:Localize Collections_Rename}">
                                 <PathIcon Data="{StaticResource IconEdit}" />
                             </Button>
                             <Button Grid.Column="2" Classes="icon small"
                                     IsVisible="{Binding !Collection.IsBuiltIn}"
                                     Command="{Binding $parent[ItemsControl].((vm:CollectionsViewModel)DataContext).DeleteCommand}"
                                     CommandParameter="{Binding}"
-                                    AutomationProperties.Name="Delete collection"
-                                    ToolTip.Tip="Delete">
+                                    AutomationProperties.Name="{loc:Localize Collections_DeleteCollection}"
+                                    ToolTip.Tip="{loc:Localize Common_Delete}">
                                 <PathIcon Classes="error" Data="{StaticResource IconTrash}" />
                             </Button>
                         </Grid>
@@ -68,21 +69,21 @@
         <StackPanel Margin="24,20" Spacing="20" MaxWidth="1360">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
-                    <TextBlock Classes="h5" Text="Collections" />
-                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="Curate your library into shelves worth browsing." />
+                    <TextBlock Classes="h5" Text="{loc:Localize Common_Collections}" />
+                    <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{loc:Localize Collections_Intro}" />
                 </StackPanel>
                 <Button Grid.Column="1" Classes="filled primary" VerticalAlignment="Center"
                         Command="{Binding CreateCollectionCommand}"
-                        AutomationProperties.Name="Create a collection">
+                        AutomationProperties.Name="{loc:Localize Collections_CreateACollection}">
                     <StackPanel Orientation="Horizontal">
                         <PathIcon Classes="start-icon" Data="{StaticResource IconPlus}" />
-                        <TextBlock Text="New collection" />
+                        <TextBlock Text="{loc:Localize Collections_NewCollection}" />
                     </StackPanel>
                 </Button>
             </Grid>
 
             <StackPanel>
-                <ctrl:SectionHeader Title="Built-in" Subtitle="Curated automatically" />
+                <ctrl:SectionHeader Title="{loc:Localize Common_BuiltIn}" Subtitle="{loc:Localize Collections_CuratedAutomatically}" />
                 <ItemsControl ItemsSource="{Binding BuiltInCollections}"
                               ItemTemplate="{StaticResource CollectionCardTemplate}">
                     <ItemsControl.ItemsPanel>
@@ -94,7 +95,7 @@
             </StackPanel>
 
             <StackPanel>
-                <ctrl:SectionHeader Title="Your collections" />
+                <ctrl:SectionHeader Title="{loc:Localize Collections_YourCollections}" />
                 <ItemsControl ItemsSource="{Binding UserCollections}"
                               ItemTemplate="{StaticResource CollectionCardTemplate}"
                               IsVisible="{Binding HasUserCollections}">
@@ -107,9 +108,9 @@
 
                 <ctrl:EmptyStateView IsVisible="{Binding !HasUserCollections}"
                                      IconKey="IconStack"
-                                     Title="No collections yet"
-                                     Message="Group games however you like — moods, genres, marathons, or that one shelf of unfinished RPGs."
-                                     ActionText="Create your first collection"
+                                     Title="{loc:Localize Collections_NoCollectionsYet}"
+                                     Message="{loc:Localize Collections_GroupGamesHoweverYouLikeMoods}"
+                                     ActionText="{loc:Localize Collections_CreateYourFirstCollection}"
                                      ActionCommand="{Binding CreateCollectionCommand}" />
             </StackPanel>
         </StackPanel>

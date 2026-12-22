@@ -30,9 +30,11 @@ public class EmulationService : IEmulationService
     private sealed record CoreRegistration(CoreMetadata Metadata, Func<IEmulatorCore> Factory);
 
     private readonly List<CoreRegistration> _registrations = new();
+    private readonly Localizer _localizer;
 
-    public EmulationService()
+    public EmulationService(Localizer localizer)
     {
+        _localizer = localizer;
         Register(() => new GameBoyCore());
     }
 
@@ -53,7 +55,8 @@ public class EmulationService : IEmulationService
     public IEmulatorCore CreateCoreForFile(string fileName)
     {
         var registration = FindRegistration(fileName)
-            ?? throw new RomLoadException($"No core can play “{Path.GetFileName(fileName)}”.");
+            ?? throw new RomLoadException(
+                string.Format(_localizer.Current.Files_NoCoreCanPlay, Path.GetFileName(fileName)));
         return registration.Factory();
     }
 

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels;
 
@@ -18,17 +19,25 @@ public partial class GameAchievementsViewModel : PageViewModel
         Rebuild();
     }
 
-    public override string Title => $"{Game.Title} — Achievements";
+    private ITranslations T => _services.Localizer.Current;
+
+    private int _unlockedCount;
+    private int _totalCount;
+
+    public override string Title => string.Format(T.GameAchievements_Title, Game.Title);
 
     public Game Game { get; }
 
     public ObservableCollection<AchievementListItem> Achievements { get; } = new();
 
     [ObservableProperty] private string _selectedFilter = "All";
-    [ObservableProperty] private string _summaryText = "";
     [ObservableProperty] private double _percent;
     [ObservableProperty] private bool _hasAchievements;
     [ObservableProperty] private bool _hasNoFilterResults;
+
+    public string SummaryText => HasAchievements
+        ? string.Format(T.GameAchievements_Summary, _unlockedCount, _totalCount)
+        : "";
 
     public bool IsAllFilter => SelectedFilter == "All";
     public bool IsUnlockedFilter => SelectedFilter == "Unlocked";
@@ -57,7 +66,9 @@ public partial class GameAchievementsViewModel : PageViewModel
 
         var unlocked = all.Count(a => a.IsUnlocked);
         Percent = all.Count == 0 ? 0 : 100.0 * unlocked / all.Count;
-        SummaryText = HasAchievements ? $"{unlocked} of {all.Count} unlocked" : "";
+        _unlockedCount = unlocked;
+        _totalCount = all.Count;
+        OnPropertyChanged(nameof(SummaryText));
 
         var filtered = SelectedFilter switch
         {

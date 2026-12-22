@@ -3,6 +3,7 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels;
 
@@ -15,12 +16,21 @@ public partial class AchievementsViewModel : PageViewModel
         _services = services;
     }
 
-    public override string Title => "Achievements";
+    private ITranslations T => _services.Localizer.Current;
 
-    [ObservableProperty] private double _overallPercent;
-    [ObservableProperty] private string _overallText = "";
-    [ObservableProperty] private string _unlockedText = "";
+    public override string Title => T.Common_Achievements;
+
+    private int _unlockedCount;
+    private int _totalCount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OverallText))]
+    private double _overallPercent;
+
     [ObservableProperty] private string _rareText = "";
+
+    public string OverallText => string.Format(T.Achievements_OverallPercent, OverallPercent);
+    public string UnlockedText => string.Format(T.Achievements_UnlockedOfTotal, _unlockedCount, _totalCount);
 
     public ObservableCollection<AchievementListItem> RecentUnlocks { get; } = new();
     public ObservableCollection<AchievementListItem> RareUnlocks { get; } = new();
@@ -58,9 +68,11 @@ public partial class AchievementsViewModel : PageViewModel
         var all = library.Achievements;
 
         var unlocked = all.Count(a => a.IsUnlocked);
+        _unlockedCount = unlocked;
+        _totalCount = all.Count;
         OverallPercent = all.Count == 0 ? 0 : 100.0 * unlocked / all.Count;
-        OverallText = $"{OverallPercent:0}%";
-        UnlockedText = $"{unlocked} of {all.Count}";
+        OnPropertyChanged(nameof(OverallText));
+        OnPropertyChanged(nameof(UnlockedText));
         RareText = all.Count(a => a.IsUnlocked && a.RarityPercent < 15).ToString();
 
         RecentUnlocks.Clear();

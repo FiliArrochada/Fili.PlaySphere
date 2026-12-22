@@ -10,6 +10,7 @@ using Fili.PlaySphere.Emulation;
 using Fili.PlaySphere.Emulation.GameBoy;
 using Fili.PlaySphere.Services;
 using Fili.PlaySphere.Services.Gamepad;
+using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels;
 
@@ -19,6 +20,7 @@ namespace Fili.PlaySphere.ViewModels;
 /// </summary>
 public partial class PlayerViewModel : PageViewModel
 {
+    private readonly AppServices _services;
     private readonly IEmulatorCore _core;
     private readonly string _romFileName;
     private readonly DispatcherTimer _frameTimer;
@@ -35,6 +37,7 @@ public partial class PlayerViewModel : PageViewModel
     public PlayerViewModel(AppServices services, IEmulatorCore core, string romFileName,
         SaveStateStore? saveStates = null)
     {
+        _services = services;
         _core = core;
         _saveStates = saveStates ?? new SaveStateStore();
         HasSavedState = _saveStates.Exists(romFileName);
@@ -77,8 +80,12 @@ public partial class PlayerViewModel : PageViewModel
     [ObservableProperty]
     private bool _isPaused;
 
-    [ObservableProperty]
-    private string _fpsText = "—";
+    private ITranslations T => _services.Localizer.Current;
+
+    private double? _fps;
+
+    /// <summary>The last second's frame rate, read in the UI language; a dash until one is measured.</summary>
+    public string FpsText => _fps is { } fps ? string.Format(T.Player_Fps, fps.ToString("0")) : "—";
 
     [ObservableProperty]
     private bool _showTouchControls = true;
@@ -88,9 +95,16 @@ public partial class PlayerViewModel : PageViewModel
     [NotifyCanExecuteChangedFor(nameof(LoadStateCommand))]
     private bool _hasSavedState;
 
+    private Func<ITranslations, string>? _stateMessage;
+
     /// <summary>What the last quick save or load did, shown beside the frame rate.</summary>
-    [ObservableProperty]
-    private string _stateMessage = "";
+    public string StateMessage => _stateMessage?.Invoke(T) ?? "";
+
+    private void ShowStateMessage(Func<ITranslations, string> message)
+    {
+        _stateMessage = message;
+        OnPropertyChanged(nameof(StateMessage));
+    }
 
     public void SetButton(EmulatorButton button, bool pressed) =>
         _core.SetButton(button, pressed);
@@ -113,11 +127,11 @@ public partial class PlayerViewModel : PageViewModel
         if (_saveStates.Save(_romFileName, _core.SaveState()))
         {
             HasSavedState = true;
-            StateMessage = "State saved";
+            ShowStateMessage(t => t.Player_StateSaved);
         }
         else
         {
-            StateMessage = "Could not save the state";
+            ShowStateMessage(t => t.Player_StateNotSaved);
         }
     }
 
@@ -130,11 +144,11 @@ public partial class PlayerViewModel : PageViewModel
             // Shown at once, even while paused.
             Blit();
             FramePresented?.Invoke();
-            StateMessage = "State loaded";
+            ShowStateMessage(t => t.Player_StateLoaded);
         }
         else
         {
-            StateMessage = "The saved state does not fit this game";
+            ShowStateMessage(t => t.Player_StateDoesNotFit);
         }
     }
 
@@ -200,7 +214,8 @@ public partial class PlayerViewModel : PageViewModel
         var elapsed = (DateTime.Now - _fpsWindowStart).TotalSeconds;
         if (elapsed >= 1)
         {
-            FpsText = $"{_framesInWindow / elapsed:0} fps";
+            _fps = _framesInWindow / elapsed;
+            OnPropertyChanged(nameof(FpsText));
             _framesInWindow = 0;
             _fpsWindowStart = DateTime.Now;
         }
