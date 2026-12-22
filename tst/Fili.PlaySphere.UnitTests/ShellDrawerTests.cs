@@ -27,14 +27,14 @@ public class ShellDrawerTests
         public T Find<T>(string name) where T : Control => View.FindControl<T>(name)!;
     }
 
-    private static Shell Show(double width)
+    private static Shell Show(double width, double height = 900)
     {
         var services = new AppServices();
         AppCommands.Initialize(services);
         var model = new MainViewModel(services);
         AppCommands.AttachShell(model);
         var view = new MainView { DataContext = model };
-        var window = new Window { Content = view, Width = width, Height = 900 };
+        var window = new Window { Content = view, Width = width, Height = height };
         window.Show();
         Pump(window);
         return new Shell(window, view, model, services);
@@ -52,6 +52,33 @@ public class ShellDrawerTests
     }
 
     private static NavItem Nav(Shell shell, string title) => shell.Model.NavItems.First(i => i.Title == title);
+
+    private static ScrollViewer PageScroller(Shell shell) =>
+        shell.Find<ContentControl>("PageHost").GetVisualDescendants().OfType<ScrollViewer>()
+            .First(s => s.VerticalScrollBarVisibility != ScrollBarVisibility.Disabled);
+
+    [Fact]
+    public Task ASectionOpensWhereItWasScrolledWhenLeft() => UiThread.RunAsync(() =>
+    {
+        var shell = Show(1440, height: 400);
+        shell.Services.Navigation.GoToSection(Nav(shell, "Settings").Page);
+        Pump(shell.Window);
+        var scroller = PageScroller(shell);
+        Assert.True(scroller.Extent.Height - scroller.Viewport.Height > 250, "Settings must scroll at this height");
+
+        scroller.Offset = new Vector(0, 250);
+        Pump(shell.Window);
+        shell.Services.Navigation.GoToSection(Nav(shell, "Home").Page);
+        Pump(shell.Window);
+        Assert.Equal(0, PageScroller(shell).Offset.Y);
+
+        shell.Services.Navigation.GoToSection(Nav(shell, "Settings").Page);
+        Pump(shell.Window);
+        var back = PageScroller(shell);
+        Assert.NotSame(scroller, back);
+        Assert.Equal(250, back.Offset.Y);
+        shell.Window.Close();
+    });
 
     private static void PressEnter(Control row) =>
         row.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter, Source = row });

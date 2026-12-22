@@ -80,7 +80,9 @@ public partial class MainView : UserControl
         }
         if (_subscribedDialogs != null)
             _subscribedDialogs.PropertyChanged -= OnDialogsPropertyChanged;
+        UnsubscribeNavigation();
         _subscribed = ViewModel;
+        SubscribeNavigation();
         if (_subscribed != null)
         {
             _subscribed.PropertyChanged += OnShellPropertyChanged;
@@ -93,6 +95,66 @@ public partial class MainView : UserControl
         QueueNavSync();
         UpdateOverlayFocus();
     }
+
+    // ===== Scroll position: each page opens where it was left =====
+    //
+    // Section pages are kept alive but their views are rebuilt on every visit, so the offset of
+    // the page's own vertical ScrollViewer is kept on the page's view model as it is left and put
+    // back once the rebuilt view has laid out far enough to hold it.
+
+    private INotifyPropertyChanged? _navigation;
+    private const int RestoreAttempts = 10;
+
+    private void SubscribeNavigation()
+    {
+        _navigation = _subscribed?.Navigation as INotifyPropertyChanged;
+        if (_navigation is INotifyPropertyChanging changing)
+            changing.PropertyChanging += OnNavigationChanging;
+        if (_navigation != null)
+            _navigation.PropertyChanged += OnNavigationChanged;
+    }
+
+    private void UnsubscribeNavigation()
+    {
+        if (_navigation is INotifyPropertyChanging changing)
+            changing.PropertyChanging -= OnNavigationChanging;
+        if (_navigation != null)
+            _navigation.PropertyChanged -= OnNavigationChanged;
+        _navigation = null;
+    }
+
+    private void OnNavigationChanging(object? sender, PropertyChangingEventArgs e)
+    {
+        if (e.PropertyName == nameof(INavigationService.Current) &&
+            _subscribed?.Navigation.Current is { } leaving && PageScroller() is { } scroller)
+            leaving.ScrollOffset = scroller.Offset.Y;
+    }
+
+    private void OnNavigationChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(INavigationService.Current) && _subscribed?.Navigation.Current is { } page)
+            Dispatcher.UIThread.Post(() => RestoreScroll(page, RestoreAttempts), DispatcherPriority.Loaded);
+    }
+
+    private void RestoreScroll(PageViewModel page, int attemptsLeft)
+    {
+        if (!ReferenceEquals(_subscribed?.Navigation.Current, page) || PageScroller() is not { } scroller)
+            return;
+        var target = page.ScrollOffset;
+        var reachable = scroller.Extent.Height - scroller.Viewport.Height;
+        if (target > 0 && reachable < target && attemptsLeft > 0)
+        {
+            // Content still arriving (a list filling in): try again after the next layout.
+            Dispatcher.UIThread.Post(() => RestoreScroll(page, attemptsLeft - 1), DispatcherPriority.Background);
+            return;
+        }
+        scroller.Offset = new Vector(scroller.Offset.X, target);
+    }
+
+    /// <summary>The current page's outermost vertical scroller, if it has one.</summary>
+    private ScrollViewer? PageScroller() =>
+        PageHost.GetVisualDescendants().OfType<ScrollViewer>()
+            .FirstOrDefault(s => s.VerticalScrollBarVisibility != ScrollBarVisibility.Disabled);
 
     private void OnShellPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

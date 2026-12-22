@@ -306,7 +306,7 @@
                 </SplitView.Pane>
 
                 <!-- Current page -->
-                <ContentControl Content="{Binding Navigation.Current}" />
+                <ContentControl x:Name="PageHost" Content="{Binding Navigation.Current}" />
             </SplitView>
 
             <!-- ================= Bottom navigation (compact) =================
