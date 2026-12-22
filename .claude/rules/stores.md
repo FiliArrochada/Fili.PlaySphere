@@ -20,9 +20,12 @@ fall back to machine-wide paths.**
   authorization-code flow via the system browser, with the user pasting the code back (no WebView
   in Avalonia), using the same public client credentials/endpoints as gogdl/legendary.
 - **These live calls are unverified against real servers** — keep that caveat in any docs you touch.
-- `TokenStore` persists sessions as plain JSON in app-data (migrating to the OS credential store is
-  open work). Its `AppDataFolderName` deliberately duplicates `AppConfig.AppDataFolderName`, since
-  this project must not reference the UI project.
+- `TokenStore` persists sessions in app-data through an `ISessionProtector`: DPAPI for the current
+  user on Windows (`store-sessions.dat`, taking over an older plain `store-sessions.json`), plain
+  JSON elsewhere until the Keychain and libsecret are wired. A file that will not decrypt starts
+  empty rather than failing. Tests pass their own folder and protector. Its `AppDataFolderName`
+  deliberately duplicates `AppConfig.AppDataFolderName`, since this project must not reference the
+  UI project.
 
 ## OfflineFolderScanner
 

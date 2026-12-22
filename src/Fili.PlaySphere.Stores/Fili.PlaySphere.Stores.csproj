@@ -6,4 +6,8 @@
     <RootNamespace>Fili.PlaySphere.Stores</RootNamespace>
     <Description>Real store backends: Steam local client, legendary (Epic), gogdl/GOG local installs, nile (Amazon).</Description>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
 </Project>

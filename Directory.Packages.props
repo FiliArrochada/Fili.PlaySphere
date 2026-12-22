@@ -29,6 +29,9 @@
         <!-- GOG API client: public, anonymous endpoints (box art, tile logos). -->
         <PackageVersion Include="GogNet" Version="2.0.0.1" />
 
+        <!-- Store sign-in tokens encrypted for the Windows user (DPAPI). -->
+        <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
+
         <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
 
         <!-- Gamepad input on the Desktop head: SDL3 bindings with the native SDL3 library
