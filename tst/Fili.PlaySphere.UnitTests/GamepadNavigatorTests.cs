@@ -226,6 +226,8 @@ public class GamepadNavigatorTests
         public void RunFrame() { }
         public byte[]? GetBatteryRam() => null;
         public void SetBatteryRam(ReadOnlySpan<byte> data) { }
+        public byte[] SaveState() => Array.Empty<byte>();
+        public bool LoadState(ReadOnlySpan<byte> state) => false;
         public void Dispose() { }
     }
 

@@ -68,6 +68,27 @@ public sealed class Mmu
         Apu.Reset();
     }
 
+    internal void Save(System.IO.BinaryWriter w)
+    {
+        w.Write(_wram); w.Write(_hram);
+        w.Write(_colorMode); w.Write(_wramBank); w.Write(_serialData); w.Write(_serialControl);
+        w.Write(_speedSwitchArmed); w.Write(DoubleSpeed);
+        w.Write(_hdmaSource); w.Write(_hdmaDestination); w.Write(_hdmaBlocksRemaining); w.Write(_hdmaActive);
+        w.Write(InterruptFlags); w.Write(InterruptEnable);
+        Ppu.Save(w); Timer.Save(w); Joypad.Save(w); Apu.Save(w);
+    }
+
+    internal void Load(System.IO.BinaryReader r)
+    {
+        r.ReadBytes(_wram.Length).CopyTo(_wram, 0);
+        r.ReadBytes(_hram.Length).CopyTo(_hram, 0);
+        _colorMode = r.ReadBoolean(); _wramBank = r.ReadByte(); _serialData = r.ReadByte(); _serialControl = r.ReadByte();
+        _speedSwitchArmed = r.ReadBoolean(); DoubleSpeed = r.ReadBoolean();
+        _hdmaSource = r.ReadUInt16(); _hdmaDestination = r.ReadUInt16(); _hdmaBlocksRemaining = r.ReadInt32(); _hdmaActive = r.ReadBoolean();
+        InterruptFlags = r.ReadByte(); InterruptEnable = r.ReadByte();
+        Ppu.Load(r); Timer.Load(r); Joypad.Load(r); Apu.Load(r);
+    }
+
     public void RequestInterrupt(int bit) => InterruptFlags = (byte)(InterruptFlags | (1 << bit));
 
     /// <summary>STOP instruction hook: performs a pending KEY1 speed switch.</summary>

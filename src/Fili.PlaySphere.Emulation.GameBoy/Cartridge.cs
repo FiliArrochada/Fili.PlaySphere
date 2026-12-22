@@ -95,6 +95,27 @@ public sealed class Cartridge
     public byte ReadRam(ushort address) => _mbc.ReadRam(address);
     public void WriteRam(ushort address, byte value) => _mbc.WriteRam(address, value);
 
+    // For a save state: the mapper's banks, the RAM and the clock (whose trailer carries the wall
+    // time, so a loaded state's clock catches up like a battery save's does).
+    internal void SaveState(System.IO.BinaryWriter w)
+    {
+        _mbc.Save(w);
+        w.Write(Ram);
+        w.Write(_rtc != null);
+        if (_rtc != null) w.Write(_rtc.Save());
+    }
+
+    internal void LoadState(System.IO.BinaryReader r)
+    {
+        _mbc.Load(r);
+        r.ReadBytes(Ram.Length).CopyTo(Ram, 0);
+        if (r.ReadBoolean())
+        {
+            var clock = r.ReadBytes(Rtc.SaveLength);
+            _rtc?.Load(clock);
+        }
+    }
+
     /// <summary>
     /// What a battery keeps: the cartridge RAM, followed by the clock's 48-byte trailer on a
     /// cartridge with a real-time clock. Null when there is nothing to keep.

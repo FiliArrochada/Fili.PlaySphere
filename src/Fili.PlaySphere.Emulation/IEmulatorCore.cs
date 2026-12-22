@@ -46,4 +46,16 @@ public interface IEmulatorCore : IDisposable
 
     /// <summary>Restore previously persisted battery RAM (call after LoadRom).</summary>
     void SetBatteryRam(ReadOnlySpan<byte> data);
+
+    /// <summary>
+    /// A snapshot of the whole machine between two frames (CPU, memory, video, timers,
+    /// cartridge), to resume from exactly there with <see cref="LoadState"/>.
+    /// </summary>
+    byte[] SaveState();
+
+    /// <summary>
+    /// Resume from a <see cref="SaveState"/> snapshot of the same ROM. Returns false, leaving the
+    /// machine as it was, when the snapshot is from another ROM, another core or unreadable.
+    /// </summary>
+    bool LoadState(ReadOnlySpan<byte> state);
 }

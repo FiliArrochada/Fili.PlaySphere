@@ -18,4 +18,8 @@ public sealed class Apu
     public byte Read(ushort address) => _registers[address - 0xFF10];
 
     public void Write(ushort address, byte value) => _registers[address - 0xFF10] = value;
+
+    internal void Save(System.IO.BinaryWriter w) => w.Write(_registers);
+
+    internal void Load(System.IO.BinaryReader r) => r.ReadBytes(_registers.Length).CopyTo(_registers, 0);
 }

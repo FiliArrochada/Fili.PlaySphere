@@ -38,6 +38,19 @@ public sealed class Sm83Cpu
         _imePending = false;
     }
 
+    internal void Save(System.IO.BinaryWriter w)
+    {
+        w.Write(A); w.Write(F); w.Write(B); w.Write(C); w.Write(D); w.Write(E); w.Write(H); w.Write(L);
+        w.Write(PC); w.Write(SP); w.Write(Ime); w.Write(Halted); w.Write(_imePending);
+    }
+
+    internal void Load(System.IO.BinaryReader r)
+    {
+        A = r.ReadByte(); F = r.ReadByte(); B = r.ReadByte(); C = r.ReadByte();
+        D = r.ReadByte(); E = r.ReadByte(); H = r.ReadByte(); L = r.ReadByte();
+        PC = r.ReadUInt16(); SP = r.ReadUInt16(); Ime = r.ReadBoolean(); Halted = r.ReadBoolean(); _imePending = r.ReadBoolean();
+    }
+
     private ushort BC { get => (ushort)((B << 8) | C); set { B = (byte)(value >> 8); C = (byte)value; } }
     private ushort DE { get => (ushort)((D << 8) | E); set { D = (byte)(value >> 8); E = (byte)value; } }
     private ushort HL { get => (ushort)((H << 8) | L); set { H = (byte)(value >> 8); L = (byte)value; } }

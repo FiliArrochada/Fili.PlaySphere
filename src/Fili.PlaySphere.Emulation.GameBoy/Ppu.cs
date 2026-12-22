@@ -83,6 +83,31 @@ public sealed class Ppu
         Array.Fill(_objPalette, (byte)0xFF);
     }
 
+    // The frame buffer is saved too, so a loaded state shows its picture before the next frame.
+    internal void Save(System.IO.BinaryWriter w)
+    {
+        w.Write(VramBank0); w.Write(VramBank1); w.Write(Oam);
+        foreach (var pixel in FrameBuffer) w.Write(pixel);
+        w.Write(Lcdc); w.Write(Stat); w.Write(Scy); w.Write(Scx); w.Write(Ly); w.Write(Lyc);
+        w.Write(Bgp); w.Write(Obp0); w.Write(Obp1); w.Write(Wy); w.Write(Wx);
+        w.Write(Vbk); w.Write(_bcps); w.Write(_ocps); w.Write(_bgPalette); w.Write(_objPalette);
+        w.Write(_colorMode); w.Write(_lineCycles); w.Write(_windowLine); w.Write(FrameReady);
+    }
+
+    internal void Load(System.IO.BinaryReader r)
+    {
+        r.ReadBytes(VramBank0.Length).CopyTo(VramBank0, 0);
+        r.ReadBytes(VramBank1.Length).CopyTo(VramBank1, 0);
+        r.ReadBytes(Oam.Length).CopyTo(Oam, 0);
+        for (var i = 0; i < FrameBuffer.Length; i++) FrameBuffer[i] = r.ReadUInt32();
+        Lcdc = r.ReadByte(); Stat = r.ReadByte(); Scy = r.ReadByte(); Scx = r.ReadByte(); Ly = r.ReadByte(); Lyc = r.ReadByte();
+        Bgp = r.ReadByte(); Obp0 = r.ReadByte(); Obp1 = r.ReadByte(); Wy = r.ReadByte(); Wx = r.ReadByte();
+        Vbk = r.ReadByte(); _bcps = r.ReadByte(); _ocps = r.ReadByte();
+        r.ReadBytes(_bgPalette.Length).CopyTo(_bgPalette, 0);
+        r.ReadBytes(_objPalette.Length).CopyTo(_objPalette, 0);
+        _colorMode = r.ReadBoolean(); _lineCycles = r.ReadInt32(); _windowLine = r.ReadInt32(); FrameReady = r.ReadBoolean();
+    }
+
     private bool LcdEnabled => (Lcdc & 0x80) != 0;
     private int Mode => Stat & 0x03;
 

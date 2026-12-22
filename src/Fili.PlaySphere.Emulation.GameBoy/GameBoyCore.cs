@@ -57,6 +57,14 @@ public sealed class GameBoyCore : IEmulatorCore
     public void SetBatteryRam(ReadOnlySpan<byte> data) =>
         _machine.Cartridge?.SetBatteryRam(data);
 
+    public byte[] SaveState()
+    {
+        EnsureLoaded();
+        return _machine.SaveState();
+    }
+
+    public bool LoadState(ReadOnlySpan<byte> state) => _machine.LoadState(state);
+
     public void Dispose()
     {
         // Fully managed; nothing to release.

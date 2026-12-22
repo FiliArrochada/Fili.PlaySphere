@@ -29,10 +29,15 @@ public partial class PlayerViewModel : PageViewModel
     private bool _userPaused;
     private readonly GamepadNavigator _gamepad;
     private IDisposable? _gamepadCapture;
+    private readonly SaveStateStore _saveStates;
 
-    public PlayerViewModel(AppServices services, IEmulatorCore core, string romFileName)
+    /// <param name="saveStates">The quick-save slot's folder; the app-data saves folder when omitted.</param>
+    public PlayerViewModel(AppServices services, IEmulatorCore core, string romFileName,
+        SaveStateStore? saveStates = null)
     {
         _core = core;
+        _saveStates = saveStates ?? new SaveStateStore();
+        HasSavedState = _saveStates.Exists(romFileName);
         _gamepad = services.GamepadNavigator;
         _romFileName = romFileName;
 
@@ -78,6 +83,15 @@ public partial class PlayerViewModel : PageViewModel
     [ObservableProperty]
     private bool _showTouchControls = true;
 
+    /// <summary>True when this ROM has a quick save to load.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(LoadStateCommand))]
+    private bool _hasSavedState;
+
+    /// <summary>What the last quick save or load did, shown beside the frame rate.</summary>
+    [ObservableProperty]
+    private string _stateMessage = "";
+
     public void SetButton(EmulatorButton button, bool pressed) =>
         _core.SetButton(button, pressed);
 
@@ -92,6 +106,37 @@ public partial class PlayerViewModel : PageViewModel
 
     [RelayCommand]
     private void ResetMachine() => _core.Reset();
+
+    [RelayCommand]
+    private void SaveState()
+    {
+        if (_saveStates.Save(_romFileName, _core.SaveState()))
+        {
+            HasSavedState = true;
+            StateMessage = "State saved";
+        }
+        else
+        {
+            StateMessage = "Could not save the state";
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSavedState))]
+    private void LoadState()
+    {
+        var state = _saveStates.Load(_romFileName);
+        if (state != null && _core.LoadState(state))
+        {
+            // Shown at once, even while paused.
+            Blit();
+            FramePresented?.Invoke();
+            StateMessage = "State loaded";
+        }
+        else
+        {
+            StateMessage = "The saved state does not fit this game";
+        }
+    }
 
     [RelayCommand]
     private void ToggleTouchControls() => ShowTouchControls = !ShowTouchControls;

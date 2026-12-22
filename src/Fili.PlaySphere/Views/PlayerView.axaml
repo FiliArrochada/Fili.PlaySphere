@@ -43,6 +43,8 @@
                     <ContentControl Classes="chip text small secondary" IsVisible="{Binding IsPaused}" Content="Paused" />
                     <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextDisabledBrush}"
                                Text="{Binding FpsText}" VerticalAlignment="Center" />
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
+                               Text="{Binding StateMessage}" VerticalAlignment="Center" />
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
@@ -52,6 +54,14 @@
                         <PathIcon Data="{StaticResource IconPause}" IsVisible="{Binding !IsPaused}" />
                         <PathIcon Data="{StaticResource IconPlay}" IsVisible="{Binding IsPaused}" />
                     </Panel>
+                </Button>
+                <Button Classes="icon" Command="{Binding SaveStateCommand}"
+                        AutomationProperties.Name="Save state" ToolTip.Tip="Save state (F5)">
+                    <PathIcon Data="{StaticResource IconSave}" />
+                </Button>
+                <Button Classes="icon" Command="{Binding LoadStateCommand}"
+                        AutomationProperties.Name="Load state" ToolTip.Tip="Load state (F8)">
+                    <PathIcon Data="{StaticResource IconImport}" />
                 </Button>
                 <Button Classes="icon" Command="{Binding ResetMachineCommand}"
                         AutomationProperties.Name="Reset console" ToolTip.Tip="Reset (R)">

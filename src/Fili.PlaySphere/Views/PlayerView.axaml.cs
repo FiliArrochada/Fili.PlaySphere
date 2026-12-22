@@ -85,6 +85,19 @@ public partial class PlayerView : UserControl
                 e.Handled = true;
                 return;
             }
+            if (e.Key == Key.F5)
+            {
+                vm.SaveStateCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
+            if (e.Key == Key.F8)
+            {
+                if (vm.LoadStateCommand.CanExecute(null))
+                    vm.LoadStateCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
         }
         base.OnKeyDown(e);
     }

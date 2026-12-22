@@ -32,6 +32,11 @@ public sealed class Joypad
 
     public void Write(byte value) => _select = (byte)(value & 0x30);
 
+    // Only the select lines: which buttons are held belongs to the person, not to the snapshot.
+    internal void Save(System.IO.BinaryWriter w) => w.Write(_select);
+
+    internal void Load(System.IO.BinaryReader r) => _select = r.ReadByte();
+
     public byte Read()
     {
         var result = (byte)(0xC0 | _select | 0x0F);

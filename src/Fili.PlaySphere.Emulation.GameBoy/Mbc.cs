@@ -9,6 +9,8 @@ internal interface IMbc
     void WriteRom(ushort address, byte value);
     byte ReadRam(ushort address);
     void WriteRam(ushort address, byte value);
+    void Save(System.IO.BinaryWriter w);
+    void Load(System.IO.BinaryReader r);
 }
 
 /// <summary>ROM-only cartridges (optionally with a fixed RAM chip).</summary>
@@ -37,6 +39,10 @@ internal sealed class Mbc0 : IMbc
         if (offset < _cart.Ram.Length)
             _cart.Ram[offset] = value;
     }
+
+    public void Save(System.IO.BinaryWriter w) { }
+
+    public void Load(System.IO.BinaryReader r) { }
 }
 
 internal sealed class Mbc1 : IMbc
@@ -103,6 +109,10 @@ internal sealed class Mbc1 : IMbc
         var offset = (bank * 0x2000 + (address - 0xA000)) % _cart.Ram.Length;
         _cart.Ram[offset] = value;
     }
+
+    public void Save(System.IO.BinaryWriter w) { w.Write(_ramEnabled); w.Write(_bankLow); w.Write(_bankHigh); w.Write(_advancedMode); }
+
+    public void Load(System.IO.BinaryReader r) { _ramEnabled = r.ReadBoolean(); _bankLow = r.ReadInt32(); _bankHigh = r.ReadInt32(); _advancedMode = r.ReadBoolean(); }
 }
 
 /// <summary>MBC2: 4-bit internal RAM, bank select via address bit 8.</summary>
@@ -149,6 +159,10 @@ internal sealed class Mbc2 : IMbc
         if (_ramEnabled)
             _cart.Ram[(address - 0xA000) & 0x1FF] = (byte)(value & 0x0F);
     }
+
+    public void Save(System.IO.BinaryWriter w) { w.Write(_ramEnabled); w.Write(_romBank); }
+
+    public void Load(System.IO.BinaryReader r) { _ramEnabled = r.ReadBoolean(); _romBank = r.ReadInt32(); }
 }
 
 /// <summary>MBC3, with the real-time clock when the cartridge has one.</summary>
@@ -223,6 +237,10 @@ internal sealed class Mbc3 : IMbc
         var offset = (_ramBank * 0x2000 + (address - 0xA000)) % _cart.Ram.Length;
         _cart.Ram[offset] = value;
     }
+
+    public void Save(System.IO.BinaryWriter w) { w.Write(_ramEnabled); w.Write(_romBank); w.Write(_ramBank); }
+
+    public void Load(System.IO.BinaryReader r) { _ramEnabled = r.ReadBoolean(); _romBank = r.ReadInt32(); _ramBank = r.ReadInt32(); }
 }
 
 /// <summary>MBC5: 9-bit ROM banks, 4-bit RAM banks (rumble bit ignored).</summary>
@@ -278,4 +296,8 @@ internal sealed class Mbc5 : IMbc
         var offset = (_ramBank * 0x2000 + (address - 0xA000)) % _cart.Ram.Length;
         _cart.Ram[offset] = value;
     }
+
+    public void Save(System.IO.BinaryWriter w) { w.Write(_ramEnabled); w.Write(_romBank); w.Write(_ramBank); }
+
+    public void Load(System.IO.BinaryReader r) { _ramEnabled = r.ReadBoolean(); _romBank = r.ReadInt32(); _ramBank = r.ReadInt32(); }
 }

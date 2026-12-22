@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Security.Cryptography;
 using Fili.PlaySphere.Emulation;
 
 namespace Fili.PlaySphere.Emulation.GameBoy;
@@ -41,6 +43,71 @@ public sealed class GameBoyMachine
         _mmu.Load(Cartridge, ColorMode);
         _cpu.Reset(ColorMode);
         _pendingBaseCycles = 0;
+    }
+
+    /// <summary>Identifies a snapshot from this core; the number after it is the layout version.</summary>
+    private static ReadOnlySpan<byte> StateTag => "FPSGBST"u8;
+    private const byte StateVersion = 1;
+    private const int StateHeaderLength = 7 + 1 + 32;
+
+    /// <summary>
+    /// The whole machine as bytes, taken between frames: a header (tag, layout version, the ROM's
+    /// SHA-256) and then the CPU, memory, video, timer, joypad lines, APU registers and cartridge.
+    /// </summary>
+    public byte[] SaveState()
+    {
+        if (Cartridge == null)
+            throw new InvalidOperationException("No cartridge loaded.");
+        using var stream = new MemoryStream();
+        using (var w = new BinaryWriter(stream))
+        {
+            w.Write(StateTag);
+            w.Write(StateVersion);
+            w.Write(SHA256.HashData(Cartridge.Rom));
+            w.Write(ColorMode);
+            w.Write(_pendingBaseCycles);
+            _cpu.Save(w);
+            _mmu.Save(w);
+            Cartridge.SaveState(w);
+        }
+        return stream.ToArray();
+    }
+
+    /// <summary>
+    /// Resumes from <see cref="SaveState"/>. False, and the machine untouched, when the bytes are
+    /// not a snapshot of this ROM in this layout or are cut short.
+    /// </summary>
+    public bool LoadState(ReadOnlySpan<byte> state)
+    {
+        if (Cartridge == null)
+            return false;
+        if (state.Length < StateHeaderLength
+            || !state[..StateTag.Length].SequenceEqual(StateTag)
+            || state[StateTag.Length] != StateVersion
+            || !state.Slice(StateTag.Length + 1, 32).SequenceEqual(SHA256.HashData(Cartridge.Rom)))
+            return false;
+
+        var before = SaveState();
+        try
+        {
+            ReadBody(state[StateHeaderLength..].ToArray());
+            return true;
+        }
+        catch (EndOfStreamException)
+        {
+            ReadBody(before.AsSpan(StateHeaderLength).ToArray());
+            return false;
+        }
+    }
+
+    private void ReadBody(byte[] body)
+    {
+        using var r = new BinaryReader(new MemoryStream(body));
+        ColorMode = r.ReadBoolean();
+        _pendingBaseCycles = r.ReadInt32();
+        _cpu.Load(r);
+        _mmu.Load(r);
+        Cartridge!.LoadState(r);
     }
 
     public void SetButton(EmulatorButton button, bool pressed) =>

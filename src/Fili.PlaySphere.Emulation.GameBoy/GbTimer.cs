@@ -30,6 +30,18 @@ public sealed class GbTimer
         _divCounter = 0;
     }
 
+    internal void Save(System.IO.BinaryWriter w)
+    {
+        w.Write(_divCounter); w.Write(_timaCounter);
+        w.Write(Div); w.Write(Tima); w.Write(Tma); w.Write(Tac);
+    }
+
+    internal void Load(System.IO.BinaryReader r)
+    {
+        _divCounter = r.ReadInt32(); _timaCounter = r.ReadInt32();
+        Div = r.ReadByte(); Tima = r.ReadByte(); Tma = r.ReadByte(); Tac = r.ReadByte();
+    }
+
     private int TimaPeriod => (Tac & 0x03) switch
     {
         0 => 1024, // 4096 Hz
