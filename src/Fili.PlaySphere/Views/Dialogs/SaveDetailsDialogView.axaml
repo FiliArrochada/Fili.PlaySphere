@@ -56,13 +56,34 @@
 
             <WrapPanel HorizontalAlignment="Right">
                 <Button Classes="outlined" Margin="0,0,8,8" Command="{Binding OpenGameCommand}"
-                        Content="{loc:Localize SaveDetailsDialog_OpenGame}" />
+                        AutomationProperties.Name="{loc:Localize SaveDetailsDialog_OpenGame}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconPlay}" />
+                        <TextBlock Text="{loc:Localize SaveDetailsDialog_OpenGame}" />
+                    </StackPanel>
+                </Button>
                 <Button Classes="outlined" Margin="0,0,8,8" Command="{Binding ExportCommand}"
-                        Content="{loc:Localize SaveDetailsDialog_Export}" />
+                        AutomationProperties.Name="{loc:Localize SaveDetailsDialog_Export}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconFolder}" />
+                        <TextBlock Text="{loc:Localize SaveDetailsDialog_Export}" />
+                    </StackPanel>
+                </Button>
                 <Button Classes="filled error" Margin="0,0,8,8" Command="{Binding DeleteCommand}"
-                        Content="{loc:Localize Common_Delete}" />
+                        AutomationProperties.Name="{loc:Localize Common_Delete}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconTrash}" />
+                        <TextBlock Text="{loc:Localize Common_Delete}" />
+                    </StackPanel>
+                </Button>
                 <Button Classes="filled primary" Margin="0,0,0,8" Command="{Binding RestoreCommand}"
-                        IsDefault="True" Content="{loc:Localize Common_Restore}" />
+                        AutomationProperties.Name="{loc:Localize Common_Restore}"
+                        IsDefault="True">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconRetry}" />
+                        <TextBlock Text="{loc:Localize Common_Restore}" />
+                    </StackPanel>
+                </Button>
             </WrapPanel>
         </StackPanel>
     </Border>

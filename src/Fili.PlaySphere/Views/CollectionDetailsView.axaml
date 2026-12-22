@@ -91,7 +91,7 @@
                                  IconKey="IconStack"
                                  Title="{loc:Localize CollectionDetails_ThisCollectionIsEmpty}"
                                  Message="{loc:Localize CollectionDetails_EmptyMessage}"
-                                 ActionText="{loc:Localize Common_AddGames}"
+                                 ActionIconKey="IconPlus" ActionText="{loc:Localize Common_AddGames}"
                                  ActionCommand="{Binding AddGamesCommand}" />
         </StackPanel>
     </ScrollViewer>

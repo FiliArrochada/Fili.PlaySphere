@@ -53,8 +53,12 @@
                 <Button Classes="filled primary" HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center" IsDefault="True"
                         Command="{Binding StartCommand}"
-                        AutomationProperties.Name="{loc:Localize WelcomeDialog_StartExploring}"
-                        Content="{loc:Localize WelcomeDialog_PressStart}" />
+                        AutomationProperties.Name="{loc:Localize WelcomeDialog_StartExploring}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconGamepad}" />
+                        <TextBlock Text="{loc:Localize WelcomeDialog_PressStart}" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </StackPanel>
     </Border>

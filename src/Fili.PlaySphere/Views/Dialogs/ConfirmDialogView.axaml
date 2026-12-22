@@ -16,13 +16,28 @@
             <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding Message}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
                 <Button Command="{Binding CancelCommand}" IsCancel="True"
-                        Content="{loc:Localize Common_Cancel}" />
+                        AutomationProperties.Name="{loc:Localize Common_Cancel}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconClose}" />
+                        <TextBlock Text="{loc:Localize Common_Cancel}" />
+                    </StackPanel>
+                </Button>
                 <Button Classes="filled error" Command="{Binding ConfirmCommand}" IsDefault="True"
-                        IsVisible="{Binding IsDestructive}"
-                        Content="{Binding ConfirmLabel}" />
+                        AutomationProperties.Name="{Binding ConfirmLabel}"
+                        IsVisible="{Binding IsDestructive}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconTrash}" />
+                        <TextBlock Text="{Binding ConfirmLabel}" />
+                    </StackPanel>
+                </Button>
                 <Button Classes="filled primary" Command="{Binding ConfirmCommand}"
-                        IsVisible="{Binding !IsDestructive}"
-                        Content="{Binding ConfirmLabel}" />
+                        AutomationProperties.Name="{Binding ConfirmLabel}"
+                        IsVisible="{Binding !IsDestructive}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconCheck}" />
+                        <TextBlock Text="{Binding ConfirmLabel}" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </StackPanel>
     </Border>

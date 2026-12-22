@@ -159,6 +159,10 @@ All frontend features live in **Fili.PlaySphere**:
 - Controls take the theme's (MudBlazor's) sizes - there is no app touch-target floor. Give
   icon-only buttons `AutomationProperties.Name` (and a tooltip), and never communicate state by
   colour alone (pair chips/text/shape).
+- **Buttons lead with an icon** from `Styles/Icons.axaml`: a common action is an icon button, a
+  labelled action a `start-icon` and its text, and any button holding an icon gets
+  `AutomationProperties.Name` (a screen reader reads no name out of a panel). Text alone only
+  where it is the choice itself (filter chips, stars, the pad, cards). `ButtonIconTests` holds both.
 
 ## Where the rest lives
 

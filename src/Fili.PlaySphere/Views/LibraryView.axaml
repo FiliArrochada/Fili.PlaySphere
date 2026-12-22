@@ -129,7 +129,13 @@
                 </StackPanel>
             </ToggleButton>
             <Button Margin="0,0,0,8" VerticalAlignment="Center"
-                    Command="{Binding ClearFiltersCommand}" Content="{loc:Localize Library_ClearFilters}" />
+                    AutomationProperties.Name="{loc:Localize Library_ClearFilters}"
+                    Command="{Binding ClearFiltersCommand}">
+                <StackPanel Orientation="Horizontal">
+                    <PathIcon Classes="start-icon" Data="{StaticResource IconClose}" />
+                    <TextBlock Text="{loc:Localize Library_ClearFilters}" />
+                </StackPanel>
+            </Button>
         </WrapPanel>
 
         <!-- ===== Content ===== -->
@@ -143,8 +149,13 @@
                             <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding InstalledStoreCountText}" />
                         </StackPanel>
                         <Button Grid.Column="1" Classes="outlined"
-                                Command="{x:Static s:AppCommands.OpenSection}" CommandParameter="Stores"
-                                Content="{loc:Localize Library_ManageStores}" />
+                                AutomationProperties.Name="{loc:Localize Library_ManageStores}"
+                                Command="{x:Static s:AppCommands.OpenSection}" CommandParameter="Stores">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Classes="start-icon" Data="{StaticResource IconStore}" />
+                                <TextBlock Text="{loc:Localize Library_ManageStores}" />
+                            </StackPanel>
+                        </Button>
                     </Grid>
                     <ItemsControl ItemsSource="{Binding InstalledStoreGames}"
                                   ItemTemplate="{StaticResource InstalledStoreGameCard}">
@@ -170,7 +181,7 @@
                                          IconKey="IconWarning"
                                          Title="{loc:Localize Library_SomethingGlitched}"
                                          Message="{loc:Localize Library_ErrorMessage}"
-                                         ActionText="{loc:Localize Library_Retry}"
+                                         ActionIconKey="IconRetry" ActionText="{loc:Localize Library_Retry}"
                                          ActionCommand="{Binding ReloadCommand}" />
 
                     <!-- Offline -->
@@ -178,7 +189,7 @@
                                          IconKey="IconWifi"
                                          Title="{loc:Localize Library_YouReOffline}"
                                          Message="{loc:Localize Library_OfflineMessage}"
-                                         ActionText="{loc:Localize Library_RetryConnection}"
+                                         ActionIconKey="IconRetry" ActionText="{loc:Localize Library_RetryConnection}"
                                          ActionCommand="{Binding ReloadCommand}" />
 
                     <!-- Empty library -->
@@ -192,7 +203,7 @@
                                          IconKey="IconSearch"
                                          Title="{loc:Localize Common_NoGamesMatch}"
                                          Message="{loc:Localize Library_NoResultsMessage}"
-                                         ActionText="{loc:Localize Library_ClearFilters}"
+                                         ActionIconKey="IconClose" ActionText="{loc:Localize Library_ClearFilters}"
                                          ActionCommand="{Binding ClearFiltersCommand}" />
 
                     <!-- Grid mode -->

@@ -19,6 +19,10 @@ public partial class EmptyStateView : UserControl
     public static readonly StyledProperty<string> ActionTextProperty =
         AvaloniaProperty.Register<EmptyStateView, string>(nameof(ActionText), "");
 
+    /// <summary>The icon leading the action's label, a key in Styles/Icons.axaml.</summary>
+    public static readonly StyledProperty<string> ActionIconKeyProperty =
+        AvaloniaProperty.Register<EmptyStateView, string>(nameof(ActionIconKey), "");
+
     public static readonly StyledProperty<ICommand?> ActionCommandProperty =
         AvaloniaProperty.Register<EmptyStateView, ICommand?>(nameof(ActionCommand));
 
@@ -52,6 +56,12 @@ public partial class EmptyStateView : UserControl
     {
         get => GetValue(ActionTextProperty);
         set => SetValue(ActionTextProperty, value);
+    }
+
+    public string ActionIconKey
+    {
+        get => GetValue(ActionIconKeyProperty);
+        set => SetValue(ActionIconKeyProperty, value);
     }
 
     public ICommand? ActionCommand

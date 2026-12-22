@@ -138,7 +138,13 @@
                                                    Text="{Binding}" />
                                         <Button Grid.Column="2" Classes="outlined"
                                                 Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).ConfigureControllerCommand}"
-                                                CommandParameter="{Binding}" Content="{loc:Localize Settings_Configure}" />
+                                                CommandParameter="{Binding}"
+                                                AutomationProperties.Name="{loc:Localize Settings_Configure}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <PathIcon Classes="start-icon" Data="{StaticResource IconSettings}" />
+                                                <TextBlock Text="{loc:Localize Settings_Configure}" />
+                                            </StackPanel>
+                                        </Button>
                                     </Grid>
                                 </Border>
                             </DataTemplate>

@@ -110,7 +110,7 @@
                                      IconKey="IconStack"
                                      Title="{loc:Localize Collections_NoCollectionsYet}"
                                      Message="{loc:Localize Collections_GroupGamesHoweverYouLikeMoods}"
-                                     ActionText="{loc:Localize Collections_CreateYourFirstCollection}"
+                                     ActionIconKey="IconPlus" ActionText="{loc:Localize Collections_CreateYourFirstCollection}"
                                      ActionCommand="{Binding CreateCollectionCommand}" />
             </StackPanel>
         </StackPanel>

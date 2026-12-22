@@ -29,7 +29,10 @@
                     <Button Grid.Column="2" Classes="outlined" VerticalAlignment="Center"
                             Command="{x:Static s:AppCommands.OpenGame}" CommandParameter="{Binding Game}"
                             AutomationProperties.Name="{loc:Localize GameAchievements_OpenGameDetails}">
-                        <TextBlock Text="{loc:Localize GameAchievements_GameDetails}" />
+                        <StackPanel Orientation="Horizontal">
+                            <PathIcon Classes="start-icon" Data="{StaticResource IconInfo}" />
+                            <TextBlock Text="{loc:Localize GameAchievements_GameDetails}" />
+                        </StackPanel>
                     </Button>
                 </Grid>
             </Border>

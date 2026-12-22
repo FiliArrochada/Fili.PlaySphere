@@ -73,14 +73,20 @@
                                         Command="{x:Static s:AppCommands.CancelStoreInstall}"
                                         CommandParameter="{Binding Game}"
                                         AutomationProperties.Name="{loc:Localize Common_CancelInstall}">
-                                    <TextBlock Text="{loc:Localize Common_CancelInstall}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <PathIcon Classes="start-icon" Data="{StaticResource IconClose}" />
+                                        <TextBlock Text="{loc:Localize Common_CancelInstall}" />
+                                    </StackPanel>
                                 </Button>
                                 <Button Classes="filled error" Margin="0,4,10,0"
                                         IsVisible="{Binding Game.IsInstalled}"
                                         Command="{x:Static s:AppCommands.UninstallStoreGame}"
                                         CommandParameter="{Binding Game}"
                                         AutomationProperties.Name="{loc:Localize StoreGameDetails_UninstallGame}">
-                                    <TextBlock Text="{loc:Localize StoreGameDetails_Uninstall}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <PathIcon Classes="start-icon" Data="{StaticResource IconTrash}" />
+                                        <TextBlock Text="{loc:Localize StoreGameDetails_Uninstall}" />
+                                    </StackPanel>
                                 </Button>
                                 <Button Classes="outlined" Margin="0,4,10,0"
                                         Command="{x:Static s:AppCommands.ToggleFavouriteStoreGame}"

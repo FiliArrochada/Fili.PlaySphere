@@ -48,8 +48,14 @@
 
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
                 <Button Command="{Binding CancelCommand}" IsCancel="True"
-                        Content="{loc:Localize Common_Cancel}" />
-                <Button Classes="filled primary" Command="{Binding StartDownloadCommand}" IsDefault="True">
+                        AutomationProperties.Name="{loc:Localize Common_Cancel}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconClose}" />
+                        <TextBlock Text="{loc:Localize Common_Cancel}" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="filled primary" Command="{Binding StartDownloadCommand}" IsDefault="True"
+                        AutomationProperties.Name="{loc:Localize DownloadOptionsDialog_StartDownload}">
                     <StackPanel Orientation="Horizontal">
                         <PathIcon Classes="start-icon" Data="{StaticResource IconDownload}" />
                         <TextBlock Text="{loc:Localize DownloadOptionsDialog_StartDownload}" />

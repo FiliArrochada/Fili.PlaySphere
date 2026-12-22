@@ -46,9 +46,19 @@
                 <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding SelectionSummary}" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
                     <Button Command="{Binding CancelCommand}" IsCancel="True"
-                            Content="{loc:Localize Common_Cancel}" />
+                            AutomationProperties.Name="{loc:Localize Common_Cancel}">
+                        <StackPanel Orientation="Horizontal">
+                            <PathIcon Classes="start-icon" Data="{StaticResource IconClose}" />
+                            <TextBlock Text="{loc:Localize Common_Cancel}" />
+                        </StackPanel>
+                    </Button>
                     <Button Classes="filled primary" Command="{Binding AddCommand}" IsDefault="True"
-                            Content="{loc:Localize SelectGamesDialog_AddSelected}" />
+                            AutomationProperties.Name="{loc:Localize SelectGamesDialog_AddSelected}">
+                        <StackPanel Orientation="Horizontal">
+                            <PathIcon Classes="start-icon" Data="{StaticResource IconPlus}" />
+                            <TextBlock Text="{loc:Localize SelectGamesDialog_AddSelected}" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Grid>

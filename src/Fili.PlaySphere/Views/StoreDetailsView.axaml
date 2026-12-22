@@ -124,7 +124,10 @@
                                     CommandParameter="{Binding Store}"
                                     AutomationProperties.Name="{Binding Store.ConnectActionText}"
                                     ToolTip.Tip="{Binding Store.ConnectHint}">
-                                <TextBlock Text="{Binding Store.ConnectActionText}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Classes="start-icon" Data="{StaticResource IconSignIn}" />
+                                    <TextBlock Text="{Binding Store.ConnectActionText}" />
+                                </StackPanel>
                             </Button>
                             <Button Classes="outlined" IsVisible="{Binding Store.IsConnected}"
                                     IsEnabled="{Binding !Store.IsBusy}"
@@ -140,7 +143,10 @@
                                     Command="{x:Static s:AppCommands.DisconnectStore}"
                                     CommandParameter="{Binding Store}"
                                     AutomationProperties.Name="{Binding Store.DisconnectActionText}">
-                                <TextBlock Text="{Binding Store.DisconnectActionText}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Classes="start-icon" Data="{StaticResource IconSignOut}" />
+                                    <TextBlock Text="{Binding Store.DisconnectActionText}" />
+                                </StackPanel>
                             </Button>
                         </StackPanel>
                     </Grid>
@@ -253,7 +259,7 @@
                                  IconKey="IconStore"
                                  Title="{Binding Store.StatusText}"
                                  Message="{Binding Store.ConnectHint}"
-                                 ActionText="{Binding Store.ConnectActionText}"
+                                 ActionIconKey="IconSignIn" ActionText="{Binding Store.ConnectActionText}"
                                  ActionCommand="{x:Static s:AppCommands.ConnectStore}"
                                  ActionCommandParameter="{Binding Store}" />
 

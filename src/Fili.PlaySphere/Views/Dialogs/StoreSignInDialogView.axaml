@@ -67,9 +67,19 @@
 
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
                 <Button Command="{Binding CancelCommand}" IsCancel="True"
-                        Content="{loc:Localize Common_Cancel}" />
+                        AutomationProperties.Name="{loc:Localize Common_Cancel}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconClose}" />
+                        <TextBlock Text="{loc:Localize Common_Cancel}" />
+                    </StackPanel>
+                </Button>
                 <Button Classes="filled primary" Command="{Binding SignInCommand}" IsDefault="True"
-                        Content="{loc:Localize StoreSignInDialog_SignIn}" />
+                        AutomationProperties.Name="{loc:Localize StoreSignInDialog_SignIn}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconSignIn}" />
+                        <TextBlock Text="{loc:Localize StoreSignInDialog_SignIn}" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </StackPanel>
     </Border>

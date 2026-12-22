@@ -88,8 +88,13 @@
                             </TextBlock>
                         </StackPanel>
                         <Button Grid.Column="2" Grid.RowSpan="2" Classes="outlined" VerticalAlignment="Center"
-                                Command="{x:Static s:AppCommands.OpenSection}" CommandParameter="Downloads"
-                                Content="{loc:Localize Home_Manage}" />
+                                AutomationProperties.Name="{loc:Localize Home_Manage}"
+                                Command="{x:Static s:AppCommands.OpenSection}" CommandParameter="Downloads">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Classes="start-icon" Data="{StaticResource IconSettings}" />
+                                <TextBlock Text="{loc:Localize Home_Manage}" />
+                            </StackPanel>
+                        </Button>
                     </Grid>
                 </Border>
 

@@ -60,8 +60,9 @@ public class ThemeStateTests
                 .GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).ToArray(),
             // The library's view modes: icon buttons, the active one primary.
             "view-mode" => all.Where(b => AutomationProperties.GetName(b) is "Grid view" or "List view").ToArray(),
-            // A plain text button: MudButton's default variant ("Clear filters").
-            "text" => all.Where(b => b.Content is "Clear filters").ToArray(),
+            // A plain text button: MudButton's default variant ("Clear filters", led by its icon).
+            "text" => all.Where(b => b.Content is StackPanel label
+                                     && label.Children.OfType<TextBlock>().Any(t => t.Text == "Clear filters")).ToArray(),
             // A store card's actions: filled MudIconButtons.
             "icon filled" => all.Where(b => b.Classes.Contains("icon") && b.Classes.Contains("filled")).ToArray(),
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),

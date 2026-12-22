@@ -32,7 +32,7 @@
                                  IconKey="IconGamepad"
                                  Title="{loc:Localize Consoles_NoConsolesYet}"
                                  Message="{loc:Localize Consoles_DemoContentIsTurnedOffPlay}"
-                                 ActionText="{loc:Localize Consoles_PlayAROM}"
+                                 ActionIconKey="IconPlay" ActionText="{loc:Localize Consoles_PlayAROM}"
                                  ActionCommand="{x:Static s:AppCommands.OpenRom}" />
         </StackPanel>
     </ScrollViewer>

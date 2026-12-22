@@ -14,10 +14,16 @@
             <TextBlock Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding #Root.Message}"
                        HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
             <Button Classes="filled primary" HorizontalAlignment="Center" Margin="0,8,0,0"
+                    AutomationProperties.Name="{Binding #Root.ActionText}"
                     Command="{Binding #Root.ActionCommand}"
                     CommandParameter="{Binding #Root.ActionCommandParameter}"
-                    IsVisible="{Binding #Root.ActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                    Content="{Binding #Root.ActionText}" />
+                    IsVisible="{Binding #Root.ActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <StackPanel Orientation="Horizontal">
+                    <PathIcon Classes="start-icon" Data="{Binding #Root.ActionIconKey, Converter={x:Static conv:Conv.Icon}}"
+                              IsVisible="{Binding #Root.ActionIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Text="{Binding #Root.ActionText}" />
+                </StackPanel>
+            </Button>
         </StackPanel>
     </Border>
 </UserControl>

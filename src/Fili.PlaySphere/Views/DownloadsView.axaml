@@ -85,27 +85,52 @@
         </DataTemplate>
     </UserControl.Resources>
 
+    <UserControl.Styles>
+        <!-- Beside the title; on a phone-width shell they take a row of their own. Set by styles
+             only: a local value would beat the compact one. -->
+        <Style Selector="WrapPanel#HeaderActions">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="16,0,0,0" />
+        </Style>
+        <Style Selector=":is(UserControl).compact WrapPanel#HeaderActions">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
+    </UserControl.Styles>
+
     <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="24,20,24,0">
         <!-- Header + global actions -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Margin="0,0,0,4">
             <StackPanel Spacing="2">
                 <TextBlock Classes="h5" Text="{loc:Localize Common_Downloads}" />
                 <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" Text="{Binding StorageText}" />
             </StackPanel>
-            <WrapPanel Grid.Column="1" VerticalAlignment="Center">
-                <Button Classes="outlined" Margin="0,0,8,0" Command="{Binding PauseAllCommand}">
+            <WrapPanel x:Name="HeaderActions" VerticalAlignment="Center">
+                <Button Classes="outlined" Margin="0,0,8,8" Command="{Binding PauseAllCommand}"
+                        AutomationProperties.Name="{loc:Localize Downloads_PauseAll}">
                     <StackPanel Orientation="Horizontal">
                         <PathIcon Classes="start-icon" Data="{StaticResource IconPause}" />
                         <TextBlock Text="{loc:Localize Downloads_PauseAll}" />
                     </StackPanel>
                 </Button>
-                <Button Classes="outlined" Margin="0,0,8,0" Command="{Binding ResumeAllCommand}">
+                <Button Classes="outlined" Margin="0,0,8,8" Command="{Binding ResumeAllCommand}"
+                        AutomationProperties.Name="{loc:Localize Downloads_ResumeAll}">
                     <StackPanel Orientation="Horizontal">
                         <PathIcon Classes="start-icon" Data="{StaticResource IconPlay}" />
                         <TextBlock Text="{loc:Localize Downloads_ResumeAll}" />
                     </StackPanel>
                 </Button>
-                <Button Classes="outlined" Command="{Binding ClearCompletedCommand}" Content="{loc:Localize Downloads_ClearCompleted}" />
+                <Button Classes="outlined" Margin="0,0,0,8" Command="{Binding ClearCompletedCommand}"
+                        AutomationProperties.Name="{loc:Localize Downloads_ClearCompleted}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconTrash}" />
+                        <TextBlock Text="{loc:Localize Downloads_ClearCompleted}" />
+                    </StackPanel>
+                </Button>
             </WrapPanel>
         </Grid>
 
@@ -154,7 +179,7 @@
                                      IconKey="IconDownload"
                                      Title="{loc:Localize Downloads_NoDownloads}"
                                      Message="{loc:Localize Downloads_EmptyMessage}"
-                                     ActionText="{loc:Localize Common_BrowseLibrary}"
+                                     ActionIconKey="IconLibrary" ActionText="{loc:Localize Common_BrowseLibrary}"
                                      ActionCommand="{x:Static s:AppCommands.OpenSection}"
                                      ActionCommandParameter="Library" />
 

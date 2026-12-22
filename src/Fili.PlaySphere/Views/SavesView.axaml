@@ -30,7 +30,7 @@
                                  IconKey="IconSave"
                                  Title="{loc:Localize Saves_NoSavesYet}"
                                  Message="{loc:Localize Saves_EmptyMessage}"
-                                 ActionText="{loc:Localize Common_BrowseLibrary}"
+                                 ActionIconKey="IconLibrary" ActionText="{loc:Localize Common_BrowseLibrary}"
                                  ActionCommand="{x:Static s:AppCommands.OpenSection}"
                                  ActionCommandParameter="Library" />
 

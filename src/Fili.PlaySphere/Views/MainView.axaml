@@ -421,7 +421,13 @@
                         </ItemsControl>
                     </ScrollViewer>
                     <Button Grid.Row="2" HorizontalAlignment="Right"
-                            Command="{Binding ClearNotificationsCommand}" Content="{loc:Localize Shell_ClearAll}" />
+                            AutomationProperties.Name="{loc:Localize Shell_ClearAll}"
+                            Command="{Binding ClearNotificationsCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <PathIcon Classes="start-icon" Data="{StaticResource IconTrash}" />
+                            <TextBlock Text="{loc:Localize Shell_ClearAll}" />
+                        </StackPanel>
+                    </Button>
                 </Grid>
             </Border>
         </Panel>

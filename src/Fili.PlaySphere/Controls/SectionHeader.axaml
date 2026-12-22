@@ -10,6 +10,7 @@
         </StackPanel>
         <!-- A link-like action ("See all"): MudButton's default text variant. -->
         <Button Grid.Column="2"
+                AutomationProperties.Name="{Binding #Root.ActionText}"
                 Command="{Binding #Root.ActionCommand}"
                 CommandParameter="{Binding #Root.ActionCommandParameter}"
                 IsVisible="{Binding #Root.ActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">

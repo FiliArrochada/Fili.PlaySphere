@@ -73,6 +73,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
                                     <Button Classes="chip outlined" Margin="0,0,8,8"
+                                            AutomationProperties.Name="{Binding}"
                                             Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).UseSearchTermCommand}"
                                             CommandParameter="{Binding}">
                                         <StackPanel Orientation="Horizontal">
@@ -97,6 +98,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
                                     <Button Classes="chip outlined" Margin="0,0,8,8"
+                                            AutomationProperties.Name="{Binding}"
                                             Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).UseSearchTermCommand}"
                                             CommandParameter="{Binding}">
                                         <StackPanel Orientation="Horizontal">
@@ -119,7 +121,7 @@
                                      IconKey="IconSearch"
                                      Title="{loc:Localize Search_NothingFound}"
                                      Message="{loc:Localize Search_NoResultsMessage}"
-                                     ActionText="{loc:Localize Search_ClearSearch}"
+                                     ActionIconKey="IconClose" ActionText="{loc:Localize Search_ClearSearch}"
                                      ActionCommand="{Binding ClearQueryCommand}" />
 
                 <!-- Grouped results -->

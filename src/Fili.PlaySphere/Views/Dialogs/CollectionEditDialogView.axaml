@@ -18,9 +18,19 @@
                      AutomationProperties.Name="{loc:Localize CollectionEditDialog_CollectionDescription}" />
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
                 <Button Command="{Binding CancelCommand}" IsCancel="True"
-                        Content="{loc:Localize Common_Cancel}" />
+                        AutomationProperties.Name="{loc:Localize Common_Cancel}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconClose}" />
+                        <TextBlock Text="{loc:Localize Common_Cancel}" />
+                    </StackPanel>
+                </Button>
                 <Button Classes="filled primary" Command="{Binding ConfirmCommand}" IsDefault="True"
-                        Content="{Binding ConfirmLabel}" />
+                        AutomationProperties.Name="{Binding ConfirmLabel}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Classes="start-icon" Data="{StaticResource IconCheck}" />
+                        <TextBlock Text="{Binding ConfirmLabel}" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </StackPanel>
     </Border>
