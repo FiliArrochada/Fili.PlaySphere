@@ -82,6 +82,24 @@ public sealed class StreamPlayerTests
         Assert.Equal(1, stops);
     });
 
+    [Fact]
+    public Task AnotherStopWaitsUntilTheHostHasBeenTold() => UiThread.RunAsync(async () =>
+    {
+        // Leaving the page starts the stop without waiting; whoever stops next must still wait for
+        // it, or the app can close before the host hears the stream has ended.
+        var told = new TaskCompletionSource();
+        var model = new StreamPlayerViewModel(new AppServices(), "A game", new FfmpegLookup(null, []),
+            Channel.CreateUnbounded<VideoFrame>().Reader, async () => await told.Task);
+
+        model.OnDeactivated();
+        var second = model.StopAsync();
+        await Task.Delay(50);
+        Assert.False(second.IsCompleted);
+
+        told.SetResult();
+        await second.WaitAsync(TimeSpan.FromSeconds(5));
+    });
+
     private static (Window, StreamPlayerView) Show(StreamPlayerViewModel model)
     {
         var view = new StreamPlayerView { DataContext = model };

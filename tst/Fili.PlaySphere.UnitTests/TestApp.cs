@@ -3,7 +3,9 @@ using Avalonia;
 using Avalonia.Headless;
 using Fili.PlaySphere.Services;
 using Fili.PlaySphere.Stores;
+using Fili.PlaySphere.Streaming;
 using Fili.PlaySphere.UnitTests;
+using Fili.PlaySphere.ViewModels;
 
 // The real application, headless: App.axaml loads the theme and the palettes exactly as the
 // heads do, so a test measures what the app renders. Skia draws the frames, so a test can read
@@ -37,6 +39,8 @@ public class TestAppBuilder
         // Play time is kept apart from this machine's own, and nothing running here is ever timed.
         StoreService.CreatePlayTime = () => new PlayTimeStore(Path.Combine(Path.GetTempPath(), "playsphere-tests-playtime"));
         StoreService.CreateWatcher = () => new GameProcessWatcher(() => Array.Empty<string>());
+        // The Streaming page never sees this machine's pairings.
+        StreamingViewModel.CreateHosts = () => new PairedHosts(Path.Combine(Path.GetTempPath(), "playsphere-tests-streaming"));
 
         return AppBuilder.Configure<App>()
             .UseSkia()

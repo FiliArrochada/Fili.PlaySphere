@@ -41,7 +41,7 @@ internal static class Capture
     /// <summary>Every section in the sidebar, by the title MainViewModel knows it as.</summary>
     private static readonly string[] Sections =
     [
-        "Home", "Library", "Consoles", "Stores", "Collections",
+        "Home", "Library", "Consoles", "Streaming", "Stores", "Collections",
         "Downloads", "Saves", "Achievements", "Settings",
     ];
 

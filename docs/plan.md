@@ -7,9 +7,9 @@ What is built is in [built.md](built.md); a row moves there in the change that f
 Everything here makes the app work for real on this PC; publishing waits at the end (C19). In
 progress, in this order:
 
-- Pairing and launch in the app, so the stream page opens from the library (Connecting to
-  Sunshine, below).
-- Then design 01's list in order (D11–D16); its first item, play time, is built.
+- Design 01's list in order (D11–D16); its first item, play time, is built. Next is D11's
+  per-game check of which store games can start without their store's client.
+- The owner pairs once through the Streaming page (below, Needs the owner).
 
 Next candidates after those: translations, the rest (see Shell and the rest), the Domain models'
 text, which a Portuguese person now sees in English among Portuguese screens.
@@ -19,16 +19,15 @@ text, which a Portuguese person now sees in English among Portuguese screens.
 ### Connecting to Sunshine (D1, D5)
 
 PlaySphere's own client, in `Fili.PlaySphere.Streaming` (C17, C20, C21, C24). Frames with loss
-repair, decoding with the person's FFmpeg (D10) and a page that shows them are built (built.md);
-in order from here:
+repair, decoding with the person's FFmpeg (D10), the stream page and the Streaming page (pairing,
+the host's apps, play, resume, quit) are built (built.md); in order from here:
 
-- Pairing with a PIN in the app (today a script pairs), the host's app list with box art,
-  launch, resume and quit; the launch opens the stream page, which nothing opens yet.
 - Input: keyboard, mouse and gamepad over the control channel (Wolf's input docs).
 - Opus audio, and its decryption when the host encrypts it.
 - Pacing the pictures to the frame rate and measuring the latency through Avalonia's rendering;
   hardware decoding (FFmpeg's D3D11VA or VA-API) if software decoding at 1080p60 is too slow.
 - A host on another machine: the spike ran against this PC's own Sunshine over loopback.
+- The host's apps with their box art (Sunshine's `appasset`), and more than one paired host.
 - Android (MediaCodec) and iOS (VideoToolbox); the browser cannot speak UDP and would need a
   relay server.
 
@@ -135,5 +134,6 @@ the first Android release.
 - Android on WSA-Next shows nothing to an agent: its window could not be found or captured, and
   adb input never reaches an app. Looking at the screens and pressing through them needs a person
   at this PC's desktop, or a real device.
-- Pairing with a Sunshine host: the PIN is entered by a person in Sunshine's web UI (done once
-  for the spike on this PC; the pairing is kept).
+- Pairing through the Streaming page: a person types the PIN the page shows into Sunshine's web
+  UI. The protocol was proven by the spike's own pairing, and the page's every other step live;
+  the PIN step through the page waits for the owner (Streaming, Pair, then Sunshine's PIN page).

@@ -1,0 +1,123 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Fili.PlaySphere.ViewModels"
+             xmlns:st="using:Fili.PlaySphere.Streaming"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="800"
+             x:Class="Fili.PlaySphere.Views.StreamingView"
+             x:DataType="vm:StreamingViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="24,16" Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="h5" Text="{loc:Localize Streaming_Title}" />
+                <TextBlock Classes="body2" Foreground="{DynamicResource FiliTextSecondaryBrush}"
+                           Text="{loc:Localize Streaming_Subtitle}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Not paired: the host's address and Pair. -->
+            <Border Classes="paper outlined" Padding="16" IsVisible="{Binding IsNotPaired}">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="body2" Text="{loc:Localize Streaming_PairHint}" TextWrapping="Wrap" />
+                    <TextBox Name="HostAddress" Text="{Binding Address}" MinWidth="240" MaxWidth="360" HorizontalAlignment="Left"
+                             PlaceholderText="{loc:Localize Streaming_HostAddress}"
+                             AutomationProperties.Name="{loc:Localize Streaming_HostAddress}"
+                             IsEnabled="{Binding !IsPairing}" />
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
+                               Text="{loc:Localize Streaming_HostAddressHint}" TextWrapping="Wrap" />
+                    <Button Name="Pair" Classes="filled primary" HorizontalAlignment="Left"
+                            Command="{Binding PairCommand}" IsVisible="{Binding !IsPairing}"
+                            AutomationProperties.Name="{loc:Localize Streaming_Pair}">
+                        <StackPanel Orientation="Horizontal">
+                            <PathIcon Classes="start-icon" Data="{StaticResource IconLock}" />
+                            <TextBlock Text="{loc:Localize Streaming_Pair}" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Pairing: the PIN to type on the host, while the request waits. -->
+                    <StackPanel Spacing="8" IsVisible="{Binding IsPairing}">
+                        <TextBlock Classes="subtitle1" Text="{loc:Localize Streaming_PinTitle}" />
+                        <TextBlock Name="Pin" Classes="h3 primary" Text="{Binding Pin}" />
+                        <TextBlock Classes="body2" Foreground="{DynamicResource FiliTextSecondaryBrush}"
+                                   Text="{loc:Localize Streaming_PinHint}" TextWrapping="Wrap" />
+                        <ProgressBar Classes="primary rounded" IsIndeterminate="True" MaxWidth="360" HorizontalAlignment="Left" Width="360" />
+                        <Button Name="CancelPairing" Classes="outlined" HorizontalAlignment="Left"
+                                Command="{Binding CancelPairingCommand}"
+                                AutomationProperties.Name="{loc:Localize Streaming_CancelPairing}">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Classes="start-icon" Data="{StaticResource IconClose}" />
+                                <TextBlock Text="{loc:Localize Streaming_CancelPairing}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Paired: the host, its apps, and forgetting it. -->
+            <StackPanel Spacing="12" IsVisible="{Binding IsPaired}">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                    <TextBlock Name="PairedWith" Classes="subtitle1" VerticalAlignment="Center"
+                               Text="{Binding PairedText}" TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="1" Name="Refresh" Classes="icon" Command="{Binding RefreshCommand}"
+                            ToolTip.Tip="{loc:Localize Streaming_Refresh}"
+                            AutomationProperties.Name="{loc:Localize Streaming_Refresh}">
+                        <PathIcon Data="{StaticResource IconRetry}" />
+                    </Button>
+                    <Button Grid.Column="2" Name="Forget" Classes="icon" Command="{Binding ForgetCommand}"
+                            ToolTip.Tip="{loc:Localize Streaming_Forget}"
+                            AutomationProperties.Name="{loc:Localize Streaming_Forget}">
+                        <PathIcon Data="{StaticResource IconTrash}" />
+                    </Button>
+                </Grid>
+                <Border Classes="alert info" IsVisible="{Binding IsRunning}">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Data="{StaticResource IconPlay}" />
+                        <TextBlock Name="Running" Text="{Binding RunningText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Name="Quit" Classes="icon" Command="{Binding QuitCommand}"
+                                ToolTip.Tip="{Binding QuitText}"
+                                AutomationProperties.Name="{Binding QuitText}">
+                            <PathIcon Data="{StaticResource IconClose}" />
+                        </Button>
+                    </StackPanel>
+                </Border>
+                <TextBlock Classes="overline" Foreground="{DynamicResource FiliTextSecondaryBrush}"
+                           Text="{loc:Localize Streaming_Apps}" />
+                <ProgressBar Classes="primary rounded" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+                <TextBlock Classes="body2" Foreground="{DynamicResource FiliTextSecondaryBrush}"
+                           Text="{loc:Localize Streaming_NoApps}" IsVisible="{Binding HasNoApps}" />
+                <ItemsControl Name="Apps" ItemsSource="{Binding Apps}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="st:HostApp">
+                            <Button Classes="outlined" Margin="0,0,8,8"
+                                    Command="{Binding $parent[ItemsControl].((vm:StreamingViewModel)DataContext).PlayCommand}"
+                                    CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{Binding Title}">
+                                <Button.Resources>
+                                    <x:String x:Key="FiliButtonTextTransform">none</x:String>
+                                </Button.Resources>
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Classes="start-icon" Data="{StaticResource IconPlay}" />
+                                    <TextBlock Text="{Binding Title}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <Border Classes="alert error" IsVisible="{Binding HasMessage}">
+                <StackPanel Orientation="Horizontal">
+                    <PathIcon Data="{StaticResource IconWarning}" />
+                    <SelectableTextBlock Name="Message" Text="{Binding Message}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

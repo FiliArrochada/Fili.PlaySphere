@@ -49,10 +49,12 @@ public sealed class SunshineStream : IAsyncDisposable
     /// <summary>Messages the host sent on the control channel, as (type, body).</summary>
     public event Action<ushort, byte[]>? ControlMessage;
 
-    public static async Task<SunshineStream> StartAsync(SunshineHost host, string address, int appId, StreamSettings settings, CancellationToken cancel = default)
+    /// <param name="resume">Join the app the host is already running rather than launch it.</param>
+    public static async Task<SunshineStream> StartAsync(SunshineHost host, string address, int appId, StreamSettings settings,
+        CancellationToken cancel = default, bool resume = false)
     {
         var key = RandomNumberGenerator.GetBytes(16);
-        var url = await host.LaunchAsync(appId, settings.Width, settings.Height, settings.Fps, key, RandomNumberGenerator.GetInt32(int.MaxValue), cancel);
+        var url = await host.LaunchAsync(appId, settings.Width, settings.Height, settings.Fps, key, RandomNumberGenerator.GetInt32(int.MaxValue), cancel, resume);
         var hostAddress = (await Dns.GetHostAddressesAsync(address, cancel)).First(a => a.AddressFamily == AddressFamily.InterNetwork);
 
         // The host's URL may hold a token rather than an address: connect to the real one.

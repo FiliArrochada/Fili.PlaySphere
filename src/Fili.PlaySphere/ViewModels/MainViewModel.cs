@@ -42,7 +42,7 @@ public partial class MainViewModel : ViewModelBase
 
         // Keys are the sections' stable English names (AppCommands.OpenSection, PFS_START_SECTION);
         // the titles shown follow the UI language.
-        NavItems = new List<NavItem>
+        var navItems = new List<NavItem>
         {
             new("Home", T.Shell_Home, "IconHome", home),
             new("Library", T.Library_Title, "IconLibrary", library),
@@ -54,12 +54,18 @@ public partial class MainViewModel : ViewModelBase
             new("Achievements", T.Common_Achievements, "IconTrophy", achievements),
             new("Settings", T.Settings_Settings, "IconSettings", settings),
         };
+        // Last, so the compact bar's first four stay; the drawer lists it after Consoles.
+        if (StreamingViewModel.IsSupported)
+            navItems.Add(new("Streaming", T.Streaming_Title, "IconStream", new StreamingViewModel(services)));
+        NavItems = navItems;
 
         // Sidebar groups, Heroic-style: library destinations, the store list,
         // then app management. These reuse the NavItem instances from NavItems,
         // so selection highlighting and badges stay in sync across sidebar,
         // rail and bottom nav.
-        LibraryNavItems = Pick("Home", "Library", "Consoles", "Collections", "Saves", "Achievements");
+        LibraryNavItems = StreamingViewModel.IsSupported
+            ? Pick("Home", "Library", "Consoles", "Streaming", "Collections", "Saves", "Achievements")
+            : Pick("Home", "Library", "Consoles", "Collections", "Saves", "Achievements");
         StoresNavItem = NavItems.First(i => i.Key == "Stores");
         ManageNavItems = Pick("Downloads", "Settings");
 
@@ -180,6 +186,7 @@ public partial class MainViewModel : ViewModelBase
                 "Saves" => T.Common_Saves,
                 "Achievements" => T.Common_Achievements,
                 "Settings" => T.Settings_Settings,
+                "Streaming" => T.Streaming_Title,
                 _ => item.Title,
             };
         _manageMenu[_manageMenu.Count - 1] = BuildPlayRomAction();

@@ -118,10 +118,13 @@ public sealed class SunshineHost : IDisposable
     /// <summary>
     /// Starts <paramref name="appId"/> for a stream of the given size, with a fresh session key
     /// (<paramref name="key"/>, 16 bytes) and key id. Returns the RTSP address the host gives.
+    /// With <paramref name="resume"/>, joins the app the host is already running instead: the
+    /// host refuses a launch while one runs.
     /// </summary>
-    public async Task<Uri> LaunchAsync(int appId, int width, int height, int fps, byte[] key, int keyId, CancellationToken cancel = default)
+    public async Task<Uri> LaunchAsync(int appId, int width, int height, int fps, byte[] key, int keyId,
+        CancellationToken cancel = default, bool resume = false)
     {
-        var root = await HttpsGetAsync("launch", cancel,
+        var root = await HttpsGetAsync(resume ? "resume" : "launch", cancel,
             ("appid", appId.ToString()), ("mode", $"{width}x{height}x{fps}"), ("additionalStates", "1"), ("sops", "0"),
             ("rikey", Convert.ToHexString(key).ToLowerInvariant()), ("rikeyid", keyId.ToString()),
             ("localAudioPlayMode", "0"), ("surroundAudioInfo", "196610"), ("remoteControllersBitmap", "0"),

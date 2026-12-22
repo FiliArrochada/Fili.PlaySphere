@@ -119,12 +119,20 @@ public sealed class StreamPlayerViewModel : PageViewModel
 
     public override void OnDeactivated() => _ = StopAsync();
 
-    /// <summary>Stops decoding and ends the stream; later calls do nothing.</summary>
-    public async Task StopAsync()
+    /// <summary>
+    /// Stops decoding and ends the stream, once: a later call waits for that same stop, so whoever
+    /// waits knows the host has been told.
+    /// </summary>
+    public Task StopAsync()
     {
-        if (_stopped)
-            return;
         _stopped = true;
+        return _stopping ??= StopOnceAsync();
+    }
+
+    private Task? _stopping;
+
+    private async Task StopOnceAsync()
+    {
         await _cancel.CancelAsync();
         await _decoding;
         if (_stop is not null)
