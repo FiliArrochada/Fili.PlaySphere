@@ -32,6 +32,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{6D0B3E7A-4
 		docs\built.md = docs\built.md
 		docs\plan.md = docs\plan.md
 		docs\decisions.md = docs\decisions.md
+		docs\design\01-ideas-from-mimic.md = docs\design\01-ideas-from-mimic.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Emulation", "Emulation", "{58B129A9-B856-D1D7-C65F-5895D9E0E75A}"

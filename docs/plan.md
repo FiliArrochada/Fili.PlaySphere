@@ -4,15 +4,16 @@ What is built is in [built.md](built.md); a row moves there in the change that f
 
 ## Next
 
-Nothing in progress. Everything here makes the app work for real on this PC; publishing waits at
-the end (C19). Next candidates:
+Everything here makes the app work for real on this PC; publishing waits at the end (C19). In
+progress, in this order:
 
-- The Sunshine client proper (D5): the spike passed (built.md), so a stream a person can watch
-  and play, below.
-- Translations, the rest (see Shell and the rest): the Domain models' text, which a Portuguese
-  person now sees in English among Portuguese screens.
-- Bigscreen mode: `--bigscreen` or a setting; fullscreen, no window frame, a larger focus
-  highlight, A/B button hints; usable with no mouse.
+- Play time and last played from real sessions (design 01, first below).
+- Pairing and launch in the app, so the stream page opens from the library (Connecting to
+  Sunshine, below).
+- Then design 01's list in order (D11–D16).
+
+Next candidates after those: translations, the rest (see Shell and the rest), the Domain models'
+text, which a Portuguese person now sees in English among Portuguese screens.
 
 ## Planned
 
@@ -32,6 +33,32 @@ in order from here:
 - Android (MediaCodec) and iOS (VideoToolbox); the browser cannot speak UDP and would need a
   relay server.
 
+### From design 01 (D11–D16)
+
+What [design 01](design/01-ideas-from-mimic.md) proposed and the owner chose, in order:
+
+1. Play time and last played from every session PlaySphere starts, timed from launch until the
+   game's process ends; a "continue" row on Home.
+2. Starting Epic, Amazon and Steam games directly (D11): first a per-game check of whether a game
+   can run without its store's client, built and tested against real installs; the store's tool
+   only for the games that need it.
+3. Bigscreen mode with two looks to choose from (D12): PlaySphere's own ten-foot design, and
+   categories across with games down. Fullscreen, no window frame, usable with no mouse; button
+   hints in the connected pad's own glyphs, a live button test in Settings, and Select+Start held
+   to open the menu on pads without a Guide button.
+4. External emulators (D13): find the ones installed (RetroArch and its cores first, then
+   standalone ones), launch a ROM through the right one, link to each one's official download
+   page, and list missing BIOS files by name and checksum, never supplying them.
+5. ROM folders per console, scanned read-only, with covers fetched on demand from a public
+   thumbnail collection (D14).
+6. RetroAchievements (D15) with the person's own account, through rcheevos: in the built-in Game
+   Boy core and for games run through RetroArch.
+7. Save backups after every session, versioned: the built-in core's battery saves and the save
+   folders of the emulators found in 4.
+8. A guided first run: the welcome dialog's paths ("look through this PC", "my games are in a
+   folder", "I want to play a console"), each read-only.
+9. A menu over a running game, for the built-in player and the stream page.
+
 ### On the streaming host
 
 When PlaySphere itself runs on the machine Sunshine streams from, Sunshine does the capture and
@@ -39,7 +66,7 @@ encoding, and it also covers store games, which open their own windows. The host
 virtual display or dummy HDMI plug, and a desktop that logs in automatically. In order, after
 gamepad input (built):
 
-- Bigscreen mode: see Next.
+- Bigscreen mode: see design 01, above.
 - Return on game exit: track the launched game and bring PlaySphere back to the front when it
   closes. Steam, legendary and nile start the game in a separate process, so each store needs its
   own handling.
