@@ -10,6 +10,12 @@ using System.Threading.Tasks;
 
 namespace Fili.PlaySphere.Stores;
 
+/// <summary>One time a game ran: from its first process to the last one seen.</summary>
+public sealed record PlaySession(DateTime Started, DateTime Ended)
+{
+    public TimeSpan Length => Ended - Started;
+}
+
 /// <summary>
 /// Waits for a game to be played and closed, by watching for processes that run from its install
 /// folder. A store client starts the game itself and a launcher hands over to another executable,
@@ -33,25 +39,37 @@ public sealed class GameProcessWatcher
     public TimeSpan QuietTime { get; init; } = TimeSpan.FromSeconds(5);
 
     /// <summary>Returns true once the game ran and closed, false when it never appeared.</summary>
-    public async Task<bool> WaitForExitAsync(string installFolder, CancellationToken cancel = default)
+    public async Task<bool> WaitForExitAsync(string installFolder, CancellationToken cancel = default) =>
+        await WaitForSessionAsync(installFolder, cancel) is not null;
+
+    /// <summary>
+    /// Waits for the game to run and close, and returns the session: from when a process first ran
+    /// from its folder to when one was last seen there. Null when the game never appeared.
+    /// </summary>
+    public async Task<PlaySession?> WaitForSessionAsync(string installFolder, CancellationToken cancel = default)
     {
         var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(installFolder)) + Path.DirectorySeparatorChar;
-        var seen = false;
+        DateTime? started = null, lastSeen = null;
         var quiet = Stopwatch.StartNew();
         while (true)
         {
             if (_runningExecutables().Any(path => path.StartsWith(folder, StringComparison.OrdinalIgnoreCase)))
             {
-                seen = true;
+                lastSeen = Now();
+                started ??= lastSeen;
                 quiet.Restart();
             }
-            else if (quiet.Elapsed >= (seen ? QuietTime : StartTimeout))
+            else if (quiet.Elapsed >= (started is null ? StartTimeout : QuietTime))
             {
-                return seen;
+                return started is { } from ? new PlaySession(from, lastSeen!.Value) : null;
             }
-            await Task.Delay(Interval, cancel);
+            // Off the caller's thread: the process list is read once a second for the whole game.
+            await Task.Delay(Interval, cancel).ConfigureAwait(false);
         }
     }
+
+    /// <summary>The clock; a test sets its own.</summary>
+    public Func<DateTime> Now { get; init; } = () => DateTime.Now;
 
     private static IEnumerable<string> RunningExecutables()
     {

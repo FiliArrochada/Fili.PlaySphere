@@ -11,7 +11,7 @@ namespace Fili.PlaySphere.Stores;
 /// and stays until the game is closed. This is what a streaming host runs for a game: the stream
 /// ends when this does. Only what is on this machine is read, never a store account.
 /// </summary>
-public sealed class GameLauncher(IEnumerable<IStoreBackend> backends, GameProcessWatcher watcher)
+public sealed class GameLauncher(IEnumerable<IStoreBackend> backends, GameProcessWatcher watcher, PlayTimeStore? playTime = null)
 {
     /// <summary>Returns null when the game ran and closed, otherwise why it did not.</summary>
     public async Task<string?> RunAsync(string gameId, CancellationToken cancel = default)
@@ -32,6 +32,10 @@ public sealed class GameLauncher(IEnumerable<IStoreBackend> backends, GameProces
 
         if (string.IsNullOrEmpty(game.InstallPath))
             return null; // nothing to watch: the game is on its own
-        return await watcher.WaitForExitAsync(game.InstallPath, cancel) ? null : $"“{game.Title}” did not start.";
+        if (await watcher.WaitForSessionAsync(game.InstallPath, cancel) is not { } session)
+            return $"“{game.Title}” did not start.";
+        // The app shows this time the next time it reads the library.
+        playTime?.Add(gameId, session);
+        return null;
     }
 }

@@ -89,18 +89,30 @@ public class StoreService : IStoreService
 
     private readonly AppConfig? _config;
     private readonly Localizer _localizer;
+    private readonly PlayTimeStore _playTime;
+    private readonly GameProcessWatcher _watcher;
+
+    /// <summary>Makes the play-time record of a service given none; the tests replace it, to stay out of app-data.</summary>
+    internal static Func<PlayTimeStore> CreatePlayTime { get; set; } = () => new PlayTimeStore();
+
+    /// <summary>Makes the watcher that times a launched game; the tests replace it with a fake process list.</summary>
+    internal static Func<GameProcessWatcher> CreateWatcher { get; set; } = () => new GameProcessWatcher();
 
     public StoreService(
         INotificationService notifications,
         Localizer localizer,
         ILibraryContentSource? content,
         IEnumerable<IStoreBackend>? backends = null,
-        AppConfig? config = null)
+        AppConfig? config = null,
+        PlayTimeStore? playTime = null,
+        GameProcessWatcher? watcher = null)
     {
         _notifications = notifications;
         _localizer = localizer;
         _config = config;
         _backends = (backends ?? CreateBackends(config)).ToDictionary(b => b.StoreId);
+        _playTime = playTime ?? CreatePlayTime();
+        _watcher = watcher ?? CreateWatcher();
 
         // A store's description and folder hint are fixed when it is made; a screen showing them
         // reads DescriptionFor/OfflineImportHintFor, so it follows a language change.
@@ -518,6 +530,7 @@ public class StoreService : IStoreService
             _allGames.RemoveAll(g => g.StoreId == store.Id && (g.IsLocal || !g.IsReal));
         }
 
+        var playRecords = _playTime.All();
         foreach (var game in backendGames)
         {
             // Don't duplicate an account entry that survived a local-only refresh.
@@ -526,6 +539,7 @@ public class StoreService : IStoreService
                 continue;
 
             var (colorA, colorB) = PaletteFor(game.Title);
+            var played = playRecords.GetValueOrDefault($"{store.Id}:{game.Id}");
             _allGames.Add(new StoreGame
             {
                 Id = $"{store.Id}:{game.Id}",
@@ -550,7 +564,9 @@ public class StoreService : IStoreService
                 WorkingDirectory = game.WorkingDirectory,
                 CoverImageUrl = game.CoverImageUrl,
                 InstallState = game.Installed ? InstallState.Installed : InstallState.NotInstalled,
-                LastPlayed = game.LastPlayed,
+                // What PlaySphere timed itself; the store's own last-played date when later.
+                PlaytimeMinutes = played?.Minutes ?? 0,
+                LastPlayed = Latest(game.LastPlayed, played?.LastPlayed),
             });
         }
         return backendGames.Count;
@@ -640,16 +656,41 @@ public class StoreService : IStoreService
 
         if (result.Success)
         {
-            MarkLaunched(game);
+            game.LastPlayed = DateTime.Now;
             _notifications.Publish(new AppNotification
             {
                 Title = T.Notifications_Launching,
                 Message = result.Message,
                 IconKey = "IconPlay"
             });
+            if (!string.IsNullOrEmpty(game.InstallPath))
+                _ = TimeSessionAsync(game, game.InstallPath);
             return null;
         }
         return result.Message;
+    }
+
+    /// <summary>The newest of two dates, either of which may be unknown.</summary>
+    private static DateTime? Latest(DateTime? a, DateTime? b) => a is null ? b : b is null ? a : a > b ? a : b;
+
+    /// <summary>
+    /// Times a launched game until nothing runs from its folder, adds the session to the play-time
+    /// record and shows the result. Runs on in the background; a game that never appears adds nothing.
+    /// </summary>
+    private async Task TimeSessionAsync(StoreGame game, string installPath)
+    {
+        try
+        {
+            if (await _watcher.WaitForSessionAsync(installPath) is not { } session)
+                return;
+            var record = await Task.Run(() => _playTime.Add(game.Id, session));
+            game.PlaytimeMinutes = record.Minutes;
+            game.LastPlayed = Latest(game.LastPlayed, record.LastPlayed);
+        }
+        catch (Exception)
+        {
+            // Timing is a nicety: a folder that cannot be read never stops the app.
+        }
     }
 
     public void Install(StoreGame game)
@@ -678,6 +719,7 @@ public class StoreService : IStoreService
         game.DownloadProgress = 0;
     }
 
+    /// <summary>A demo game's simulated launch: a minute and now. Real games are timed (<see cref="TimeSessionAsync"/>).</summary>
     public void MarkLaunched(StoreGame game)
     {
         game.LastPlayed = DateTime.Now;

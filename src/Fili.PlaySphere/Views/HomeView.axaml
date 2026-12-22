@@ -104,14 +104,25 @@
                                         ActionCommand="{x:Static s:AppCommands.OpenSection}"
                                         ActionCommandParameter="Library" />
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding ContinuePlaying}"
-                                      ItemTemplate="{StaticResource GameCardTemplate}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
+                        <!-- Store games PlaySphere started, then the console games. -->
+                        <StackPanel Orientation="Horizontal">
+                            <ItemsControl Name="ContinueStoreGames" ItemsSource="{Binding ContinuePlayingStore}"
+                                          ItemTemplate="{StaticResource InstalledStoreGameCard}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding ContinuePlaying}"
+                                          ItemTemplate="{StaticResource GameCardTemplate}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </StackPanel>
                     </ScrollViewer>
                 </StackPanel>
 

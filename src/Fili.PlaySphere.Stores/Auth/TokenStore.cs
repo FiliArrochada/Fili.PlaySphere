@@ -85,7 +85,8 @@ public sealed class TokenStore
         "FiliPlaySphere";
 #endif
 
-    private static string DefaultDirectory()
+    /// <summary>The app-data folder every store file lives in (play time too).</summary>
+    internal static string DefaultDirectory()
     {
         try
         {

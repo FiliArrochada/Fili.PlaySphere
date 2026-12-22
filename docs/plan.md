@@ -7,10 +7,9 @@ What is built is in [built.md](built.md); a row moves there in the change that f
 Everything here makes the app work for real on this PC; publishing waits at the end (C19). In
 progress, in this order:
 
-- Play time and last played from real sessions (design 01, first below).
 - Pairing and launch in the app, so the stream page opens from the library (Connecting to
   Sunshine, below).
-- Then design 01's list in order (D11–D16).
+- Then design 01's list in order (D11–D16); its first item, play time, is built.
 
 Next candidates after those: translations, the rest (see Shell and the rest), the Domain models'
 text, which a Portuguese person now sees in English among Portuguese screens.
@@ -35,10 +34,9 @@ in order from here:
 
 ### From design 01 (D11–D16)
 
-What [design 01](design/01-ideas-from-mimic.md) proposed and the owner chose, in order:
+What [design 01](design/01-ideas-from-mimic.md) proposed and the owner chose, in order (its
+first item, play time from real sessions, is built):
 
-1. Play time and last played from every session PlaySphere starts, timed from launch until the
-   game's process ends; a "continue" row on Home.
 2. Starting Epic, Amazon and Steam games directly (D11): first a per-game check of whether a game
    can run without its store's client, built and tested against real installs; the store's tool
    only for the games that need it.

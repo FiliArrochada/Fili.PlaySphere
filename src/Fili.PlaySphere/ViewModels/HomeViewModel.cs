@@ -35,6 +35,9 @@ public partial class HomeViewModel : PageViewModel
     private bool _isLoading = true;
 
     public ObservableCollection<Game> ContinuePlaying { get; } = new();
+
+    /// <summary>Installed store games PlaySphere started, latest first.</summary>
+    public ObservableCollection<StoreGame> ContinuePlayingStore { get; } = new();
     public ObservableCollection<Game> RecentlyAdded { get; } = new();
     public ObservableCollection<ConsoleListItem> FavouriteConsoles { get; } = new();
     public ObservableCollection<StoreListItem> StoreSummaries { get; } = new();
@@ -77,6 +80,13 @@ public partial class HomeViewModel : PageViewModel
             .Where(g => g.LastPlayed != null && g.IsInstalled)
             .OrderByDescending(g => g.LastPlayed)
             .Take(8));
+
+        ContinuePlayingStore.Clear();
+        foreach (var game in _services.Stores.Games
+                     .Where(g => g.LastPlayed != null && g.IsInstalled)
+                     .OrderByDescending(g => g.LastPlayed)
+                     .Take(8))
+            ContinuePlayingStore.Add(game);
 
         Fill(RecentlyAdded, library.Games
             .OrderByDescending(g => g.AddedDate)
@@ -136,7 +146,7 @@ public partial class HomeViewModel : PageViewModel
         TotalGamesText = library.Games.Count.ToString();
         TotalConsolesText = library.Consoles.Count.ToString();
         InstalledText = library.Games.Count(g => g.IsInstalled).ToString();
-        var minutes = library.Games.Sum(g => g.PlaytimeMinutes);
+        var minutes = library.Games.Sum(g => g.PlaytimeMinutes) + _services.Stores.Games.Sum(g => g.PlaytimeMinutes);
         PlaytimeText = string.Format(T.Home_PlaytimeHours, minutes / 60);
         AchievementsText = $"{library.Achievements.Count(a => a.IsUnlocked)}/{library.Achievements.Count}";
     }

@@ -36,7 +36,7 @@ sealed class Program
         var launch = Array.IndexOf(args, "--launch");
         if (launch >= 0)
         {
-            var launcher = new GameLauncher(StoreService.DefaultBackends(AppConfig.Load()), new GameProcessWatcher());
+            var launcher = new GameLauncher(StoreService.DefaultBackends(AppConfig.Load()), new GameProcessWatcher(), new PlayTimeStore());
             var error = Task.Run(() => launcher.RunAsync(launch + 1 < args.Length ? args[launch + 1] : "")).GetAwaiter().GetResult();
             if (error == null)
                 return 0;

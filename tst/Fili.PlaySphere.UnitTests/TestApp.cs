@@ -34,6 +34,9 @@ public class TestAppBuilder
             new GogBackend(Array.Empty<string>()),
             new NileBackend(nowhere, binaryOverride: "nile"),
         };
+        // Play time is kept apart from this machine's own, and nothing running here is ever timed.
+        StoreService.CreatePlayTime = () => new PlayTimeStore(Path.Combine(Path.GetTempPath(), "playsphere-tests-playtime"));
+        StoreService.CreateWatcher = () => new GameProcessWatcher(() => Array.Empty<string>());
 
         return AppBuilder.Configure<App>()
             .UseSkia()
