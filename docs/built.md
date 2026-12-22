@@ -9,7 +9,7 @@ built (only while a row explains a limit).
 changed. Nothing has been released; "Since" is the date the work was committed. A row marked
 *simulated* is a mock behind a service interface, with a real backend pluggable later.
 
-Tests: 242 tests in `tst/Fili.PlaySphere.UnitTests` (xunit v3 under VSTest; the UI ones on
+Tests: 247 tests in `tst/Fili.PlaySphere.UnitTests` (xunit v3 under VSTest; the UI ones on
 Avalonia.Headless with the real `App`): the shell and theme (`ShellDrawerTests`,
 `ThemeAdoptionTests`, `ThemeStateTests`, `PaletteTokenTests`), the gamepad (`GamepadNavigatorTests`,
 `GamepadMergerTests`), the stores (`StoreBackendTests` on throwaway folders, `TokenStoreTests`,
@@ -129,7 +129,7 @@ instead); tokens are in the OS credential store on Windows only. All planned in 
 ## Streaming from Sunshine — `src/Fili.PlaySphere.Streaming`
 
 PlaySphere's own client for a Sunshine host (D5, C17, C20), UI-free, written from Wolf's protocol
-docs and the Wolf (MIT) and Moonshine (BSD-2) sources only. So far the spike: nothing in the app
+docs and the Wolf (MIT) and Moonshine (BSD-2) sources only. Nothing in the app
 uses it yet.
 
 | | Feature | What it does | Code | Checked by | Since |
@@ -137,7 +137,9 @@ uses it yet.
 | ✅ | Client identity and pairing | An RSA-2048 self-signed certificate kept with a 16-hex-digit id; the PIN pairing's five steps over HTTP, checking the host's signature and hash, then the paired HTTPS call with the certificate as TLS client identity and the host's certificate pinned. Server info and the app list. | `ClientIdentity.cs`, `PairingCrypto.cs`, `SunshineHost.cs` | Live: paired with this PC's Sunshine (PIN typed in its web UI) and listed its apps; `StreamingTests` (the pairing key) | 2026-12-22 |
 | ✅ | Launch and RTSP | `/launch` with a fresh session key, `/cancel`; the host's RTSP dialect (one request per connection, `CSeq` first, `Content-length` last): OPTIONS, DESCRIBE, SETUP of audio, video and control, ANNOUNCE, PLAY. | `SunshineHost.cs`, `RtspClient.cs` | Live, against this PC's Sunshine; `StreamingTests` (the request's shape, the session and port headers) | 2026-12-22 |
 | ✅ | Control channel | A managed ENet 1.3 client (connect handshake, acknowledgements, retransmission, keep-alive, reliable packets in order, fragments) carrying AES-128-GCM messages in the host's "V2" framing: IDR request, start, a ping every 100 ms; host messages decrypted. | `EnetPeer.cs`, `ControlCipher.cs` | Live: the host accepted the messages and its own decrypted; `StreamingTests` (sealing, opening, tampering refused, the handshake, ordering and acks against a fake host) | 2026-12-22 |
-| ⚠️ | Video | Spike only, in a scratch script, not in the project yet: pings to the video port, shards grouped by frame and FEC block, H.264 frames reassembled. 5 s of this PC's desktop at 1280x720: 750 datagrams, 129 frames, all decoded by FFmpeg with no error, an IDR first. FEC repair is not written (no loss over loopback). | (scratch) | Live run, decoded and looked at | 2026-12-22 |
+| ✅ | Video frames | Pings to the video port from the socket the video arrives on; datagrams grouped by frame and FEC block, lost packets rebuilt from parity (the hosts' Reed-Solomon code), H.264 frames out with the host's frame header stripped. A frame beyond repair is dropped, the next flagged, and a key frame requested (C21). | `VideoDepacketizer.cs`, `GameStreamFec.cs` | `StreamingTests` (the code's own test vector, rebuilding lost shards, a frame from shuffled packets with losses, a frame beyond repair). Live: 6 s of this PC's desktop at 1280x720, 123 frames, all decoded by FFmpeg with no error; again with 10% of the packets dropped on purpose, 18 rebuilt from parity across 15 frames, one key frame lost (7 of its 36 packets) and a new one requested and received two frames later | 2026-12-22 |
+| ✅ | A stream session | One call from a paired host and an app to frames: launch, RTSP, the control channel with its pings, the video. Leaving disconnects; quitting the app is the host's `/cancel`. | `SunshineStream.cs` | The live runs above go through it; `StreamingTests` (the ANNOUNCE takes only the control channel's encryption) | 2026-12-22 |
+| ⬜ | Showing the stream, audio, input | Frames are not decoded or drawn in the app yet; no audio or input. | | | |
 
 ## Downloads, saves, achievements, collections, search
 
@@ -168,7 +170,7 @@ uses it yet.
 |---|---|---|---|---|---|
 | ✅ | `Debug` / `Release` | App-data folder `%AppData%\FiliPlaySphere`; **no demo content**: an empty library, real stores and ROMs only. | `Directory.Build.props`, `Services/AppConfig.cs` | `dt.sh build` | 2026-09-10 |
 | ⚠️ | `Debug_DataTest` | A Debug-equivalent build (DEBUG/TRACE, no optimisation, DevTools) that isolates **all** persisted data in `%AppData%\FiliPlaySphere.DataTest`: `config.json`, battery saves, store sessions. The only configuration that loads the demo universe. The desktop window title gets a "— Data Test" suffix. Own `bin`/`obj`, so it never overwrites Debug output. `Directory.Build.props` declares `Configurations` for every project and restates the SDK's debug defaults and the `DATATEST` constant (the SDK applies them only to a configuration named exactly `Debug`); anything keyed off `Configuration == 'Debug'` in a csproj must accept `Debug_DataTest` too. | `Directory.Build.props`, `Services/AppConfig.cs`, `src/Fili.PlaySphere.Stores/Auth/TokenStore.cs` | No test; isolation is compile-time (`#if DATATEST`) and a no-op in the browser, which has no persistent filesystem | 2026-09-10 |
-| ✅ | Headless UI tests | `tst/Fili.PlaySphere.UnitTests` runs the real `App` without a display: the drawer's mode per width, the active link, activation versus selection, overlays holding focus, scroll position, the theme's classes and states, the palettes, the gamepad navigator, the player's save slot; and the services, store backends and Game Boy core without a UI. `dotnet test Fili.PlaySphere.sln`. | `tst/Fili.PlaySphere.UnitTests/` | 242 tests, `dt.sh test` | 2026-09-23 |
+| ✅ | Headless UI tests | `tst/Fili.PlaySphere.UnitTests` runs the real `App` without a display: the drawer's mode per width, the active link, activation versus selection, overlays holding focus, scroll position, the theme's classes and states, the palettes, the gamepad navigator, the player's save slot; and the services, store backends and Game Boy core without a UI. `dotnet test Fili.PlaySphere.sln`. | `tst/Fili.PlaySphere.UnitTests/` | 247 tests, `dt.sh test` | 2026-09-23 |
 | ⚠️ | Headless screenshot mode | `dotnet run --project src/Fili.PlaySphere.Desktop -c Debug_DataTest -- --capture <dir> [--high-contrast] [--width <px>]` renders **every** sidebar section to PNG and exits, with no display, interactive session or input injection (synthetic clicks and `SendKeys` fail in a non-interactive session). Prefer it to `PFS_START_SECTION` for sweeping every screen, especially when diffing the UI across a bump of the theme, which restyles controls without this repo changing. | `src/Fili.PlaySphere.Desktop/Capture.cs` | Used by hand; no test | 2026-09-23 |
 | ✅ | .NET 10 SDK line | `global.json` pins `10.0.100` with `rollForward: latestFeature`, so a build takes the newest 10.0.x SDK installed and never SDK 11. | `global.json` | `dt.sh build` (resolves to 10.0.405) | 2026-12-18 |
 

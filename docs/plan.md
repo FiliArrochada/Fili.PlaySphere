@@ -18,13 +18,15 @@ the end (C19). Next candidates:
 
 ### Connecting to Sunshine (D1, D5)
 
-PlaySphere's own client, in `Fili.PlaySphere.Streaming` (C17, C20), on what the spike built:
+PlaySphere's own client, in `Fili.PlaySphere.Streaming` (C17, C20, C21). Frames with loss repair
+are built (built.md); in order from here:
 
-- Pairing with a PIN in the app (the spike's pairing runs from a script), the host's app list
-  with box art, launch, resume and quit.
-- A playable stream on desktop: Reed-Solomon FEC repair (specified and its math checked, not
-  written), input, Opus audio, frame pacing, IDR requests after loss. Decoding through an LGPL
-  FFmpeg loaded as a separate library (FFmpeg.AutoGen, MIT).
+- Showing the stream: decode the frames (FFmpeg's libavcodec through FFmpeg.AutoGen, MIT; where
+  the library comes from is Q8) and draw them in a player page, paced to the frame rate.
+- Input: keyboard, mouse and gamepad over the control channel (Wolf's input docs).
+- Opus audio, and its decryption when the host encrypts it.
+- Pairing with a PIN in the app (today a script pairs), the host's app list with box art,
+  launch, resume and quit.
 - A host on another machine: the spike ran against this PC's own Sunshine over loopback.
 - Android (MediaCodec) and iOS (VideoToolbox); the browser cannot speak UDP and would need a
   relay server.

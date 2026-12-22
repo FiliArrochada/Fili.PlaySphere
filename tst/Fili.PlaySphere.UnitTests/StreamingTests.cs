@@ -148,6 +148,121 @@ public sealed class StreamingTests
     }
 
     [Fact]
+    public void ParityMatchesTheHostsCode()
+    {
+        // The test vector nanors computed independently of its own code: D = 4, P = 2, 17 bytes.
+        var data = Enumerable.Range(0, 4).Select(i => Enumerable.Range(0, 17).Select(k => (byte)((i * 29 + k * 17 + (k >> 3)) & 0xFF)).ToArray()).ToArray();
+
+        var parity = GameStreamFec.Encode(data, 2);
+
+        Assert.Equal(Convert.FromHexString("c9fdac8019b74336c38245077231f7c9e9"), parity[0]);
+        Assert.Equal(Convert.FromHexString("a515312e805ba5ffd817eb759e0098a58f"), parity[1]);
+    }
+
+    [Fact]
+    public void LostDataShardsAreRebuiltFromParity()
+    {
+        var data = Enumerable.Range(0, 5).Select(_ => RandomNumberGenerator.GetBytes(40)).ToArray();
+        var parity = GameStreamFec.Encode(data, 3);
+        var shards = data.Concat(parity).Select(s => (byte[]?)s.ToArray()).ToArray();
+        shards[0] = shards[3] = shards[6] = null;
+
+        Assert.True(GameStreamFec.Reconstruct(shards, 5, 40));
+
+        Assert.Equal(data[0], shards[0]);
+        Assert.Equal(data[3], shards[3]);
+        shards[0] = shards[1] = shards[2] = shards[3] = null;
+        Assert.False(GameStreamFec.Reconstruct(shards, 5, 40));
+    }
+
+    /// <summary>The host's packets for one frame, as its two FEC blocks with their parity.</summary>
+    private static List<byte[]> Packetize(uint frameIndex, byte type, byte[] annexB, int size, int percent)
+    {
+        var frame = new byte[8 + annexB.Length];
+        frame[0] = 1;
+        frame[3] = type;
+        annexB.CopyTo(frame, 8);
+        var count = (frame.Length + size - 1) / size;
+        BinaryPrimitives.WriteUInt32LittleEndian(frame.AsSpan(4), (uint)(frame.Length - (count - 1) * size));
+        var shards = Enumerable.Range(0, count).Select(i => frame.Skip(i * size).Take(size).Concat(new byte[size]).Take(size).ToArray()).ToList();
+        var blocks = new[] { shards.Take((count + 1) / 2).ToArray(), shards.Skip((count + 1) / 2).ToArray() };
+        var packets = new List<byte[]>();
+        for (var b = 0; b < 2; b++)
+        {
+            var parityCount = (blocks[b].Length * percent + 99) / 100;
+            var all = blocks[b].Concat(GameStreamFec.Encode(blocks[b], parityCount)).ToArray();
+            for (var s = 0; s < all.Length; s++)
+            {
+                var packet = new byte[32 + size];
+                packet[0] = 0x90;
+                BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(20), frameIndex);
+                packet[26] = 0x10;
+                packet[27] = (byte)(b << 4 | 1 << 6);
+                BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(28), (uint)(percent << 4 | s << 12 | blocks[b].Length << 22));
+                all[s].CopyTo(packet, 32);
+                packets.Add(packet);
+            }
+        }
+        return packets;
+    }
+
+    [Fact]
+    public void AFrameIsReassembledFromShuffledPacketsWithSomeLost()
+    {
+        var annexB = new byte[] { 0, 0, 0, 1, 0x67 }.Concat(RandomNumberGenerator.GetBytes(1000)).ToArray();
+        var packets = Packetize(1, 2, annexB, 100, 30); // 11 shards: blocks of 6 and 5, 2 parity each
+        packets.RemoveAt(1);  // block 0, data shard 1
+        packets.RemoveAt(10); // block 1, data shard 3 (block 1 starts at 7 after the removal)
+        var shuffled = packets.OrderBy(_ => Random.Shared.Next()).ToList();
+
+        foreach (var order in new[] { packets, shuffled })
+        {
+            var depacketizer = new VideoDepacketizer();
+
+            var frames = order.Select(p => depacketizer.Add(p)).Where(f => f is not null).ToList();
+
+            var frame = Assert.Single(frames);
+            Assert.Equal(annexB, frame!.Data);
+            Assert.True(frame.IsKeyFrame);
+            Assert.False(frame.AfterLoss);
+            // In the host's order exactly the two lost shards are rebuilt; shuffled, a block may
+            // complete from parity before its last data shards arrive, which rebuilds those too.
+            if (order == packets)
+                Assert.Equal(2, frame.Repaired);
+        }
+    }
+
+    [Fact]
+    public void AFrameBeyondRepairIsDroppedAndTheNextSaysSo()
+    {
+        var depacketizer = new VideoDepacketizer();
+        var first = Packetize(1, 2, RandomNumberGenerator.GetBytes(500), 100, 20);
+        foreach (var packet in first.Skip(3))
+            Assert.Null(depacketizer.Add(packet)); // block 0 lost 3 of its 3 data shards, 1 parity
+
+        var second = Packetize(2, 1, RandomNumberGenerator.GetBytes(300), 100, 20).Select(p => depacketizer.Add(p)).Single(f => f is not null);
+        var third = Packetize(3, 1, RandomNumberGenerator.GetBytes(300), 100, 20).Select(p => depacketizer.Add(p)).Single(f => f is not null);
+
+        Assert.Equal(2u, second!.Index);
+        Assert.True(second.AfterLoss);
+        Assert.False(third!.AfterLoss);
+        Assert.Equal(1, depacketizer.FramesLost);
+    }
+
+    [Fact]
+    public void TheAnnounceTakesOnlyTheControlChannelsEncryption()
+    {
+        var offered = Sdp.Announce(new StreamSettings(1920, 1080, 30, 20000), Sdp.EncryptionSupported("a=x-ss-general.featureFlags:3\na=x-ss-general.encryptionSupported:7\n"), "10.0.0.2");
+        var silent = Sdp.Announce(new StreamSettings(), Sdp.EncryptionSupported("a=x-ss-general.featureFlags: 3\n"), "10.0.0.2");
+
+        Assert.Contains("a=x-ss-general.encryptionEnabled:1\r\n", offered);
+        Assert.Contains("a=x-nv-video[0].clientViewportWd:1920\r\n", offered);
+        Assert.Contains("a=x-ml-video.configuredBitrateKbps:20000\r\n", offered);
+        Assert.EndsWith("t=0 0\r\nm=video 47998\r\n", offered);
+        Assert.DoesNotContain("encryptionEnabled", silent);
+    }
+
+    [Fact]
     public void ThePairingKeyIsTheSaltedPinsHashCutTo16Bytes()
     {
         var salt = Convert.FromHexString("00112233445566778899AABBCCDDEEFF");
