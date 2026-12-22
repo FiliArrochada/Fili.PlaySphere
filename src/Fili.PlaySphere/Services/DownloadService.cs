@@ -167,7 +167,8 @@ public partial class DownloadService : ObservableObject, IDownloadService
         }
     }
 
-    private void Tick()
+    /// <summary>One step of the simulation: every active download moves on. Internal for tests.</summary>
+    internal void Tick()
     {
         foreach (var task in Downloads.Where(d => d.IsActive).ToList())
         {

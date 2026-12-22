@@ -86,15 +86,17 @@ public sealed class AppConfig
         }
     }
 
-    private static string ConfigPath => Path.Combine(ConfigDirectory, "config.json");
+    public static AppConfig Load() => Load(ConfigDirectory);
 
-    public static AppConfig Load()
+    /// <summary>Reads config.json from <paramref name="directory"/>; defaults when it is missing or unreadable.</summary>
+    public static AppConfig Load(string directory)
     {
         try
         {
-            if (File.Exists(ConfigPath))
+            var path = Path.Combine(directory, "config.json");
+            if (File.Exists(path))
             {
-                var json = File.ReadAllText(ConfigPath);
+                var json = File.ReadAllText(path);
                 return JsonSerializer.Deserialize(json, AppConfigJsonContext.Default.AppConfig)
                        ?? new AppConfig();
             }
@@ -106,13 +108,16 @@ public sealed class AppConfig
         return new AppConfig();
     }
 
-    public void Save()
+    public void Save() => Save(ConfigDirectory);
+
+    /// <summary>Writes config.json into <paramref name="directory"/>, creating it.</summary>
+    public void Save(string directory)
     {
         try
         {
-            Directory.CreateDirectory(ConfigDirectory);
+            Directory.CreateDirectory(directory);
             var json = JsonSerializer.Serialize(this, AppConfigJsonContext.Default.AppConfig);
-            File.WriteAllText(ConfigPath, json);
+            File.WriteAllText(Path.Combine(directory, "config.json"), json);
         }
         catch
         {

@@ -11,6 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Lets the tests step the simulated download queue without waiting on its timer. -->
+    <InternalsVisibleTo Include="Fili.PlaySphere.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Fili.PlaySphere.Domain\Fili.PlaySphere.Domain.csproj" />
     <ProjectReference Include="..\Fili.PlaySphere.DemoContent\Fili.PlaySphere.DemoContent.csproj" />
     <ProjectReference Include="..\Fili.PlaySphere.Stores\Fili.PlaySphere.Stores.csproj" />

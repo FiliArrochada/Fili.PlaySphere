@@ -11,9 +11,9 @@ namespace Fili.PlaySphere.ViewModels;
 
 public partial class LibraryViewModel : PageViewModel
 {
-    public const string AllConsoles = "All consoles";
-    public const string AllGenres = "All genres";
-    public const string AllYears = "All years";
+    public const string AllConsoles = LibraryFilter.AllConsoles;
+    public const string AllGenres = LibraryFilter.AllGenres;
+    public const string AllYears = LibraryFilter.AllYears;
 
     private readonly AppServices _services;
     private bool _loadedOnce;
@@ -29,10 +29,7 @@ public partial class LibraryViewModel : PageViewModel
             new[] { AllGenres }.Concat(services.Library.Games
                 .SelectMany(g => g.Genres).Distinct().OrderBy(g => g)));
         YearOptions = new ObservableCollection<string> { AllYears, "1980s", "1990s", "2000s" };
-        SortOptions = new ObservableCollection<string>
-        {
-            "Title A–Z", "Title Z–A", "Recently played", "Recently added", "Release year", "Most played"
-        };
+        SortOptions = new ObservableCollection<string>(LibraryFilter.SortOptions);
 
         _selectedConsole = AllConsoles;
         _selectedGenre = AllGenres;
@@ -93,6 +90,18 @@ public partial class LibraryViewModel : PageViewModel
     [ObservableProperty] private bool _favouritesOnly;
     [ObservableProperty] private bool _installedOnly;
     [ObservableProperty] private bool _recentlyPlayedOnly;
+
+    private LibraryFilter CurrentFilter => new()
+    {
+        SearchText = SearchText,
+        Console = SelectedConsole,
+        Genre = SelectedGenre,
+        Year = SelectedYear,
+        Sort = SelectedSort,
+        FavouritesOnly = FavouritesOnly,
+        InstalledOnly = InstalledOnly,
+        RecentlyPlayedOnly = RecentlyPlayedOnly,
+    };
 
     partial void OnSearchTextChanged(string value) => Rebuild();
     partial void OnSelectedConsoleChanged(string value) => Rebuild();
@@ -181,40 +190,13 @@ public partial class LibraryViewModel : PageViewModel
             games = Enumerable.Empty<Game>();
 
         var isLibraryEmpty = !games.Any();
-
-        if (!string.IsNullOrWhiteSpace(SearchText))
-            games = games.Where(g => g.Title.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase));
-        if (SelectedConsole != AllConsoles)
-            games = games.Where(g => g.ConsoleName == SelectedConsole);
-        if (SelectedGenre != AllGenres)
-            games = games.Where(g => g.Genres.Contains(SelectedGenre));
-        if (SelectedYear != AllYears)
-        {
-            var decade = int.Parse(SelectedYear[..4]);
-            games = games.Where(g => g.ReleaseYear >= decade && g.ReleaseYear < decade + 10);
-        }
-        if (FavouritesOnly)
-            games = games.Where(g => g.IsFavourite);
-        if (InstalledOnly)
-            games = games.Where(g => g.IsInstalled);
-        if (RecentlyPlayedOnly)
-            games = games.Where(g => g.LastPlayed != null && (DateTime.Now - g.LastPlayed.Value).TotalDays <= 14);
-
-        games = SelectedSort switch
-        {
-            "Title Z–A" => games.OrderByDescending(g => g.Title),
-            "Recently played" => games.OrderByDescending(g => g.LastPlayed ?? DateTime.MinValue),
-            "Recently added" => games.OrderByDescending(g => g.AddedDate),
-            "Release year" => games.OrderBy(g => g.ReleaseYear),
-            "Most played" => games.OrderByDescending(g => g.PlaytimeMinutes),
-            _ => games.OrderBy(g => g.Title)
-        };
+        var filter = CurrentFilter;
 
         VisibleGames.Clear();
-        foreach (var game in games)
+        foreach (var game in filter.Apply(games, DateTime.Now))
             VisibleGames.Add(game);
 
-        RebuildInstalledStoreGames();
+        RebuildInstalledStoreGames(filter);
 
         IsLibraryEmpty = isLibraryEmpty && !HasInstalledStoreGames;
         IsNoResults = !isLibraryEmpty && VisibleGames.Count == 0 && !HasInstalledStoreGames;
@@ -228,26 +210,13 @@ public partial class LibraryViewModel : PageViewModel
     /// chip. Store entries have no console/genre/year, so those filters hide the
     /// section instead of pretending to match.
     /// </summary>
-    private void RebuildInstalledStoreGames()
+    private void RebuildInstalledStoreGames(LibraryFilter filter)
     {
         InstalledStoreGames.Clear();
 
-        var scoped = SelectedConsole == AllConsoles &&
-                     SelectedGenre == AllGenres &&
-                     SelectedYear == AllYears &&
-                     !RecentlyPlayedOnly;
-
-        if (scoped && _services.Library.DevState != DevScreenState.Empty)
+        if (_services.Library.DevState != DevScreenState.Empty)
         {
-            var games = _services.Stores.Games.Where(g => g.IsInstalled || g.IsLocal);
-
-            if (!string.IsNullOrWhiteSpace(SearchText))
-                games = games.Where(g =>
-                    g.Title.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (FavouritesOnly)
-                games = games.Where(g => g.IsFavourite);
-
-            foreach (var game in games.OrderBy(g => g.Title))
+            foreach (var game in filter.ApplyToStoreGames(_services.Stores.Games))
                 InstalledStoreGames.Add(game);
         }
 
