@@ -24,7 +24,7 @@
     <SolidColorBrush x:Key="StoreMarkScrimBrush" Color="#CC000000" />
     <SolidColorBrush x:Key="StoreMarkTextBrush" Color="#FFFFFF" />
 
-    <!-- A save slot's icon on the default avatar ground (FiliLinesInputsColor, near-white here):
+    <!-- A save slot's icon on the default avatar ground (FiliAvatarBackgroundColor, near-white here):
          black, about 7.5:1; the yellow primary was about 1.6:1 on it. -->
     <SolidColorBrush x:Key="SaveSlotIconBrush" Color="#000000" />
 
@@ -137,6 +137,10 @@
          theme's own high contrast has it: its ground here is lines-inputs, near-white #9C9CA8,
          where black is about 7.5:1 and white only 2.7:1. -->
     <Color x:Key="FiliOverlayDarkColor">#E6000000</Color>
+    <!-- Since theme 1.1.0 a default avatar paints FiliAvatarBackgroundColor rather than
+         lines-inputs; left unset it is the theme's dark grey, under which the black text and the
+         save slot's black icon vanish. It stays this palette's lines-inputs. -->
+    <Color x:Key="FiliAvatarBackgroundColor">#9C9CA8</Color>
     <Color x:Key="FiliAvatarTextColor">#000000</Color>
     <Color x:Key="FiliBadgeTextColor">#FFFFFF</Color>
 

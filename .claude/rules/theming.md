@@ -110,8 +110,9 @@ the theme's tokens:
   say how, so recompute all three when a colour changes. `FiliOverlayDarkColor`,
   `FiliAvatarTextColor` and `FiliBadgeTextColor` are set too, so scrims, avatars and badges stay
   in the palette; high contrast's avatar text is black, as the theme's own high contrast has it,
-  because a plain avatar's ground there is near-white lines-inputs (`PaletteTokenTests` checks
-  4.5:1 in both palettes).
+  because a plain avatar's ground there is near-white: each palette sets
+  `FiliAvatarBackgroundColor`, which the theme paints a default avatar with since 1.1.0, to its
+  own lines-inputs (`PaletteTokenTests` checks 4.5:1 in both palettes).
 - **Drawer links are `FiliDrawerTextColor`**, as `.mud-nav-link` inherits the drawer's text
   colour; the active link is primary. Change the token, never a Foreground on the rows.
 

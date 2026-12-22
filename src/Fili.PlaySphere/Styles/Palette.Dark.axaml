@@ -27,7 +27,7 @@
     <SolidColorBrush x:Key="StoreMarkScrimBrush" Color="Transparent" />
     <SolidColorBrush x:Key="StoreMarkTextBrush" Color="#0B0B16" />
 
-    <!-- A save slot's icon on the default avatar ground (FiliLinesInputsColor): the primary
+    <!-- A save slot's icon on the default avatar ground (FiliAvatarBackgroundColor): the primary
          cyan, which holds well over 3:1 on this palette's dark ground. -->
     <SolidColorBrush x:Key="SaveSlotIconBrush" Color="#23D9E7" />
 
@@ -157,6 +157,10 @@
          default avatar's and badge's text: the theme's own values are MudBlazor's grey scrim and
          a 70% white, which would sit outside this palette. -->
     <Color x:Key="FiliOverlayDarkColor">#CC07070F</Color>
+    <!-- Since theme 1.1.0 a default avatar paints FiliAvatarBackgroundColor rather than
+         lines-inputs; left unset it is the theme's grey, outside this palette. It stays this
+         palette's lines-inputs. -->
+    <Color x:Key="FiliAvatarBackgroundColor">#2C2C4E</Color>
     <Color x:Key="FiliAvatarTextColor">#F1F2FF</Color>
     <Color x:Key="FiliBadgeTextColor">#F1F2FF</Color>
 

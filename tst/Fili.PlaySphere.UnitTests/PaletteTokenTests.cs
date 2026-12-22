@@ -69,10 +69,10 @@ public class PaletteTokenTests
     [InlineData(AppTheme.HighContrast)]
     public Task ASaveSlotIconHoldsThreeToOneOnTheAvatarGround(AppTheme theme) => UiThread.RunAsync(() =>
     {
-        // The default avatar's ground is lines-inputs (the theme's avatar style); an icon needs 3:1.
+        // The default avatar's ground is FiliAvatarBackgroundColor (theme 1.1.0 on); an icon needs 3:1.
         var (icon, ground) = WithPalette(theme, app => (
             Assert.IsAssignableFrom<ISolidColorBrush>(app.FindResource("SaveSlotIconBrush")).Color,
-            Assert.IsType<Color>(app.FindResource("FiliLinesInputsColor"))));
+            Assert.IsType<Color>(app.FindResource("FiliAvatarBackgroundColor"))));
 
         Assert.True(Contrast(icon, ground) >= 3, $"{icon} on {ground}: {Contrast(icon, ground):0.00}:1");
     });
@@ -83,10 +83,10 @@ public class PaletteTokenTests
     public Task APlainAvatarsTextHoldsFourAndAHalfToOne(AppTheme theme) => UiThread.RunAsync(() =>
     {
         // A plain avatar (the achievement lock, initials with no colour class) is the avatar
-        // text colour on lines-inputs; text needs 4.5:1, which also covers an icon's 3:1.
+        // text colour on FiliAvatarBackgroundColor; text needs 4.5:1, which also covers an icon's 3:1.
         var (text, ground) = WithPalette(theme, app => (
             Assert.IsType<Color>(app.FindResource("FiliAvatarTextColor")),
-            Assert.IsType<Color>(app.FindResource("FiliLinesInputsColor"))));
+            Assert.IsType<Color>(app.FindResource("FiliAvatarBackgroundColor"))));
 
         Assert.True(Contrast(text, ground) >= 4.5, $"{text} on {ground}: {Contrast(text, ground):0.00}:1");
     });
