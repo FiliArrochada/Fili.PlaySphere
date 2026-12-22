@@ -1,20 +1,20 @@
 namespace Fili.PlaySphere.Services;
 
 /// <summary>
-/// External destinations for the sidebar community/support rows.
-/// Fili.PlaySphere has no site of its own yet, so these point at the reference
-/// project this sidebar is modelled on (Heroic Games Launcher). Swap them for
-/// Fili.PlaySphere URLs as soon as those exist.
+/// External destinations for the sidebar community/support rows. Support is FiliArrochada's own
+/// support page. Documentation, Community and Report a problem belong to the app's GitHub repo
+/// (its docs, Discussions and Issues); until that repo exists they are null and the sidebar
+/// leaves their rows out, rather than sending people to another project's tracker.
 /// </summary>
 public static class AppLinks
 {
-    private const string ReferenceRepository =
-        "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher";
+    /// <summary>Null until the app's GitHub repo exists; then <c>https://github.com/FiliArrochada/Fili.PlaySphere</c>.</summary>
+    private static readonly string? Repository = null;
 
-    public const string Documentation = ReferenceRepository + "/wiki";
-    public const string Community = ReferenceRepository + "/discussions";
-    public const string ReportProblem = ReferenceRepository + "/issues";
+    public static readonly string? Documentation = Repository is null ? null : Repository + "/tree/master/docs";
+    public static readonly string? Community = Repository is null ? null : Repository + "/discussions";
+    public static readonly string? ReportProblem = Repository is null ? null : Repository + "/issues";
 
-    /// <summary>Repository home; GitHub surfaces the project sponsor links there.</summary>
-    public const string Support = ReferenceRepository;
+    /// <summary>FiliArrochada's support page, shared by every Fili app.</summary>
+    public const string Support = "https://filiarrochada.github.io/support/";
 }

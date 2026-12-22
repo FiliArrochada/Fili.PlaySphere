@@ -143,19 +143,21 @@ public partial class MainViewModel : ViewModelBase
 
     private List<SidebarAction> BuildLinkMenu()
     {
-        var links = new List<SidebarAction>
-        {
-            Link(T.Shell_Documentation, "IconBook", AppLinks.Documentation),
-            Link(T.Shell_Community, "IconChat", AppLinks.Community),
-            Link(T.Shell_ReportAProblem, "IconWarning", AppLinks.ReportProblem),
-            Link(T.Shell_SupportTheProject, "IconHeart", AppLinks.Support),
-        };
+        var links = new List<SidebarAction>();
+        Link(T.Shell_Documentation, "IconBook", AppLinks.Documentation);
+        Link(T.Shell_Community, "IconChat", AppLinks.Community);
+        Link(T.Shell_ReportAProblem, "IconWarning", AppLinks.ReportProblem);
+        Link(T.Shell_SupportTheProject, "IconHeart", AppLinks.Support);
         if (CanQuit)
             links.Add(new SidebarAction(T.Shell_Quit, "IconSignOut", T.Shell_Quit, QuitCommand));
         return links;
 
-        SidebarAction Link(string title, string iconKey, string url) =>
-            new(title, iconKey, string.Format(T.Shell_OpensInYourBrowser, title), OpenLinkCommand, url);
+        // A link with no address yet (the app's repo does not exist) has no row.
+        void Link(string title, string iconKey, string? url)
+        {
+            if (url is not null)
+                links.Add(new(title, iconKey, string.Format(T.Shell_OpensInYourBrowser, title), OpenLinkCommand, url));
+        }
     }
 
     /// <summary>

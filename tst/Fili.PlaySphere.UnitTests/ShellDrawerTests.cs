@@ -57,6 +57,23 @@ public class ShellDrawerTests
         shell.Find<ContentControl>("PageHost").GetVisualDescendants().OfType<ScrollViewer>()
             .First(s => s.VerticalScrollBarVisibility != ScrollBarVisibility.Disabled);
 
+    /// <summary>
+    /// The sidebar's links lead only to FiliArrochada's own pages: a row whose page does not exist
+    /// yet is left out, never sent to another project's site.
+    /// </summary>
+    [Fact]
+    public Task TheSidebarLinksOnlyToTheAppsOwnPages() => UiThread.RunAsync(() =>
+    {
+        var shell = Show(1440);
+        Assert.DoesNotContain(shell.Model.LinkMenu, a => a.Parameter is null && a.Title != "Quit");
+        var urls = shell.Model.LinkMenu.Select(a => a.Parameter).OfType<string>().ToList();
+        Assert.Contains("https://filiarrochada.github.io/support/", urls);
+        Assert.All(urls, url => Assert.True(
+            url.StartsWith("https://filiarrochada.github.io/") || url.StartsWith("https://github.com/FiliArrochada/Fili.PlaySphere/"),
+            $"{url} is not one of the app's own pages"));
+        shell.Window.Close();
+    });
+
     [Fact]
     public Task ASectionOpensWhereItWasScrolledWhenLeft() => UiThread.RunAsync(() =>
     {

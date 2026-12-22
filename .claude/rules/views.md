@@ -37,9 +37,9 @@ paths:
 - The footer holds the version line plus a manual collapse toggle (`IsSidebarCollapsed`,
   previewable with `PFS_COLLAPSE_SIDEBAR=1`). The store links fold under the Stores group's own
   arrow (`IsStoreListExpanded`).
-- The community/support rows open `AppLinks` URLs through `TopLevel.Launcher` — those constants
-  are placeholders pointing at the reference project (Heroic) until Fili.PlaySphere has pages of
-  its own.
+- The community/support rows open `AppLinks` URLs through `TopLevel.Launcher`, and only the app's
+  own pages: a link whose page does not exist yet is null and has no row, never another project's
+  page (`TheSidebarLinksOnlyToTheAppsOwnPages`).
 
 ## Dialogs
 

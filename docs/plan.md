@@ -6,18 +6,33 @@ What is built is in [built.md](built.md); a row moves there in the change that f
 
 Nothing in progress. Next candidates:
 
-- Translations, the rest (see Shell and the rest): the Domain models' text.
-- Bigscreen mode (Q1, step 2): `--bigscreen` or a setting; fullscreen, no window frame, a larger
-  focus highlight, A/B button hints; usable with no mouse.
+- Translations, the rest (see Shell and the rest): the Domain models' text, which a Portuguese
+  person now sees in English among Portuguese screens.
+- The Sunshine client's spike (D5, the riskiest part first): in `Fili.PlaySphere.Streaming` (C17), pair
+  with the Sunshine on this PC, launch an app, hold the encrypted ENet control channel and decode one
+  video frame. Written from Wolf's docs and the Wolf (MIT) and Moonshine (BSD-2) sources only,
+  never Moonlight's or Sunshine's (GPL-3). The go/no-go for the rest.
+- Bigscreen mode: `--bigscreen` or a setting; fullscreen, no window frame, a larger focus
+  highlight, A/B button hints; usable with no mouse.
 
 ## Planned
 
-### Streaming from a headless server (Q1)
+### Connecting to Sunshine (D1, D5)
 
-The server runs Sunshine and PlaySphere; clients connect with Moonlight. PlaySphere does no
-capture or encoding: Sunshine does, and it also covers store games, which open their own windows.
-The server needs a GPU, a virtual display or dummy HDMI plug, and a desktop that logs in
-automatically. In order, after gamepad input (built):
+PlaySphere's own client, in `Fili.PlaySphere.Streaming`, after the spike (see Next):
+
+- Pairing with a PIN, the host's app list with box art, launch, resume and quit.
+- A playable stream on desktop: input, Opus audio, frame pacing, recovery from lost packets.
+  Decoding through an LGPL FFmpeg loaded as a separate library (FFmpeg.AutoGen, MIT).
+- Android (MediaCodec) and iOS (VideoToolbox); the browser cannot speak UDP and would need a
+  relay server.
+
+### On the streaming host
+
+When PlaySphere itself runs on the machine Sunshine streams from, Sunshine does the capture and
+encoding, and it also covers store games, which open their own windows. The host needs a GPU, a
+virtual display or dummy HDMI plug, and a desktop that logs in automatically. In order, after
+gamepad input (built):
 
 - Bigscreen mode: see Next.
 - Return on game exit: track the launched game and bring PlaySphere back to the front when it
@@ -33,7 +48,7 @@ automatically. In order, after gamepad input (built):
 
 ### Gamepad
 
-- A gamepad service for the browser (the Gamepad API) and mobile heads, if they stay (Q3).
+- A gamepad service for the browser (the Gamepad API) and mobile heads, which stay (D3).
 
 ### Stores
 
@@ -64,18 +79,25 @@ automatically. In order, after gamepad input (built):
   composing the text from the models' facts through the `Localizer`, or row view models. Also
   text copied once into models (a store's backend status, "Local installs", imported games'
   descriptions) keeps the language it was written in, and dates and sizes are formatted with
-  fixed patterns. A second language waits on Q4.
-- The sidebar's community and support links point at Heroic's pages (Q2).
+  fixed patterns.
+- The Documentation, Community and Report a problem links come back once the app's GitHub repo
+  exists (D6, C18): set `AppLinks.Repository`, and enable Discussions there.
 
 ## Open bugs
 
-None recorded.
+- The Android Release build stops in the trimmer (`MSB4096`, found 2026-12-22): a
+  `Refit.Reflection` `TrimmerRootAssembly` item, from a package's build targets, has no
+  `RootMode`. Debug builds and runs (with `EmbedAssembliesIntoApk` to install by hand).
 
 ## Waiting on the owner or on hardware
 
 - Gamepad with a physical pad, through Sunshine and Moonlight, and on Linux: needs a pad and a
   Sunshine and Moonlight setup.
 - GOG sign-in against the live servers: needs the owner's GOG account.
-- The iOS app icon and the app itself on iOS: needs a Mac. Android: needs a device or emulator run.
-- Q1 (the streaming direction and its order), Q2 (the sidebar links), Q3 (the browser and mobile
-  heads), Q4 (the languages) in [decisions.md](decisions.md).
+- The iOS app icon and the app itself on iOS (D3): needs a Mac and an iOS device; nothing here
+  can run it.
+- Android on WSA-Next shows nothing to an agent: its window could not be found or captured, and
+  adb input never reaches an app. Looking at the screens and pressing through them needs a person
+  at this PC's desktop, or a real device.
+- The app's GitHub repo (D6), public (D7): creating it and the first push are the owner's steps.
+- The Sunshine spike's pairing: the PIN is entered by a person in Sunshine's web UI on this PC.
