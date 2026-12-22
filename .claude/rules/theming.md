@@ -12,7 +12,8 @@ paths:
 ## The UI is MudBlazor, drawn by the theme
 
 The look comes from the NuGet package `Fili.MudAvalonia.Theme` (assembly and `avares://` paths
-`Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props` (1.2.2, on Avalonia 12.2.2). It replaces
+`Fili.Theme.MudAvalonia`), pinned in `Directory.Packages.props`, where every Avalonia pin stays at or above the theme's
+minimum (raise them together, or restore fails with NU1605). It replaces
 `FluentTheme` and carries its own forked base, so there is no `Avalonia.Themes.*` reference here.
 Its public surface is its README's class list, `docs/controls.md` and `docs/mudblazor-parity.md`;
 write a screen as you would in MudBlazor and use the class the parity doc names.
@@ -101,8 +102,8 @@ the theme's tokens:
   raised surface that must stand off black keeps a line (the top bar, the popover, the dialog).
 - **A colour is seven tokens.** Every `Fili{Color}Color` a palette overrides comes with its
   `…ContrastTextColor`, `…HoverColor`, `…DarkenColor` and `…LightenColor`, its
-  `…TextColor` (the colour as text, 4.5:1; theme 1.1.0) and `…NonTextColor` (as a line or
-  glyph, 3:1; theme 1.2.0) - each the colour itself where it reads, else its hue lightened
+  `…TextColor` (the colour as text, 4.5:1) and `…NonTextColor` (as a line or
+  glyph, 3:1) - each the colour itself where it reads, else its hue lightened
   until it does, and `PaletteTokenTests` checks both are the palette's own - and
   `FiliActionDefaultColor` with `FiliActionDefaultHoverColor`; left out, a state keeps the
   theme's own value. The shades are derived as MudBlazor derives them (Hover the colour at 0x0F,
@@ -111,7 +112,7 @@ the theme's tokens:
   `FiliAvatarTextColor` and `FiliBadgeTextColor` are set too, so scrims, avatars and badges stay
   in the palette; high contrast's avatar text is black, as the theme's own high contrast has it,
   because a plain avatar's ground there is near-white: each palette sets
-  `FiliAvatarBackgroundColor`, which the theme paints a default avatar with since 1.1.0, to its
+  `FiliAvatarBackgroundColor`, which the theme paints a default avatar with, to its
   own lines-inputs (`PaletteTokenTests` checks 4.5:1 in both palettes).
 - **Drawer links are `FiliDrawerTextColor`**, as `.mud-nav-link` inherits the drawer's text
   colour; the active link is primary. Change the token, never a Foreground on the rows.
