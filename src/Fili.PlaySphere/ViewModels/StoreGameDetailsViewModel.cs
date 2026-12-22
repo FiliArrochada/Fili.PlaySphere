@@ -37,6 +37,10 @@ public partial class StoreGameDetailsViewModel : PageViewModel
     public ObservableCollection<StoreGame> MoreFromStore { get; }
 
     public string BackendText => Store?.Backend ?? "store backend";
-    public string InstallPathText => $"~/Games/Fili.PlaySphere/{Game.StoreId}/{Game.Id}";
+    /// <summary>Where the game really is; a demo game shows the made-up path of its universe.</summary>
+    public string InstallPathText =>
+        Game.InstallPath is { Length: > 0 } path ? path
+        : Game.IsReal ? "Not installed"
+        : $"~/Games/Fili.PlaySphere/{Game.StoreId}/{Game.Id}";
     public string DrmStatusText => Store?.DrmFree == true ? "DRM-free" : "Store DRM";
 }
