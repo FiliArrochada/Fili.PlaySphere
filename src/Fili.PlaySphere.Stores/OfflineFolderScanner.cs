@@ -234,7 +234,7 @@ public static class OfflineFolderScanner
                 rootId.GetString() is { } rootGameId && rootGameId != id)
                 return null;
 
-            string? exePath = null;
+            string? exePath = null, arguments = null, workingDirectory = null;
             if (root.TryGetProperty("playTasks", out var tasks) && tasks.ValueKind == JsonValueKind.Array)
             {
                 foreach (var task in tasks.EnumerateArray())
@@ -242,11 +242,16 @@ public static class OfflineFolderScanner
                     var path = task.TryGetProperty("path", out var pathProp) ? pathProp.GetString() : null;
                     if (string.IsNullOrEmpty(path))
                         continue;
-                    var full = Path.Combine(gameDir, path.Replace('\\', Path.DirectorySeparatorChar));
+                    var full = InGame(path);
                     var isPrimary = task.TryGetProperty("isPrimary", out var primary) &&
                                     primary.ValueKind == JsonValueKind.True;
                     if (exePath == null || isPrimary)
+                    {
                         exePath = full;
+                        arguments = task.TryGetProperty("arguments", out var args) ? args.GetString() : null;
+                        var folder = task.TryGetProperty("workingDir", out var dir) ? dir.GetString() : null;
+                        workingDirectory = string.IsNullOrEmpty(folder) ? null : InGame(folder);
+                    }
                     if (isPrimary)
                         break;
                 }
@@ -262,8 +267,13 @@ public static class OfflineFolderScanner
                 SizeMb = MeasureFolderMb(gameDir),
                 InstallPath = gameDir,
                 LaunchTarget = exePath,
+                LaunchArguments = arguments,
+                WorkingDirectory = workingDirectory,
                 CoverImageUrl = LocalArtwork.Find(gameDir) ?? $"gog:{id}",
             };
+
+            string InGame(string relative) => Path.GetFullPath(Path.Combine(gameDir,
+                relative.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar)));
         }
         catch
         {

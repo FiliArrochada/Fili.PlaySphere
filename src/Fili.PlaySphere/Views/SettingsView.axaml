@@ -204,6 +204,45 @@
                 </StackPanel>
             </Border>
 
+            <!-- ===== Streaming ===== -->
+            <Border Classes="paper outlined" Padding="16" IsVisible="{Binding CanHostStreams}">
+                <StackPanel Spacing="12">
+                    <ctrl:SectionHeader Title="{loc:Localize Settings_Streaming}"
+                                        Subtitle="{loc:Localize Settings_StreamingSubtitle}" />
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap"
+                               Text="{loc:Localize Settings_StreamingHelp}" />
+                    <Grid ColumnDefinitions="*,12,*">
+                        <TextBox Text="{Binding SunshineUsername}"
+                                 PlaceholderText="{loc:Localize Settings_SunshineUsername}"
+                                 AutomationProperties.Name="{loc:Localize Settings_SunshineUsername}" />
+                        <TextBox Grid.Column="2" Text="{Binding SunshinePassword}" PasswordChar="•"
+                                 PlaceholderText="{loc:Localize Settings_SunshinePassword}"
+                                 AutomationProperties.Name="{loc:Localize Settings_SunshinePassword}" />
+                    </Grid>
+                    <TextBlock Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}" TextWrapping="Wrap"
+                               Text="{Binding SunshineLoginHelp}" />
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <Button Classes="filled primary" Command="{Binding SyncSunshineCommand}"
+                                AutomationProperties.Name="{loc:Localize Settings_SunshineSync}">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Classes="start-icon" Data="{StaticResource IconRetry}" />
+                                <TextBlock Text="{loc:Localize Settings_SunshineSync}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="outlined" Command="{Binding RemoveFromSunshineCommand}"
+                                AutomationProperties.Name="{loc:Localize Settings_SunshineRemove}">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Classes="start-icon" Data="{StaticResource IconTrash}" />
+                                <TextBlock Text="{loc:Localize Settings_SunshineRemove}" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                    <TextBlock TextWrapping="Wrap" Text="{Binding SunshineStatus}"
+                               IsVisible="{Binding SunshineStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                               AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Border>
+
             <!-- ===== Saves & sync ===== -->
             <Border Classes="paper outlined" Padding="16">
                 <StackPanel Spacing="6">

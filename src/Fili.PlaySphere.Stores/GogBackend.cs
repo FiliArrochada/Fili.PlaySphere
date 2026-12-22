@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace Fili.PlaySphere.Stores;
@@ -55,6 +56,13 @@ public sealed class GogBackend : IStoreBackend, ISupportsOfflineFolders, ISuppor
                     Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
                     "GOG Galaxy", "Games"));
                 folders.Add(@"C:\GOG Games");
+
+                // The library folder chosen in Galaxy's settings, wherever it is.
+                var library = GalaxyLibraryFolder(Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                    "GOG.com", "Galaxy", "config.json"));
+                if (library != null)
+                    folders.Add(library);
             }
             else
             {
@@ -62,7 +70,28 @@ public sealed class GogBackend : IStoreBackend, ISupportsOfflineFolders, ISuppor
                 folders.Add(Path.Combine(home, "GOG Games"));
                 folders.Add(Path.Combine(home, "Games", "gog"));
             }
-            return folders;
+            return folders.Select(Path.TrimEndingDirectorySeparator)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+    }
+
+    /// <summary>The library folder GOG Galaxy's own config file names, or null when there is none.</summary>
+    public static string? GalaxyLibraryFolder(string configFile)
+    {
+        try
+        {
+            if (!File.Exists(configFile))
+                return null;
+            using var doc = JsonDocument.Parse(File.ReadAllText(configFile));
+            var path = doc.RootElement.TryGetProperty("libraryPath", out var value) &&
+                       value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
+            return string.IsNullOrWhiteSpace(path) ? null : path;
+        }
+        catch
+        {
+            return null; // unreadable or an unknown shape: the usual folders still count
         }
     }
 
@@ -120,6 +149,8 @@ public sealed class GogBackend : IStoreBackend, ISupportsOfflineFolders, ISuppor
                     SizeMb = game.SizeMb > 0 ? game.SizeMb : existing.SizeMb,
                     InstallPath = game.InstallPath,
                     LaunchTarget = game.LaunchTarget,
+                    LaunchArguments = game.LaunchArguments,
+                    WorkingDirectory = game.WorkingDirectory,
                     CoverImageUrl = game.CoverImageUrl ?? existing.CoverImageUrl,
                     IsOffline = game.IsOffline,
                 };
@@ -143,7 +174,8 @@ public sealed class GogBackend : IStoreBackend, ISupportsOfflineFolders, ISuppor
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = game.LaunchTarget,
-                    WorkingDirectory = Path.GetDirectoryName(game.LaunchTarget) ?? "",
+                    Arguments = game.LaunchArguments ?? "",
+                    WorkingDirectory = game.WorkingDirectory ?? Path.GetDirectoryName(game.LaunchTarget) ?? "",
                     UseShellExecute = true
                 });
                 return Task.FromResult(new LaunchResult(true, $"Launching “{game.Title}” (DRM-free)."));

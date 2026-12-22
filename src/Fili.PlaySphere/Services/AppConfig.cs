@@ -40,6 +40,11 @@ public sealed class AppConfig
     /// </summary>
     public string? Language { get; set; }
 
+    /// <summary>
+    /// The port of Sunshine's web UI on this machine, when its base port was changed: one above it.
+    /// </summary>
+    public int SunshinePort { get; set; } = 47990;
+
     /// <summary>Folders scanned for offline GOG installs.</summary>
     public List<string> GogOfflineFolders { get; set; } = new();
 

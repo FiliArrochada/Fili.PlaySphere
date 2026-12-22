@@ -77,6 +77,9 @@ One shared UI project plus thin bootstrap heads, and UI-free class libraries, al
   **The app ships no FFmpeg (D10):** `Decoding/` loads the person's own libavcodec through its own
   small binding (C24), so never add an FFmpeg package, bundle its libraries or look in another
   application's folder; tests that decode set `PLAYSPHERE_FFMPEG` to a folder or skip.
+  `SunshineApps`/`SunshineGameSync` are the other direction: they list the library in the Sunshine
+  on this machine, whose apps run the Desktop head's `--launch <store:id>` (`GameLauncher`). An app
+  there is ours only by that command, so **changing its shape orphans every synced app.**
 - **Fili.PlaySphere.Translations** — the UI's text, referencing nothing: `IMessages` is a partial
   interface split by area (`Interfaces/Messages/IMessages.<Area>.cs`), `ITranslations` adds the
   language's codes, and each language is one partial class (`Languages/English/English.<Area>.cs`)

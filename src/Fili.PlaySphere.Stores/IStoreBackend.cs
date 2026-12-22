@@ -52,6 +52,12 @@ public sealed record BackendGame
     /// <summary>Backend-specific launch payload (exe path, app name, …).</summary>
     public string? LaunchTarget { get; init; }
 
+    /// <summary>Command-line arguments for an executable <see cref="LaunchTarget"/> (a DOSBox game's config, …).</summary>
+    public string? LaunchArguments { get; init; }
+
+    /// <summary>The folder the executable starts in; its own folder when null.</summary>
+    public string? WorkingDirectory { get; init; }
+
     /// <summary>
     /// Store artwork URL (or local file path) for this game, when the backend
     /// knows one: Steam library art from the CDN, Epic keyImages from

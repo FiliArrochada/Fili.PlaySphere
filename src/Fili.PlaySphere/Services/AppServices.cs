@@ -1,6 +1,8 @@
 using Fili.PlaySphere.Content;
 using Fili.PlaySphere.DemoContent;
 using Fili.PlaySphere.Services.Gamepad;
+using Fili.PlaySphere.Stores;
+using Fili.PlaySphere.Streaming;
 
 namespace Fili.PlaySphere.Services;
 
@@ -41,6 +43,11 @@ public class AppServices
         CoverImages = new CoverImageService(Config);
         CoverImages.Watch(Stores.Games);
 
+        Sunshine = new SunshineSyncService(Stores, CoverImages,
+            new SunshineLoginStore(AppConfig.ConfigDirectory, SessionProtector.ForThisPlatform()),
+            login => new SunshineApps(login.Username, login.Password, Config.SunshinePort),
+            SunshineSyncService.DesktopExecutable());
+
         // Local store detection + import at startup, so the library can list installed
         // games without visiting Stores first. Idempotent, offline-only: account
         // libraries are still gated on AppConfig.AutoSyncStoresOnLaunch.
@@ -62,5 +69,6 @@ public class AppServices
     public IEmulationService Emulation { get; }
     public FilePickerService FilePicker { get; }
     public CoverImageService CoverImages { get; }
+    public SunshineSyncService Sunshine { get; }
     public GamepadNavigator GamepadNavigator { get; }
 }

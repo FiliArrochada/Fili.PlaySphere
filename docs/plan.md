@@ -47,9 +47,8 @@ gamepad input (built):
 - Linux launching: GOG `.exe` files through Wine or Proton (`umu-launcher`) and the standard Linux
   GOG folders, preferring native builds; a Wine/Proton path for legendary and nile in Settings.
   Prove it on a Linux test machine. A Windows server needs none of this.
-- Sunshine sync: push each installed game into Sunshine's app list through its local API (port
-  47990), with cover art and `--launch <gameId>`, so Moonlight shows the library as tiles; also
-  `--exit-with-game` and a Settings → Streaming page.
+- Sunshine sync, the rest (the sync itself is built, D8): emulated games (ROMs), which `--launch`
+  cannot start yet, and syncing by itself when the installed games change.
 
 ### Gamepad
 
@@ -102,6 +101,9 @@ the first Android release.
 
 - Gamepad with a physical pad, through Sunshine and Moonlight, and on Linux: needs a pad and a
   Sunshine and Moonlight setup.
+- A synced game played through Moonlight: that it starts, that the stream ends when it is closed,
+  and what happens to the game when the stream is quit first. Needs the owner's Sunshine login,
+  typed into Settings → Streaming, and a Moonlight client.
 - GOG sign-in against the live servers: needs the owner's GOG account.
 - The iOS app icon and the app itself on iOS (D3): needs a Mac and an iOS device; nothing here
   can run it.

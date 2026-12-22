@@ -36,6 +36,12 @@ public partial class StoreGame : ObservableObject
     /// <summary>Backend-specific launch payload (steam appid, legendary app name, exe path…).</summary>
     public string? LaunchTarget { get; init; }
 
+    /// <summary>Command-line arguments for an executable <see cref="LaunchTarget"/>.</summary>
+    public string? LaunchArguments { get; init; }
+
+    /// <summary>The folder the executable starts in; its own folder when null.</summary>
+    public string? WorkingDirectory { get; init; }
+
     /// <summary>
     /// Store artwork for this game (http(s) URL or a local file path), the way
     /// Heroic uses art_square/art_cover from store metadata. Null for demo and

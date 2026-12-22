@@ -1,6 +1,9 @@
 ﻿using System;
+using System.Threading.Tasks;
 using Avalonia;
+using Fili.PlaySphere.Services;
 using Fili.PlaySphere.Services.Gamepad;
+using Fili.PlaySphere.Stores;
 
 namespace Fili.PlaySphere.Desktop;
 
@@ -10,7 +13,7 @@ sealed class Program
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.
     [STAThread]
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
         // dotnet run --project ... -c Debug_DataTest -- --capture <dir> [--high-contrast] [--width <px>]
         //
@@ -25,13 +28,26 @@ sealed class Program
                 capture + 1 < args.Length ? args[capture + 1] : "screenshots",
                 highContrast: Array.IndexOf(args, "--high-contrast") >= 0,
                 width: width >= 0 && width + 1 < args.Length && double.TryParse(args[width + 1], out var w) ? w : 1440);
-            return;
+            return 0;
+        }
+
+        // --launch <store:id> starts one installed game with no window and ends when the game is
+        // closed: what Sunshine runs for a game that Settings listed in it.
+        var launch = Array.IndexOf(args, "--launch");
+        if (launch >= 0)
+        {
+            var launcher = new GameLauncher(StoreService.DefaultBackends(AppConfig.Load()), new GameProcessWatcher());
+            var error = Task.Run(() => launcher.RunAsync(launch + 1 < args.Length ? args[launch + 1] : "")).GetAwaiter().GetResult();
+            if (error == null)
+                return 0;
+            Console.Error.WriteLine(error);
+            return 1;
         }
 
         // Controllers, read through SDL3 (including a streaming client's virtual pad).
         GamepadInput.Factory = () => new SdlGamepadService();
 
-        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.

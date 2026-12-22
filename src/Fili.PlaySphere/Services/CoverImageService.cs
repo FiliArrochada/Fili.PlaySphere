@@ -88,6 +88,17 @@ public sealed class CoverImageService
             await Dispatcher.UIThread.InvokeAsync(() => game.CoverImage = image);
     }
 
+    /// <summary>A game's store artwork as a PNG, or null when it has none (or it may not be downloaded).</summary>
+    public async Task<byte[]?> GetPngAsync(StoreGame game)
+    {
+        if (string.IsNullOrWhiteSpace(game.CoverImageUrl) ||
+            await ResolveAsync(game.CoverImageUrl) is not Bitmap bitmap)
+            return null;
+        using var stream = new MemoryStream();
+        bitmap.Save(stream, PngBitmapEncoderOptions.Default);
+        return stream.ToArray();
+    }
+
     private Task<IImage?> ResolveAsync(string source)
     {
         lock (_inFlight)

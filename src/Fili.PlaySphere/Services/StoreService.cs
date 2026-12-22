@@ -100,7 +100,7 @@ public class StoreService : IStoreService
         _notifications = notifications;
         _localizer = localizer;
         _config = config;
-        _backends = (backends ?? DefaultBackends(config)).ToDictionary(b => b.StoreId);
+        _backends = (backends ?? CreateBackends(config)).ToDictionary(b => b.StoreId);
 
         // A store's description and folder hint are fixed when it is made; a screen showing them
         // reads DescriptionFor/OfflineImportHintFor, so it follows a language change.
@@ -194,8 +194,11 @@ public class StoreService : IStoreService
     public IEnumerable<StoreGame> GamesForStore(string storeId) =>
         Games.Where(g => g.StoreId == storeId);
 
+    /// <summary>Makes the backends of a service given none; the tests replace it, to stay off this machine's own games.</summary>
+    internal static Func<AppConfig?, IReadOnlyList<IStoreBackend>> CreateBackends { get; set; } = DefaultBackends;
+
     /// <summary>Backends sharing one token store, seeded with configured offline folders.</summary>
-    private static IEnumerable<IStoreBackend> DefaultBackends(AppConfig? config)
+    public static IReadOnlyList<IStoreBackend> DefaultBackends(AppConfig? config)
     {
         var tokens = new TokenStore();
         return new IStoreBackend[]
@@ -543,6 +546,8 @@ public class StoreService : IStoreService
                 BackendGameId = game.Id,
                 InstallPath = game.InstallPath,
                 LaunchTarget = game.LaunchTarget,
+                LaunchArguments = game.LaunchArguments,
+                WorkingDirectory = game.WorkingDirectory,
                 CoverImageUrl = game.CoverImageUrl,
                 InstallState = game.Installed ? InstallState.Installed : InstallState.NotInstalled,
                 LastPlayed = game.LastPlayed,
@@ -628,6 +633,8 @@ public class StoreService : IStoreService
             Id = game.BackendGameId,
             Title = game.Title,
             LaunchTarget = game.LaunchTarget ?? game.BackendGameId,
+            LaunchArguments = game.LaunchArguments,
+            WorkingDirectory = game.WorkingDirectory,
             InstallPath = game.InstallPath
         });
 

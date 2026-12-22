@@ -252,4 +252,28 @@ public sealed class StoreBackendTests : IDisposable
         Assert.Equal("gog:111", game.CoverImageUrl);
         Assert.Null(OfflineFolderScanner.ParseGogInfo(Path.Combine(_root, "Gog", "Swan", "goggame-222.info"), Path.Combine(_root, "Gog", "Swan")));
     }
+
+    [Fact]
+    public async Task AGogGameKeepsItsArgumentsAndTheFolderItStartsIn()
+    {
+        Exe("Gog/Heron/DOSBOX/dosbox.exe");
+        Write("Gog/Heron/goggame-333.info", """
+            { "gameId": "333", "name": "Heron",
+              "playTasks": [ { "path": "DOSBOX\\dosbox.exe", "arguments": "-conf \"..\\heron.conf\"", "workingDir": "DOSBOX", "isPrimary": true } ] }
+            """);
+
+        var game = Assert.Single(await new GogBackend(new[] { Path.Combine(_root, "Gog") }).GetGamesAsync());
+
+        Assert.Equal("-conf \"..\\heron.conf\"", game.LaunchArguments);
+        Assert.Equal(Path.Combine(_root, "Gog", "Heron", "DOSBOX"), game.WorkingDirectory);
+    }
+
+    [Fact]
+    public void GalaxysOwnConfigNamesTheLibraryFolder()
+    {
+        Assert.Equal(@"D:\GogGames", GogBackend.GalaxyLibraryFolder(Write("galaxy.json", """{ "libraryPath": "D:\\GogGames" }""")));
+        Assert.Null(GogBackend.GalaxyLibraryFolder(Write("none.json", """{ "libraryPath": -1 }""")));
+        Assert.Null(GogBackend.GalaxyLibraryFolder(Write("broken.json", "{")));
+        Assert.Null(GogBackend.GalaxyLibraryFolder(Path.Combine(_root, "missing.json")));
+    }
 }

@@ -11,6 +11,10 @@ Real store backends behind `IStoreBackend` (probe/list/launch):
 - `LegendaryBackend` / `NileBackend` — read those CLIs' config dirs; launch via the CLI.
 - `GogBackend` — `goggame-*.info` scan + direct exe launch.
 
+**Another launcher is always optional unless the store requires it (D9).** A game that can run on
+its own is started by its executable, never through its store's launcher: GOG never needs Galaxy,
+whose config is only read as a hint to where the games are. Steam games go through the Steam client.
+
 All fail-soft. Constructor overrides pin roots/config dirs for testing — **an override must never
 fall back to machine-wide paths.**
 

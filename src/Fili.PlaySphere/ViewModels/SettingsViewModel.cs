@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -5,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fili.PlaySphere.Models;
 using Fili.PlaySphere.Services;
+using Fili.PlaySphere.Streaming;
 using Fili.PlaySphere.Translations;
 
 namespace Fili.PlaySphere.ViewModels;
@@ -74,6 +76,9 @@ public partial class SettingsViewModel : PageViewModel
         _loadDemoContent = services.Config.LoadDemoContent;
         _autoSyncStores = services.Config.AutoSyncStoresOnLaunch;
         _downloadCoverArt = services.Config.DownloadCoverArt;
+        var sunshine = services.Sunshine.Logins.Load();
+        _sunshineUsername = sunshine?.Username ?? "";
+        _sunshinePassword = sunshine?.Password ?? "";
 
         // Real emulator cores first, then the demo universe's fictional cores.
         Cores = new ObservableCollection<CoreInfo>(
@@ -204,6 +209,62 @@ public partial class SettingsViewModel : PageViewModel
 
     [RelayCommand]
     private void ManageStores() => AppCommands.OpenSection.Execute("Stores");
+
+    // ---- Streaming: this machine's Sunshine ----
+    public bool CanHostStreams => _services.Sunshine.IsSupported;
+
+    public string SunshineLoginHelp => _services.Sunshine.Logins.CanRemember
+        ? T.Settings_SunshineLoginHelp
+        : T.Settings_SunshineLoginNotKeptHelp;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SyncSunshineCommand), nameof(RemoveFromSunshineCommand))]
+    private string _sunshineUsername;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SyncSunshineCommand), nameof(RemoveFromSunshineCommand))]
+    private string _sunshinePassword;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SyncSunshineCommand), nameof(RemoveFromSunshineCommand))]
+    private bool _isSunshineBusy;
+
+    /// <summary>How the last sync went; null before the first.</summary>
+    [ObservableProperty] private string? _sunshineStatus;
+
+    private bool CanReachSunshine =>
+        !IsSunshineBusy && !string.IsNullOrWhiteSpace(SunshineUsername) && !string.IsNullOrEmpty(SunshinePassword);
+
+    [RelayCommand(CanExecute = nameof(CanReachSunshine))]
+    private Task SyncSunshine() => WithSunshineAsync(_services.Sunshine.SyncAsync);
+
+    [RelayCommand(CanExecute = nameof(CanReachSunshine))]
+    private Task RemoveFromSunshine() => WithSunshineAsync(async login => await _services.Sunshine.RemoveAsync(login));
+
+    private async Task WithSunshineAsync(Func<SunshineLogin, Task<GameSyncResult?>> action)
+    {
+        IsSunshineBusy = true;
+        SunshineStatus = T.Settings_SunshineWorking;
+        try
+        {
+            var result = await action(new SunshineLogin(SunshineUsername.Trim(), SunshinePassword));
+            SunshineStatus = result == null
+                ? T.Settings_SunshineNoGames
+                : string.Format(T.Settings_SunshineSynced, result.Added, result.Updated, result.Removed);
+        }
+        catch (SunshineLoginException)
+        {
+            SunshineStatus = T.Settings_SunshineLoginRefused;
+        }
+        catch (Exception ex)
+        {
+            SunshineStatus = string.Format(T.Settings_SunshineFailed, ex.Message);
+        }
+        finally
+        {
+            IsSunshineBusy = false;
+        }
+    }
 
     // ---- Saves & sync ----
     [ObservableProperty] private bool _autoSyncSaves;

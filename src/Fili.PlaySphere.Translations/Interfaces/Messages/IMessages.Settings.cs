@@ -54,6 +54,22 @@ public partial interface IMessages
     string Settings_ReduceMotionShortHelp { get; }
     string Settings_SavesAndSync { get; }
     string Settings_Settings { get; }
+    string Settings_Streaming { get; }
+    string Settings_StreamingHelp { get; }
+    string Settings_StreamingSubtitle { get; }
+    /// <summary>Takes {0}: what went wrong, as the system words it.</summary>
+    string Settings_SunshineFailed { get; }
+    string Settings_SunshineLoginHelp { get; }
+    string Settings_SunshineLoginNotKeptHelp { get; }
+    string Settings_SunshineLoginRefused { get; }
+    string Settings_SunshineNoGames { get; }
+    string Settings_SunshinePassword { get; }
+    string Settings_SunshineRemove { get; }
+    string Settings_SunshineSync { get; }
+    /// <summary>Takes {0}: games added, {1}: updated, {2}: removed.</summary>
+    string Settings_SunshineSynced { get; }
+    string Settings_SunshineUsername { get; }
+    string Settings_SunshineWorking { get; }
     string Settings_SyncNow { get; }
     string Settings_SystemLanguage { get; }
     string Settings_Theme { get; }
