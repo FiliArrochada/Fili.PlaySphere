@@ -4,14 +4,13 @@ What is built is in [built.md](built.md); a row moves there in the change that f
 
 ## Next
 
-Nothing in progress. Next candidates:
+Nothing in progress. Everything here makes the app work for real on this PC; publishing waits at
+the end (C19). Next candidates:
 
+- The Sunshine client proper (D5): the spike passed (built.md), so a stream a person can watch
+  and play, below.
 - Translations, the rest (see Shell and the rest): the Domain models' text, which a Portuguese
   person now sees in English among Portuguese screens.
-- The Sunshine client's spike (D5, the riskiest part first): in `Fili.PlaySphere.Streaming` (C17), pair
-  with the Sunshine on this PC, launch an app, hold the encrypted ENet control channel and decode one
-  video frame. Written from Wolf's docs and the Wolf (MIT) and Moonshine (BSD-2) sources only,
-  never Moonlight's or Sunshine's (GPL-3). The go/no-go for the rest.
 - Bigscreen mode: `--bigscreen` or a setting; fullscreen, no window frame, a larger focus
   highlight, A/B button hints; usable with no mouse.
 
@@ -19,11 +18,14 @@ Nothing in progress. Next candidates:
 
 ### Connecting to Sunshine (D1, D5)
 
-PlaySphere's own client, in `Fili.PlaySphere.Streaming`, after the spike (see Next):
+PlaySphere's own client, in `Fili.PlaySphere.Streaming` (C17, C20), on what the spike built:
 
-- Pairing with a PIN, the host's app list with box art, launch, resume and quit.
-- A playable stream on desktop: input, Opus audio, frame pacing, recovery from lost packets.
-  Decoding through an LGPL FFmpeg loaded as a separate library (FFmpeg.AutoGen, MIT).
+- Pairing with a PIN in the app (the spike's pairing runs from a script), the host's app list
+  with box art, launch, resume and quit.
+- A playable stream on desktop: Reed-Solomon FEC repair (specified and its math checked, not
+  written), input, Opus audio, frame pacing, IDR requests after loss. Decoding through an LGPL
+  FFmpeg loaded as a separate library (FFmpeg.AutoGen, MIT).
+- A host on another machine: the spike ran against this PC's own Sunshine over loopback.
 - Android (MediaCodec) and iOS (VideoToolbox); the browser cannot speak UDP and would need a
   relay server.
 
@@ -81,6 +83,12 @@ gamepad input (built):
   descriptions) keeps the language it was written in, and dates and sizes are formatted with
   fixed patterns.
 
+### Publishing, last (C19)
+
+Only when the app is ready to deploy: signed release builds and installers, an update feed,
+store listings and a page for the app. The Android Release build's trimmer bug (below) blocks
+the first Android release.
+
 ## Open bugs
 
 - The Android Release build stops in the trimmer (`MSB4096`, found 2026-12-22): a
@@ -97,4 +105,5 @@ gamepad input (built):
 - Android on WSA-Next shows nothing to an agent: its window could not be found or captured, and
   adb input never reaches an app. Looking at the screens and pressing through them needs a person
   at this PC's desktop, or a real device.
-- The Sunshine spike's pairing: the PIN is entered by a person in Sunshine's web UI on this PC.
+- Pairing with a Sunshine host: the PIN is entered by a person in Sunshine's web UI (done once
+  for the spike on this PC; the pairing is kept).
