@@ -61,11 +61,14 @@ One shared UI project plus thin bootstrap heads, and UI-free class libraries, al
   account** (probing and `includeAccountLibrary: false` are offline-only, account contact at launch
   is opt-in), and **local games never require a store connection**. Details in `.claude/rules/stores.md`.
 - **Fili.PlaySphere.Emulation** — `IEmulatorCore` abstractions every console core implements (frame
-  stepping, 0xAARRGGBB framebuffer, `EmulatorButton`, battery-RAM persistence). net10.0, **no
+  stepping, 0xAARRGGBB framebuffer, `EmulatorButton`, battery-RAM persistence, save states). net10.0, **no
   Avalonia dependency — keep it that way.**
 - **Fili.PlaySphere.Emulation.GameBoy** — DMG+CGB core (SM83 interpreter, MBC1/2/3/5, scanline PPU,
-  timer, joypad, HDMA, double speed). APU is a register stub; not yet validated against
-  Blargg/mooneye test ROMs. GBA is ARM hardware — a separate future core, never this one.
+  hardware timer, joypad, HDMA, double speed, MBC3 clock, versioned save states). APU is a register
+  stub. `GameBoyTestRomTests` runs the mooneye ROMs it passes (`tst/.../TestRoms/mooneye`, MIT):
+  **vendor only a ROM the core passes, with its licence**, and never a ROM with no licence. A change to
+  a state-carrying field must change `Save`/`Load` and bump `GameBoyMachine.StateVersion`. GBA is ARM
+  hardware — a separate future core, never this one.
 
 All frontend features live in **Fili.PlaySphere**:
 

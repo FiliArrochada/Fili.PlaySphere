@@ -27,6 +27,12 @@ public sealed class Mmu
     private int _hdmaBlocksRemaining;
     private bool _hdmaActive;
 
+    /// <summary>
+    /// A byte the game shifted out of the link port. Nothing is connected; hardware test ROMs
+    /// print their results this way.
+    /// </summary>
+    public event Action<byte>? SerialSent;
+
     public byte InterruptFlags { get; set; } = 0xE1;
     public byte InterruptEnable { get; set; }
 
@@ -199,6 +205,7 @@ public sealed class Mmu
                 // No link cable: a started transfer completes instantly with 0xFF.
                 if ((value & 0x80) != 0)
                 {
+                    SerialSent?.Invoke(_serialData);
                     _serialData = 0xFF;
                     _serialControl = (byte)(value & 0x7F);
                     RequestInterrupt(3);

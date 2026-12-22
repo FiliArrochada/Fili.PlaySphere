@@ -15,6 +15,12 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
   </ItemGroup>
 
+  <!-- Hardware test ROMs from the mooneye test suite (MIT, its LICENSE beside them), run by
+       GameBoyTestRomTests. -->
+  <ItemGroup>
+    <None Include="TestRoms\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\Fili.PlaySphere\Fili.PlaySphere.csproj" />
   </ItemGroup>

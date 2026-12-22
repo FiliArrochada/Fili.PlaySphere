@@ -29,6 +29,13 @@ public sealed class GameBoyMachine
 
     public uint[] FrameBuffer => _mmu.Ppu.FrameBuffer;
 
+    /// <summary>Bytes the game sends out of the link port (nothing is connected).</summary>
+    public event Action<byte>? SerialSent
+    {
+        add => _mmu.SerialSent += value;
+        remove => _mmu.SerialSent -= value;
+    }
+
     public void LoadCartridge(Cartridge cartridge)
     {
         Cartridge = cartridge;

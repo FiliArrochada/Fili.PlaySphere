@@ -1,81 +1,133 @@
 namespace Fili.PlaySphere.Emulation.GameBoy;
 
-/// <summary>DIV/TIMA/TMA/TAC timer unit. Runs at the CPU clock.</summary>
+/// <summary>
+/// DIV/TIMA/TMA/TAC timer unit, built as the hardware is: one 16-bit counter runs at the CPU
+/// clock, DIV is its upper byte, and TIMA counts each falling edge of the counter bit TAC selects
+/// (ANDed with the enable bit). So writing DIV or TAC can tick TIMA, as on a real console, and an
+/// overflow leaves TIMA at zero for one M-cycle before TMA is loaded and the interrupt raised.
+/// </summary>
 public sealed class GbTimer
 {
-    private int _divCounter;
-    private int _timaCounter;
+    private ushort _counter;
+    private byte _tima;
+    private byte _tac;
+    // M-cycles until an overflowed TIMA loads TMA (1 → reload on the next M-cycle); 0 when idle.
+    private int _reloadIn;
+    // True during the M-cycle in which TMA was just loaded: TIMA writes are ignored then.
+    private bool _reloading;
 
-    public byte Div { get; private set; }
-    public byte Tima { get; set; }
-    public byte Tma { get; set; }
-    public byte Tac { get; set; }
+    public byte Div => (byte)(_counter >> 8);
+
+    public byte Tima
+    {
+        get => _tima;
+        set
+        {
+            if (_reloading)
+                return;
+            _tima = value;
+            _reloadIn = 0; // a write in the zero cycle cancels the reload and its interrupt
+        }
+    }
+
+    private byte _tma;
+
+    public byte Tma
+    {
+        get => _tma;
+        set
+        {
+            _tma = value;
+            if (_reloading)
+                _tima = value; // TMA written in the reload cycle goes straight through
+        }
+    }
+
+    public byte Tac
+    {
+        get => (byte)(0xF8 | _tac);
+        set
+        {
+            var before = Signal();
+            _tac = (byte)(value & 0x07);
+            if (before && !Signal())
+                Increment();
+        }
+    }
 
     /// <summary>Raised when TIMA overflows (requests the timer interrupt).</summary>
     public event System.Action? Overflow;
 
     public void Reset()
     {
-        Div = 0xAB;
-        Tima = 0;
-        Tma = 0;
-        Tac = 0xF8;
-        _divCounter = 0;
-        _timaCounter = 0;
+        _counter = 0xABCC; // DIV reads 0xAB after the DMG boot ROM
+        _tima = 0;
+        _tma = 0;
+        _tac = 0;
+        _reloadIn = 0;
+        _reloading = false;
     }
 
     public void ResetDiv()
     {
-        Div = 0;
-        _divCounter = 0;
+        var before = Signal();
+        _counter = 0;
+        if (before)
+            Increment();
     }
 
     internal void Save(System.IO.BinaryWriter w)
     {
-        w.Write(_divCounter); w.Write(_timaCounter);
-        w.Write(Div); w.Write(Tima); w.Write(Tma); w.Write(Tac);
+        w.Write(_counter); w.Write(_tima); w.Write(_tma); w.Write(_tac);
+        w.Write(_reloadIn); w.Write(_reloading);
     }
 
     internal void Load(System.IO.BinaryReader r)
     {
-        _divCounter = r.ReadInt32(); _timaCounter = r.ReadInt32();
-        Div = r.ReadByte(); Tima = r.ReadByte(); Tma = r.ReadByte(); Tac = r.ReadByte();
+        _counter = r.ReadUInt16(); _tima = r.ReadByte(); _tma = r.ReadByte(); _tac = r.ReadByte();
+        _reloadIn = r.ReadInt32(); _reloading = r.ReadBoolean();
     }
 
-    private int TimaPeriod => (Tac & 0x03) switch
+    private int SelectedBit => (_tac & 0x03) switch
     {
-        0 => 1024, // 4096 Hz
-        1 => 16,   // 262144 Hz
-        2 => 64,   // 65536 Hz
-        _ => 256   // 16384 Hz
+        0 => 9, // 4096 Hz
+        1 => 3, // 262144 Hz
+        2 => 5, // 65536 Hz
+        _ => 7  // 16384 Hz
     };
 
+    private bool Signal() => (_tac & 0x04) != 0 && ((_counter >> SelectedBit) & 1) != 0;
+
+    private void Increment()
+    {
+        if (_tima == 0xFF)
+        {
+            _tima = 0;
+            _reloadIn = 1;
+        }
+        else
+        {
+            _tima++;
+        }
+    }
+
+    /// <summary>Advances by CPU cycles, one M-cycle (4) at a time.</summary>
     public void Tick(int cycles)
     {
-        _divCounter += cycles;
-        while (_divCounter >= 256)
+        for (var done = 0; done < cycles; done += 4)
         {
-            _divCounter -= 256;
-            Div++;
-        }
-
-        if ((Tac & 0x04) == 0)
-            return;
-
-        _timaCounter += cycles;
-        var period = TimaPeriod;
-        while (_timaCounter >= period)
-        {
-            _timaCounter -= period;
-            if (Tima == 0xFF)
+            _reloading = false;
+            if (_reloadIn > 0 && --_reloadIn == 0)
             {
-                Tima = Tma;
+                _tima = _tma;
+                _reloading = true;
                 Overflow?.Invoke();
             }
-            else
-            {
-                Tima++;
-            }
+
+            var before = Signal();
+            _counter += 4;
+            if (before && !Signal())
+                Increment();
         }
     }
 }
