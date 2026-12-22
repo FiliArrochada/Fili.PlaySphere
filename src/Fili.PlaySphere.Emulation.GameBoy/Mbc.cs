@@ -151,15 +151,20 @@ internal sealed class Mbc2 : IMbc
     }
 }
 
-/// <summary>MBC3. The real-time clock is stubbed (reads back zero).</summary>
+/// <summary>MBC3, with the real-time clock when the cartridge has one.</summary>
 internal sealed class Mbc3 : IMbc
 {
     private readonly Cartridge _cart;
+    private readonly Rtc? _rtc;
     private bool _ramEnabled;
     private int _romBank = 1;
     private int _ramBank; // 0-3 RAM, 8-C RTC registers
 
-    public Mbc3(Cartridge cart) => _cart = cart;
+    public Mbc3(Cartridge cart, Rtc? rtc = null)
+    {
+        _cart = cart;
+        _rtc = rtc;
+    }
 
     public byte ReadRom(ushort address)
     {
@@ -184,17 +189,19 @@ internal sealed class Mbc3 : IMbc
                 _ramBank = value & 0x0F;
                 break;
             case 0x6000:
-                // RTC latch — stubbed.
+                _rtc?.WriteLatch(value);
                 break;
         }
     }
+
+    private bool RtcSelected => _ramBank is >= 0x08 and <= 0x0C;
 
     public byte ReadRam(ushort address)
     {
         if (!_ramEnabled)
             return 0xFF;
         if (_ramBank >= 0x08)
-            return 0; // RTC register stub
+            return RtcSelected && _rtc != null ? _rtc.Read(_ramBank) : (byte)0xFF;
         if (_cart.Ram.Length == 0)
             return 0xFF;
         var offset = (_ramBank * 0x2000 + (address - 0xA000)) % _cart.Ram.Length;
@@ -203,7 +210,15 @@ internal sealed class Mbc3 : IMbc
 
     public void WriteRam(ushort address, byte value)
     {
-        if (!_ramEnabled || _ramBank >= 0x08 || _cart.Ram.Length == 0)
+        if (!_ramEnabled)
+            return;
+        if (_ramBank >= 0x08)
+        {
+            if (RtcSelected)
+                _rtc?.Write(_ramBank, value);
+            return;
+        }
+        if (_cart.Ram.Length == 0)
             return;
         var offset = (_ramBank * 0x2000 + (address - 0xA000)) % _cart.Ram.Length;
         _cart.Ram[offset] = value;
