@@ -24,24 +24,19 @@ namespace Fili.PlaySphere.Desktop;
 /// </summary>
 internal sealed unsafe class SdlGamepadService : IGamepadService
 {
-    // Stick → D-pad: a direction presses past PressAt and lets go below ReleaseAt, so a stick
-    // resting near the threshold does not chatter.
-    private const short PressAt = 16000;
-    private const short ReleaseAt = 11000;
-    private const uint StickSource = 0x8000_0000;
-
     private readonly Thread _thread;
     private volatile bool _stopping;
 
     // SDL thread only.
     private readonly Dictionary<SDL_JoystickID, nint> _pads = new();
-    private readonly HashSet<(uint Source, GamepadButton Button)> _held = new();
-    private readonly Dictionary<GamepadButton, int> _count = new();
+    private readonly GamepadMerger _merger;
 
     private string? _connectedName;
 
     public SdlGamepadService()
     {
+        _merger = new GamepadMerger((button, pressed) =>
+            Dispatcher.UIThread.Post(() => ButtonChanged?.Invoke(button, pressed)));
         _thread = new Thread(Run) { IsBackground = true, Name = "SDL gamepad" };
         _thread.Start();
     }
@@ -101,10 +96,13 @@ internal sealed unsafe class SdlGamepadService : IGamepadService
             case SDL_EventType.SDL_EVENT_GAMEPAD_BUTTON_DOWN:
             case SDL_EventType.SDL_EVENT_GAMEPAD_BUTTON_UP:
                 if (MapButton(e.gbutton.Button) is { } button)
-                    Set((uint)e.gbutton.which, button, e.gbutton.down);
+                    _merger.Button((uint)e.gbutton.which, button, e.gbutton.down);
                 break;
             case SDL_EventType.SDL_EVENT_GAMEPAD_AXIS_MOTION:
-                Axis(e.gaxis.which, e.gaxis.Axis, e.gaxis.value);
+                if (e.gaxis.Axis == SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX)
+                    _merger.LeftStick((uint)e.gaxis.which, vertical: false, e.gaxis.value);
+                else if (e.gaxis.Axis == SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY)
+                    _merger.LeftStick((uint)e.gaxis.which, vertical: true, e.gaxis.value);
                 break;
         }
     }
@@ -127,10 +125,7 @@ internal sealed unsafe class SdlGamepadService : IGamepadService
     {
         if (!_pads.Remove(id, out var pad))
             return;
-        // Let go of whatever this pad was holding, buttons and stick alike.
-        foreach (var held in new List<(uint Source, GamepadButton Button)>(_held))
-            if (held.Source == (uint)id || held.Source == ((uint)id | StickSource))
-                Set(held.Source, held.Button, false);
+        _merger.Remove((uint)id);
         SDL_CloseGamepad((SDL_Gamepad*)pad);
 
         _connectedName = null;
@@ -140,44 +135,6 @@ internal sealed unsafe class SdlGamepadService : IGamepadService
             break;
         }
         Dispatcher.UIThread.Post(() => ConnectionChanged?.Invoke());
-    }
-
-    private void Axis(SDL_JoystickID id, SDL_GamepadAxis axis, short value)
-    {
-        var source = (uint)id | StickSource;
-        (GamepadButton Negative, GamepadButton Positive)? pair = axis switch
-        {
-            SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX => (GamepadButton.DPadLeft, GamepadButton.DPadRight),
-            SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY => (GamepadButton.DPadUp, GamepadButton.DPadDown),
-            _ => null,
-        };
-        if (pair is not { } directions)
-            return;
-
-        StickDirection(source, directions.Negative, -value);
-        StickDirection(source, directions.Positive, value);
-    }
-
-    private void StickDirection(uint source, GamepadButton direction, int amount)
-    {
-        var held = _held.Contains((source, direction));
-        if (!held && amount >= PressAt)
-            Set(source, direction, true);
-        else if (held && amount < ReleaseAt)
-            Set(source, direction, false);
-    }
-
-    /// <summary>Records one source's state for a button and reports the merged change, if any.</summary>
-    private void Set(uint source, GamepadButton button, bool pressed)
-    {
-        if (pressed ? !_held.Add((source, button)) : !_held.Remove((source, button)))
-            return;
-
-        var before = _count.GetValueOrDefault(button);
-        var after = before + (pressed ? 1 : -1);
-        _count[button] = after;
-        if ((before == 0) != (after == 0))
-            Dispatcher.UIThread.Post(() => ButtonChanged?.Invoke(button, pressed));
     }
 
     private static GamepadButton? MapButton(SDL_GamepadButton button) => button switch
