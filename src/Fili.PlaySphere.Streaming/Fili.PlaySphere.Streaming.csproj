@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Fili.PlaySphere.Streaming</RootNamespace>
+    <Description>Client for a Sunshine game-streaming host: pairing, launch, the control channel and the video stream. No UI.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Fili.PlaySphere.UnitTests" />
+  </ItemGroup>
+</Project>

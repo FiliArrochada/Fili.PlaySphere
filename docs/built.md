@@ -9,12 +9,12 @@ built (only while a row explains a limit).
 changed. Nothing has been released; "Since" is the date the work was committed. A row marked
 *simulated* is a mock behind a service interface, with a real backend pluggable later.
 
-Tests: 237 tests in `tst/Fili.PlaySphere.UnitTests` (xunit v3 under VSTest; the UI ones on
+Tests: 242 tests in `tst/Fili.PlaySphere.UnitTests` (xunit v3 under VSTest; the UI ones on
 Avalonia.Headless with the real `App`): the shell and theme (`ShellDrawerTests`,
 `ThemeAdoptionTests`, `ThemeStateTests`, `PaletteTokenTests`), the gamepad (`GamepadNavigatorTests`,
 `GamepadMergerTests`), the stores (`StoreBackendTests` on throwaway folders, `TokenStoreTests`,
 `StoreGameDetailsTests`), the library and services (`LibraryFilterTests`, `DownloadServiceTests`,
-`AppConfigTests`), the translations (`LocalizationTests`) and the Game Boy core (`GameBoyRtcTests`, `GameBoySaveStateTests`,
+`AppConfigTests`), the translations (`LocalizationTests`), the Sunshine client (`StreamingTests`) and the Game Boy core (`GameBoyRtcTests`, `GameBoySaveStateTests`,
 `PlayerSaveStateTests`, `GameBoyTestRomTests`). Most library screens and `StoreService` itself
 have no tests of their own.
 
@@ -126,6 +126,19 @@ instead); tokens are in the OS credential store on Windows only. All planned in 
 | ⬜ | Game Boy sound | The APU's registers are stubbed; nothing is synthesised. | `src/Fili.PlaySphere.Emulation.GameBoy/Apu.cs` | | |
 | ✅ | MBC3 real-time clock | Seconds, minutes, hours and a 9-bit day counter with halt and day carry, latched by writing 0 then 1 to 0x6000, read and written through RAM banks 0x08-0x0C. Kept in the battery save as the 48-byte trailer other emulators write, with the wall time it was saved at, so the clock has run on while the game was off. (C11) | `src/Fili.PlaySphere.Emulation.GameBoy/` (`Rtc.cs`, `Mbc.cs`, `Cartridge.cs`) | `GameBoyRtcTests` | 2026-12-22 |
 
+## Streaming from Sunshine — `src/Fili.PlaySphere.Streaming`
+
+PlaySphere's own client for a Sunshine host (D5, C17, C20), UI-free, written from Wolf's protocol
+docs and the Wolf (MIT) and Moonshine (BSD-2) sources only. So far the spike: nothing in the app
+uses it yet.
+
+| | Feature | What it does | Code | Checked by | Since |
+|---|---|---|---|---|---|
+| ✅ | Client identity and pairing | An RSA-2048 self-signed certificate kept with a 16-hex-digit id; the PIN pairing's five steps over HTTP, checking the host's signature and hash, then the paired HTTPS call with the certificate as TLS client identity and the host's certificate pinned. Server info and the app list. | `ClientIdentity.cs`, `PairingCrypto.cs`, `SunshineHost.cs` | Live: paired with this PC's Sunshine (PIN typed in its web UI) and listed its apps; `StreamingTests` (the pairing key) | 2026-12-22 |
+| ✅ | Launch and RTSP | `/launch` with a fresh session key, `/cancel`; the host's RTSP dialect (one request per connection, `CSeq` first, `Content-length` last): OPTIONS, DESCRIBE, SETUP of audio, video and control, ANNOUNCE, PLAY. | `SunshineHost.cs`, `RtspClient.cs` | Live, against this PC's Sunshine; `StreamingTests` (the request's shape, the session and port headers) | 2026-12-22 |
+| ✅ | Control channel | A managed ENet 1.3 client (connect handshake, acknowledgements, retransmission, keep-alive, reliable packets in order, fragments) carrying AES-128-GCM messages in the host's "V2" framing: IDR request, start, a ping every 100 ms; host messages decrypted. | `EnetPeer.cs`, `ControlCipher.cs` | Live: the host accepted the messages and its own decrypted; `StreamingTests` (sealing, opening, tampering refused, the handshake, ordering and acks against a fake host) | 2026-12-22 |
+| ⚠️ | Video | Spike only, in a scratch script, not in the project yet: pings to the video port, shards grouped by frame and FEC block, H.264 frames reassembled. 5 s of this PC's desktop at 1280x720: 750 datagrams, 129 frames, all decoded by FFmpeg with no error, an IDR first. FEC repair is not written (no loss over loopback). | (scratch) | Live run, decoded and looked at | 2026-12-22 |
+
 ## Downloads, saves, achievements, collections, search
 
 | | Feature | What it does | Code | Checked by | Since |
@@ -155,7 +168,7 @@ instead); tokens are in the OS credential store on Windows only. All planned in 
 |---|---|---|---|---|---|
 | ✅ | `Debug` / `Release` | App-data folder `%AppData%\FiliPlaySphere`; **no demo content**: an empty library, real stores and ROMs only. | `Directory.Build.props`, `Services/AppConfig.cs` | `dt.sh build` | 2026-09-10 |
 | ⚠️ | `Debug_DataTest` | A Debug-equivalent build (DEBUG/TRACE, no optimisation, DevTools) that isolates **all** persisted data in `%AppData%\FiliPlaySphere.DataTest`: `config.json`, battery saves, store sessions. The only configuration that loads the demo universe. The desktop window title gets a "— Data Test" suffix. Own `bin`/`obj`, so it never overwrites Debug output. `Directory.Build.props` declares `Configurations` for every project and restates the SDK's debug defaults and the `DATATEST` constant (the SDK applies them only to a configuration named exactly `Debug`); anything keyed off `Configuration == 'Debug'` in a csproj must accept `Debug_DataTest` too. | `Directory.Build.props`, `Services/AppConfig.cs`, `src/Fili.PlaySphere.Stores/Auth/TokenStore.cs` | No test; isolation is compile-time (`#if DATATEST`) and a no-op in the browser, which has no persistent filesystem | 2026-09-10 |
-| ✅ | Headless UI tests | `tst/Fili.PlaySphere.UnitTests` runs the real `App` without a display: the drawer's mode per width, the active link, activation versus selection, overlays holding focus, scroll position, the theme's classes and states, the palettes, the gamepad navigator, the player's save slot; and the services, store backends and Game Boy core without a UI. `dotnet test Fili.PlaySphere.sln`. | `tst/Fili.PlaySphere.UnitTests/` | 211 tests, `dt.sh test` | 2026-09-23 |
+| ✅ | Headless UI tests | `tst/Fili.PlaySphere.UnitTests` runs the real `App` without a display: the drawer's mode per width, the active link, activation versus selection, overlays holding focus, scroll position, the theme's classes and states, the palettes, the gamepad navigator, the player's save slot; and the services, store backends and Game Boy core without a UI. `dotnet test Fili.PlaySphere.sln`. | `tst/Fili.PlaySphere.UnitTests/` | 242 tests, `dt.sh test` | 2026-09-23 |
 | ⚠️ | Headless screenshot mode | `dotnet run --project src/Fili.PlaySphere.Desktop -c Debug_DataTest -- --capture <dir> [--high-contrast] [--width <px>]` renders **every** sidebar section to PNG and exits, with no display, interactive session or input injection (synthetic clicks and `SendKeys` fail in a non-interactive session). Prefer it to `PFS_START_SECTION` for sweeping every screen, especially when diffing the UI across a bump of the theme, which restyles controls without this repo changing. | `src/Fili.PlaySphere.Desktop/Capture.cs` | Used by hand; no test | 2026-09-23 |
 | ✅ | .NET 10 SDK line | `global.json` pins `10.0.100` with `rollForward: latestFeature`, so a build takes the newest 10.0.x SDK installed and never SDK 11. | `global.json` | `dt.sh build` (resolves to 10.0.405) | 2026-12-18 |
 

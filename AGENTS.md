@@ -69,6 +69,11 @@ One shared UI project plus thin bootstrap heads, and UI-free class libraries, al
   **vendor only a ROM the core passes, with its licence**, and never a ROM with no licence. A change to
   a state-carrying field must change `Save`/`Load` and bump `GameBoyMachine.StateVersion`. GBA is ARM
   hardware — a separate future core, never this one.
+- **Fili.PlaySphere.Streaming** — the app's own client for a Sunshine game-streaming host: pairing,
+  launch, RTSP, a managed ENet client and the encrypted control channel. UI-free. **Written only
+  from Wolf's protocol docs and the Wolf (MIT) and Moonshine (BSD-2) sources: never open, read or
+  translate Sunshine's, Moonlight's or moonlight-common-c's code (GPL)**, nor summaries of it; what
+  they leave unknown is found by experiment against a real host.
 - **Fili.PlaySphere.Translations** — the UI's text, referencing nothing: `IMessages` is a partial
   interface split by area (`Interfaces/Messages/IMessages.<Area>.cs`), `ITranslations` adds the
   language's codes, and each language is one partial class (`Languages/English/English.<Area>.cs`)
