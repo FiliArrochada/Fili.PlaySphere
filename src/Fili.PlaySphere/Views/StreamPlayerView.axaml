@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Fili.PlaySphere.Services"
+             xmlns:ctrl="using:Fili.PlaySphere.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Fili.PlaySphere.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="800"
+             x:Class="Fili.PlaySphere.Views.StreamPlayerView"
+             x:DataType="vm:StreamPlayerViewModel"
+             XYFocus.NavigationModes="Disabled"
+             Focusable="True">
+
+    <Grid RowDefinitions="Auto,*" Margin="24,16">
+
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,12">
+            <TextBlock Classes="h5" Text="{Binding GameTitle}" TextTrimming="CharacterEllipsis" />
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasDecoder}">
+                <ContentControl Classes="chip text small" Content="{Binding DecoderLabel}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- The picture fills the page; the stream is sized by the host, so it is scaled smoothly. -->
+        <Border Grid.Row="1" Background="Black" CornerRadius="{DynamicResource FiliCornerRadius}"
+                ClipToBounds="True" IsVisible="{Binding HasDecoder}">
+            <Panel>
+                <Image Name="ScreenImage" Source="{Binding Screen}" Stretch="Uniform"
+                       AutomationProperties.Name="{loc:Localize Stream_Picture}"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <StackPanel IsVisible="{Binding IsWaiting}" Spacing="12"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <ProgressBar Classes="primary rounded" IsIndeterminate="True" Width="160" />
+                    <TextBlock Classes="body2" Foreground="{DynamicResource FiliTextSecondaryBrush}"
+                               Text="{loc:Localize Stream_WaitingForPicture}" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Panel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" IsVisible="{Binding HasNoDecoder}">
+            <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560">
+                <ctrl:EmptyStateView Name="NoDecoder" IconKey="IconWarning"
+                                     Title="{loc:Localize Stream_NoFfmpegTitle}"
+                                     Message="{Binding NoDecoderMessage}" />
+                <SelectableTextBlock Name="LookedIn" Classes="caption" Foreground="{DynamicResource FiliTextSecondaryBrush}"
+                                     Text="{Binding LookedIn}" TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -18,15 +18,16 @@ the end (C19). Next candidates:
 
 ### Connecting to Sunshine (D1, D5)
 
-PlaySphere's own client, in `Fili.PlaySphere.Streaming` (C17, C20, C21). Frames with loss repair
-are built (built.md); in order from here:
+PlaySphere's own client, in `Fili.PlaySphere.Streaming` (C17, C20, C21, C24). Frames with loss
+repair, decoding with the person's FFmpeg (D10) and a page that shows them are built (built.md);
+in order from here:
 
-- Showing the stream: decode the frames (FFmpeg's libavcodec through FFmpeg.AutoGen, MIT; where
-  the library comes from is Q8) and draw them in a player page, paced to the frame rate.
+- Pairing with a PIN in the app (today a script pairs), the host's app list with box art,
+  launch, resume and quit; the launch opens the stream page, which nothing opens yet.
 - Input: keyboard, mouse and gamepad over the control channel (Wolf's input docs).
 - Opus audio, and its decryption when the host encrypts it.
-- Pairing with a PIN in the app (today a script pairs), the host's app list with box art,
-  launch, resume and quit.
+- Pacing the pictures to the frame rate and measuring the latency through Avalonia's rendering;
+  hardware decoding (FFmpeg's D3D11VA or VA-API) if software decoding at 1080p60 is too slow.
 - A host on another machine: the spike ran against this PC's own Sunshine over loopback.
 - Android (MediaCodec) and iOS (VideoToolbox); the browser cannot speak UDP and would need a
   relay server.

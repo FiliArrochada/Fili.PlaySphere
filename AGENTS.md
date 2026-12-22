@@ -74,6 +74,9 @@ One shared UI project plus thin bootstrap heads, and UI-free class libraries, al
   from Wolf's protocol docs and the Wolf (MIT) and Moonshine (BSD-2) sources: never open, read or
   translate Sunshine's, Moonlight's or moonlight-common-c's code (GPL)**, nor summaries of it; what
   they leave unknown is found by experiment against a real host.
+  **The app ships no FFmpeg (D10):** `Decoding/` loads the person's own libavcodec through its own
+  small binding (C24), so never add an FFmpeg package, bundle its libraries or look in another
+  application's folder; tests that decode set `PLAYSPHERE_FFMPEG` to a folder or skip.
 - **Fili.PlaySphere.Translations** — the UI's text, referencing nothing: `IMessages` is a partial
   interface split by area (`Interfaces/Messages/IMessages.<Area>.cs`), `ITranslations` adds the
   language's codes, and each language is one partial class (`Languages/English/English.<Area>.cs`)
