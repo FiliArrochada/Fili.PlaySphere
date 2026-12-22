@@ -80,8 +80,6 @@ gamepad input (built):
   text copied once into models (a store's backend status, "Local installs", imported games'
   descriptions) keeps the language it was written in, and dates and sizes are formatted with
   fixed patterns.
-- The Documentation, Community and Report a problem links come back once the app's GitHub repo
-  exists (D6, C18): set `AppLinks.Repository`, and enable Discussions there.
 
 ## Open bugs
 
@@ -99,5 +97,6 @@ gamepad input (built):
 - Android on WSA-Next shows nothing to an agent: its window could not be found or captured, and
   adb input never reaches an app. Looking at the screens and pressing through them needs a person
   at this PC's desktop, or a real device.
-- The app's GitHub repo (D6), public (D7): creating it and the first push are the owner's steps.
+- The app's GitHub repo (D6, D7), with Discussions on, exists since 2026-12-22 but holds nothing
+  until the owner's first push: until then the sidebar's Documentation link opens an empty page.
 - The Sunshine spike's pairing: the PIN is entered by a person in Sunshine's web UI on this PC.

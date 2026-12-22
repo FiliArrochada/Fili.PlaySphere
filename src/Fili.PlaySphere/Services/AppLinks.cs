@@ -8,8 +8,8 @@ namespace Fili.PlaySphere.Services;
 /// </summary>
 public static class AppLinks
 {
-    /// <summary>Null until the app's GitHub repo exists; then <c>https://github.com/FiliArrochada/Fili.PlaySphere</c>.</summary>
-    private static readonly string? Repository = null;
+    /// <summary>The app's public GitHub repo; null would leave the three rows out.</summary>
+    private static readonly string? Repository = "https://github.com/FiliArrochada/Fili.PlaySphere";
 
     public static readonly string? Documentation = Repository is null ? null : Repository + "/tree/master/docs";
     public static readonly string? Community = Repository is null ? null : Repository + "/discussions";
